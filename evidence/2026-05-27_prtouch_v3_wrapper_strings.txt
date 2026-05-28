@@ -1,0 +1,1658 @@
+__gmon_start__
+_ITM_deregisterTMCloneTable
+_ITM_registerTMCloneTable
+__cxa_finalize
+librt.so.1
+libpthread.so.0
+libpython3.9.so.1.0
+PyBaseObject_Type
+PyErr_SetString
+PyExc_TypeError
+PyObject_SetAttr
+PyErr_Format
+PyExc_ValueError
+PyExc_NameError
+PyExc_UnboundLocalError
+PyDict_Size
+PyExc_SystemError
+Py_EnterRecursiveCall
+Py_LeaveRecursiveCall
+PyErr_Occurred
+PyLong_FromLong
+PyObject_Call
+PyObject_IsTrue
+_Py_TrueStruct
+_Py_FalseStruct
+_Py_NoneStruct
+PyObject_GetAttr
+PyErr_ExceptionMatches
+PyExc_AttributeError
+PyExc_ImportError
+PySequence_Contains
+PyType_Ready
+PyOS_snprintf
+Py_GetVersion
+PyErr_WarnEx
+PyUnicode_FromString
+PyUnicode_FromFormat
+PyTuple_Pack
+PySlice_New
+PyCode_New
+_Py_Dealloc
+PyObject_GetItem
+PyObject_SetItem
+PyObject_DelItem
+_PyList_Extend
+PyTuple_GetSlice
+PyTuple_GetItem
+PyObject_GC_UnTrack
+PyList_New
+PyModule_GetDict
+PyDict_New
+PyImport_ImportModuleLevelObject
+PyErr_Clear
+PyObject_ClearWeakRefs
+PyObject_GC_Track
+PyObject_CallFinalizerFromDealloc
+PyObject_GC_Del
+PyObject_Free
+_PyObject_GetDictPtr
+_PyDict_GetItem_KnownHash
+PyObject_Not
+PyObject_GetAttrString
+PyDict_SetItemString
+PyThreadState_Get
+PyInterpreterState_GetID
+_PyUnicodeWriter_Init
+_PyFloat_FormatAdvancedWriter
+_PyUnicodeWriter_Dealloc
+_PyLong_FormatAdvancedWriter
+PyObject_Format
+_PyUnicodeWriter_Finish
+PyFloat_Type
+PyLong_Type
+PyLong_AsSsize_t
+PyNumber_Index
+_PyUnicode_Ready
+memcmp
+PyObject_RichCompare
+PyUnicode_Type
+_PyLong_Copy
+PyErr_NormalizeException
+PyException_SetTraceback
+PyType_IsSubtype
+PyType_Type
+PyList_Append
+_PyType_Lookup
+PyErr_SetObject
+PyType_GetFlags
+_Py_NewReference
+PyMethod_New
+PyUnicode_InternFromString
+_PyThreadState_UncheckedGet
+PyFrame_New
+PyEval_EvalFrameEx
+PyTuple_New
+PyMem_Malloc
+PyMem_Realloc
+PyTraceBack_Here
+PyNumber_Subtract
+PyNumber_Power
+PyErr_SetNone
+PyExc_StopIteration
+PyNumber_Add
+PyNumber_Multiply
+PyNumber_TrueDivide
+PyNumber_Negative
+PyModule_NewObject
+PyDict_GetItemWithError
+PyExc_KeyError
+PyMapping_Keys
+PySequence_GetItem
+PyDict_SetItem
+PyExc_IndexError
+PyDict_Type
+PyDict_Items
+PyUnicode_AsUTF8String
+PyErr_GivenExceptionMatches
+PyImport_AddModule
+PyObject_SetAttrString
+PyObject_GenericGetAttr
+PyObject_SelfIter
+PyLong_FromLongLong
+PyFloat_FromDouble
+PyNumber_InPlaceAdd
+PyNumber_InPlaceSubtract
+_PyGen_Send
+PyGen_Type
+PyLong_FromSsize_t
+PyErr_WriteUnraisable
+_PyObject_CallFunction_SizeT
+PyExc_GeneratorExit
+PyExc_RuntimeError
+PyRun_StringFlags
+PyExc_RuntimeWarning
+PyImport_ImportModule
+PyObject_Malloc
+PyErr_NoMemory
+PyUnicode_Decode
+PyUnicode_FromStringAndSize
+PyBytes_FromStringAndSize
+PyObject_Hash
+PyList_Type
+PyLong_FromString
+PyDict_Next
+PyUnicode_Compare
+PyLong_AsDouble
+PyExc_ZeroDivisionError
+PyMethodDescr_Type
+_PyObject_GC_New
+PyMethod_Type
+PyFunction_Type
+PyObject_IsSubclass
+PyTraceBack_Type
+PyObject_CallObject
+PyObject_CallFunctionObjArgs
+PyArg_UnpackTuple
+PyNumber_FloorDivide
+PyNumber_Remainder
+PyExc_OverflowError
+PyTuple_Type
+PyNumber_Absolute
+PyEval_EvalCodeEx
+PyCFunction_Type
+memmove
+PyImport_GetModuleDict
+PyDict_GetItemString
+PyFrame_Type
+__pyx_module_is_main_extras__prtouch_v3_wrapper
+_PyDict_SetItem_KnownHash
+PyBool_Type
+PyCoro_Type
+PyObject_Size
+PyUnicode_Format
+PyObject_GetIter
+PyNumber_Long
+PySequence_List
+PyUnicode_Concat
+PyNumber_InPlaceMultiply
+PyNumber_Float
+PyExc_Exception
+PyUnicode_Join
+PyList_Sort
+PyNumber_Positive
+PyNumber_And
+PyNumber_Lshift
+PyNumber_Rshift
+PyInit_prtouch_v3_wrapper
+PyModuleDef_Init
+libc.so.6
+_edata
+__bss_start
+__bss_start__
+__bss_end__
+__end__
+GLIBC_2.4
+?333333
+MbP?{
+>333333
+SET_VELOCITY_LIMIT ACCEL=5000 ACCEL_TO_DECEL=3000
+SET_VELOCITY_LIMIT ACCEL=%.3f ACCEL_TO_DECEL=%.3f VELOCITY=%.3f SQUARE_CORNER_VELOCITY=%.3f
+PR_ERR_CODE_G28_Z_DETECTION_TIMEOUT: G28 Z try probe out of times.
+PRTouchEndstopWrapper.probe_outlier_check
+PRTouchEndstopWrapper.probe_outlier_check.<locals>.exten_matx
+PRTouchEndstopWrapper.probe_outlier_check.<locals>.genexpr
+PRTouchEndstopWrapper.multi_probe_end
+PRTouchEndstopWrapper.cmd_SAFE_MOVE_Z
+PRTouchEndstopWrapper.cmd_BED_MESH_CAL_LOOP
+PRTouchEndstopWrapper.cmd_BED_MESH_PROFILE
+PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE
+PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.<locals>.get_regional_cal_data
+PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.<locals>.probe_abnormal_retry
+PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.<locals>.cal_bst_probe_z
+PRTouchEndstopWrapper.bed_mesh_fall_comp_diagonal
+PRTouchEndstopWrapper._handle_home_rails_end
+PRTouchEndstopWrapper._handle_home_rails_begin
+PRTouchEndstopWrapper._handle_homing_move_end
+[CFG=0x%02X MIN=%.4f MAX=%.4f DIF=%.4f AVG=%.4f] 
+[BED_MESH_FALL_COMP] after comp rotated_matrix 90 = 
+try=%d, pos=%s, old_z=%.3f, new_z=%.3f, Pro_zs=[%s], Pro_idxs=[%s]
+timestamp,max_value,min_value,range_value,avg_value,median,sigma,positions,Z_data
+stop_prtouch_pres oid=%c sta_swap=%c
+step_bst_indx=%d step_bst_time=%.3f tri_pose=%.3f bst_pose=%.3f bst_zoft=%.3f POS=[%.2f,%.2f,%.4f]
+start_prtouch_step oid=%c aqc_tick=%u
+start_prtouch_pres oid=%c cfg_regs=%c acq_tick=%u ned_tftr=%c ned_hftr=%c ned_lftr=%u min_hold=%i max_hold=%i add_hold=%i lmt_dead=%u
+start_prtouch_apax oid=%c cfg_regs=%c acq_tick=%u
+revise temp_non_linaer; a=%s, b=%s, c=%s
+resault_prtouch_step oid=%c buf_len=%c idx=%c len=%c ticks=%.*s datas=%.*s
+resault_prtouch_step_cnt oid=%c cnt_x=%i cnt_y=%i cnt_z=%i
+resault_prtouch_pres oid=%c tri_chxs=%c buf_len=%c ch=%c idx=%c len=%c ticks=%.*s datas=%.*s
+read_prtouch_step oid=%c idx=%c len=%c
+read_prtouch_pres oid=%c is_src=%c ch=%c idx=%c len=%c
+pres_bst_indx=%d pres_bst_time=%.3f
+pa=%.3f, mid_up_pa=%.3f, mid_down_pa=%.3f
+next Z-axis reset, using accuracy detection mode..
+klippy/extras/prtouch_v3_wrapper.py
+get_z_now_comp now_comp:{:.3f} target_temp:{:.2f} G28_temp:{:.2f}
+get the model XY maximum and minimum data exception
+config_prtouch_step oid=%d oid_xstp=%d oid_ystp=%d oid_zstp=%d swp_pin=%s
+config_prtouch_apax oid=%d oid_estp=%d
+cmd_SAFE_MOVE_Z Run G28 XY to zero out their kinematic_position, or run SET_KINEMATIC_POSITION X_nohome={}, Y_nohome={} to force zero.
+chamber_temp_now is %s, self.start_print_temp is %s
+best_indx=%d best_time=%.3f tri_time=%.3f
+ack_prtouch oid=%c err=%c expar0=%u expar1=%u
+Value for parameter 'PROFILE' must be specified
+Use Prtouch to probe the platform panel
+The target temperature of the nozzle is lower than the temperature required for normal extrusion of consumables.
+The number of configuration parameters is not equal
+The GPIO port of the ADC or CS1237 must be specified.
+TEMPERATURE_WAIT SENSOR=extruder MINIMUM=%d MAXIMUM=%d
+Safe measurement and can be stopped at any time.
+SUCCESS: Strain gauge dynamic detection passed.
+SET_VELOCITY_LIMIT ACCEL=5000 ACCEL_TO_DECEL=30000
+SET_VELOCITY_LIMIT ACCEL=%.3f ACCEL_TO_DECEL=%.3f VELOCITY=%.3f SQUARE_CORNER_VELOCITY=%f
+SET_GCODE_OFFSET Z_ADJUST=%f MOVE=1
+Run G28 to zero out their kinematic_position, or run SET_KINEMATIC_POSITION to force zero.
+Run Error!! No data was received and the PA value could not be calculated. data_len=%d, need_len=%d
+Real-time reading and drawing pressure waveform on the host computer.
+PrtouchPres.cmd_TEST_PRES_AMPLITUDE
+PrtouchPres.cmd_READ_PRES.<locals>.<lambda>
+PrtouchPres._handle_resault.<locals>.<lambda>
+Product mode test of pressure sensor amplitude,when open the E motor fan and the heating fan.
+Perform Mesh Bed Leveling by prtouch.
+PR_ERR_CODE_SWAP_PIN_DETECTI: The synchronization pin test failed, pres_swap_pin={0}, step_swap_pin={1}.
+PR_ERR_CODE_REGION_G29: Failed to read the file during area leveling. Procedure.
+PR_ERR_CODE_PRES_NOT_BE_SENSED: The pressure data in channel={0} cannot be properly sensed.
+PR_ERR_CODE_OUT_MAX_TILT: Scraper warning, horizontal_move_z value is too small, or the hot bed tilt Angle is too large.
+PR_ERR_CODE_NEED_RESET_XYZ: G28 XYZ FAIL,Need to Retry G28!!
+PR_ERR_CODE_G28_Z_DETECTION_TIMEOUT
+PRTouchEndstopWrapper.wait_moves
+PRTouchEndstopWrapper.unzip_data
+PRTouchEndstopWrapper.run_script_from_command
+PRTouchEndstopWrapper.register_chamber_temp_comp
+PRTouchEndstopWrapper.probe_prepare
+PRTouchEndstopWrapper.probe_outlier_check.<locals>.exten_matx.<locals>.<lambda>
+PRTouchEndstopWrapper.probe_finish
+PRTouchEndstopWrapper.prec_get_zeor_z
+PRTouchEndstopWrapper.platform_board_state_get
+PRTouchEndstopWrapper.multi_probe_begin
+PRTouchEndstopWrapper.get_temperature_compensate
+PRTouchEndstopWrapper.get_temp_compensate
+PRTouchEndstopWrapper.get_suspended_det_status
+PRTouchEndstopWrapper.get_status
+PRTouchEndstopWrapper.gcode_move
+PRTouchEndstopWrapper.disturb_ctl
+PRTouchEndstopWrapper.cmd_TEST_SWAP
+PRTouchEndstopWrapper.cmd_TEST_REPROBE
+PRTouchEndstopWrapper.cmd_TEST_PRTOUCH
+PRTouchEndstopWrapper.cmd_TEST_BED_MESH_CAL
+PRTouchEndstopWrapper.cmd_SET_TEMP_NOT_LINEAR
+PRTouchEndstopWrapper.cmd_SET_CUMULATIVE_HEATING_TIME
+PRTouchEndstopWrapper.cmd_SAFE_MOVE_Z.<locals>.syn_probe
+PRTouchEndstopWrapper.cmd_PRTOUCH_PLATFORM_DET
+PRTouchEndstopWrapper.cmd_NOZZLE_CLEAR
+PRTouchEndstopWrapper.cmd_NEXT_HOMEZ_NACCU
+PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.<locals>.probe_abnormal_retry.<locals>.<lambda>
+PRTouchEndstopWrapper.check_reise
+PRTouchEndstopWrapper.bed_mesh_fall_comp_axis
+PRTouchEndstopWrapper._handle_motor_off
+PRTouchEndstopWrapper._handle_homing_move_begin
+PRTouchEndstopWrapper._handle_check_chamber_temp_comp
+PRTouchEndstopWrapper._build_config
+PRTouchEndstopWrapper.__init__.<locals>.<lambda>
+[PRTOUCH_PLATFORM_DET] prozs_bed_idxs is %s prozs_slot_idxs is %s
+OK, the next Z-axis reset, using coarse detection mode.
+G28 retry out of:{} times still error!!
+Execution time: %.3f seconds, Time spent at each point: %.3s
+Dynamic detection of strain gauge.
+Configuration parameters are empty
+CH{},PASS,{},Scale,{:.2f}%,ok_cnt,{},test_cnt,{},ok_thrs,{},(>={}% is PASS),pres_data_amplitude,{}
+Bed Mesh Persistent Storage management by prtouch.
+up_err=%.2f, down_err=%.2f, err_point=%s
+temperature_sensor chamber_temp
+start_pos:{} end_pos:{}  self.v_sd.run_dis:{}
+set_z_temp_compensation_callbak
+run_cnt=%d, down_cnt=%d, down_pas=%s
+pos_x = %f ,pos_y = %f, min_idx: %s bst_z(bst_z): %s
+not_linear_a:{:.6f} not_linear_b:{:.6f} not_linear_c:{:.6f} comp_z:{:.3f}
+/mnt/UDISK/creality/userdata/bed_mesh_cal_loop
+_handle_homing_move_end try reprobe:{} prozs:{} avg:{:.3f} g28_retry_zthr:{:.3f} bst_cnt:{}
+extrude_temp=%s, bed_temp=%s, motor_enable=%s
+config_prtouch_pres oid=%d idx=%d swp_pin=%s clk_pin=%s sdo_pin=%s
+cmd_SET_CUMULATIVE_HEATING_TIME
+bst_z=%.3f bst_zps=[%s] pro_zs=[%s] pro_idxs=[%s]
+The dynamic pa detection starts(RUN_TYPE=0:Stop, =1:Only run e before print, =2:Run xyze before print, =3:Run in printing)
+Test after toolhead move xy,g28 z reprobe accuracy
+TRY=%d
+SRC_MATX=
+EXT_MATX==
+FTR_MATX=
+DIF_MATX=
+ERR_STR=
+AFT_MATX=
+SET_PRESSURE_ADVANCE ADVANCE=%.3f
+Run Error!! No filament extrusion was detected, or the consumable extrusion was abnormal.
+PrtouchStep.get_bst_zoft.<locals>.<lambda>
+PRTouchEndstopWrapper.print_msg
+PRTouchEndstopWrapper.get_z_now_comp
+[NOZZLE_CLEAR] START NOZZLE_CLEAR COUNT:{}
+[MINX, MINY, MAXX, MAXY] = [%.2f, %.2f, %.2f, %.2f], [START_X, START_Y, END_X, END_Y] = [%d, %d, %d, %d], RE_CNT=%d, PB_CNT=%d
+GAS_CAL=
+SRC_MATX=
+EXT_MATX=
+GAS_MATX=
+ERR_MATX=
+CFG,0x%02X,MIN,%.4f,MAX,%.4f,DIF,%.4f,AVG,%.4f
+[CFG=0x%02X MIN=%.0f MAX=%.0f DIF=%.0f AVG=%.0f] 
+[BED_MESH_FALL_COMP] use comp mesh !!!
+[BED_MESH_FALL_COMP] rotated_matrix = 
+[BED_MESH_FALL_COMP] comp_z_matrix = 
+[BED_MESH_FALL_COMP] comp_value = %s
+[BED_MESH_FALL_COMP] after comp rotated_matrix = 
+AUTO_APAX RUN_TYPE=%d CUT_CONT=%d
+ACCURACY G28 retry out of:{} times still error!!
+_handle_check_chamber_temp_comp
+exist_points[%d], config_points[%d]
+[bed_mesh] probe_count: x, y
+x=y, x
+PY_VER=%d, PRES_VER=%d, STEP_VER=%d
+PR_ERR_CODE_PRES_NOT_BE_SENSED
+PR_ERR_CODE_PLATFORM_DETECTI
+[PRTOUCH_PLATFORM_DET] prozs_bed is %s prozs_slot is %s
+[PRTOUCH_PLATFORM_DET] ZMAX_DIST is %s
+Missing HEATING_TIME parameter
+G92 E0
+WAVE_APAX RUN=1
+[BED_MESH_FALL_COMP] self.heater_bed.target_temp is %s
+test_pres_amplitude_threshold
+min=%d, max=%d, avg=%d, dif=%d, len=%d
+cmd_PRTOUCH_PLATFORM_DET_help
+PRTouchEndstopWrapper.delay_s
+BED_MESH_PROFILE LOAD="default"
+[BED_MESH_FALL_COMP] z_matrix = 
+test_pres_amplitude_read_cnt
+test_pres_amplitude_loop_cnt
+cmd_TEST_PRES_AMPLITUDE_help
+cmd_SET_TEMP_NOT_LINEAR_help
+TEST_PRES_AMPLITUDE_THRESHLD
+TEST_PRES_AMPLITUDE_READ_CNT
+PR_ERR_CODE_SWAP_PIN_DETECTI
+PR_ERR_CODE_PLATFORM_DETECTI: 
+PR_ERR_CODE_G28_ACCU_FAILE
+PRTouchEndstopWrapper.calc_z
+PRTouchEndstopWrapper.__init__
+NOZZLE_CLEAR HOT_MIN_TEMP=%.2f
+run_cnt=%d, up_cnt=%d, up_pas=%s
+regional_prtouch_percentage
+creality/userdata/pres_test/
+cmd_BED_MESH_CALIBRATE_help
+_chamber_comp_do_query_timer
+bed_mesh_fall_comp_diagonal
+Test the apax and save data!
+TEST_PRES_AMPLITUDE TIMEOUT
+SET_CUMULATIVE_HEATING_TIME
+PrtouchPres._handle_resault
+PrtouchApax._handle_resault
+{},{:.4f},{:.4f},{:.4f},{:.4f},{:.4f},{:.4f},[x:{:.2f} y:{:.2f}],
+register_chamber_temp_comp
+get_temperature_compensate
+cmd_TEST_BED_MESH_CAL_help
+cmd_BED_MESH_CAL_LOOP_help
+X_nohome:{} Y_nohome:{} Z_nohome:{}
+SET_KINEMATIC_POSITION Z=%f
+PrtouchApax.cmd_PRES_CHECK
+PR_ERR_CODE_NEED_RESET_XYZ
+PR_ERR_CODE_G28_ACCU_FAILE: 
+test_pres_amplitude_scale
+probe_z is %f, can_brk is %s
+mcu_to_commanded_position
+max_e_spd=%.3f, min_e_spd=%.3f
+extras.prtouch_v3_wrapper
+cmd_NEXT_HOMEZ_NACCU_help
+cmd_BED_MESH_PROFILE_help
+Test the pres for trigger.
+Test bed mesh calibration
+TEST_PRES_AMPLITUDE_SCALE
+PrtouchPres.cmd_TEST_PRES
+PrtouchPres.cmd_READ_PRES
+PrtouchPres._build_config
+PrtouchApax.cmd_WAVE_APAX
+PrtouchApax.cmd_TEST_APAX
+PrtouchApax.cmd_AUTO_APAX
+PrtouchApax._build_config
+Execution time: %.3f seconds
+test_pres_amplitude_path
+test_pres_amplitude_file
+stepper_enable:motor_off
+requested_accel_to_decel
+register_config_callback
+platform_board_state_get
+homing:homing_move_begin
+_handle_homing_move_begin
+get_z_compensation_value
+get_suspended_det_status
+fall_comp_diagonal_value
+cmd_PRTOUCH_PLATFORM_DET
+chamber_temp_comp_status
+bed_mesh_save_file_conut
+Region Levelling is over !!!
+PrtouchStep.get_bst_zoft
+PrtouchStep.build_config
+PrtouchPres.get_bst_time
+PR_ERR_CODE_OUT_MAX_TILT
+Entire Levelling is over !!!
+test_pres_amplitude.csv
+test_pres_amplitude_cnt
+stop_prtouch_step oid=%c
+stop_prtouch_apax oid=%c
+run_script_from_command
+regional_prtouch_switch
+horizontal_move_z_quick
+homing:home_rails_begin
+_handle_home_rails_begin
+cumulative_heating_time
+cont_prtouch_step oid=%c
+cmd_TEST_PRES_AMPLITUDE
+cmd_SET_TEMP_NOT_LINEAR
+bst_time=%.4f, tri_time=%.4f
+bed_mesh_probe_finalize
+bed_mesh_fall_comp_axis
+bed_mesh_center_point=%s
+bed_mesh_calibate_state
+The platform board is %s 
+TEST_PRES_AMPLITUDE_CNT
+SET_FANS=%.2f bak_fans=%.2f
+PRES_TIME_CH%d_SRC_WAVE
+PRES_DATA_CH%d_SRC_WAVE
+PRES_DATA_CH%d_FTR_WAVE
+PRES_DATA_CH%d_CAL_WAVE
+PRES_DATA_CH%d_CAL_TURN
+WAVE_APAX RUN=0
+G1 X{:.2f} Y{:.2f} Z{:.2f} F1800
+Clear the nozzle on bed.
+verify_no_manual_probe
+temp_non_linaer_c_list
+temp_non_linaer_b_list
+temp_non_linaer_a_list
+square_corner_velocity
+register_event_handler
+reg_prtouch_percentage
+homing:homing_move_end
+high_low_temp_leveling
+_handle_homing_move_end
+get_max_accel_to_decel
+enable_not_linear_comp
+cmd_BED_MESH_CALIBRATE
+TEST_PRES_AMPLITUDE_%d,
+Pres acq_tkms:{} ded_tkms:{}
+PR_ERR_CODE_REGION_G29
+***************** Max - Min (Summary till %s) *****************
+platform_board_status
+homing:home_rails_end
+_handle_home_rails_end
+get_regional_cal_data
+get_max_velocity_only
+enable_bedmesh_offset
+elevated_chamber_temp
+cmd_TEST_REPROBE_help
+cmd_TEST_BED_MESH_CAL
+cmd_NOZZLE_CLEAR_help
+cmd_BED_MESH_CAL_LOOP
+bed_mesh_center_point
+PRTouchEndstopWrapper
+PRES_DATA_CH%d_INFO
+Detection status is %s
+BOX_GO_TO_EXTRUDE_POS
+z_full_movement_flag
+suspended_det_status
+resault_prtouch_pres
+resault_prtouch_apax
+probe_abnormal_retry
+need_steady_regional
+lookup_query_command
+homing_retract_speed
+get_position_endstop
+fall_comp_axis_value
+create_gcode_command
+cmd_SAFE_MOVE_Z_help
+cmd_NEXT_HOMEZ_NACCU
+cmd_BED_MESH_PROFILE
+accu_g28_retry_times
+PRTOUCH_PLATFORM_DET
+PRES_CHECK_INFO_CH%d
+Before Probed_matrix:
+BOX_MOVE_TO_SAFE_POS
+set temp not linear
+second_homing_speed
+probe_outlier_check
+pres_data_amplitude
+platform_det_status
+homing_retract_dist
+get_temp_compensate
+get_prefix_sections
+cmd_PRES_CHECK_help
+clock_to_print_time
+TEST_PRES_AMPLITUDE
+SET_TEMP_NOT_LINEAR
+SAMPLE_RETRACT_DIST
+PRES_TIME_CH%d_INFO
+PRES_DATA_CH%d_INFO,
+PRES_CHECK_STA_CH%d
+G1 X300 Y300 F18000
+FINISH NOZZLE_CLEAR
+set_max_z_velocity
+prth_clr_probe_pos
+prth_clr_brush_pos
+pres_diff_isOK_cnt
+platform_det_retry
+max_accel_to_decel
+get_max_z_velocity
+get_last_move_time
+get_constant_float
+cmd_WAVE_APAX_help
+cmd_TEST_SWAP_help
+cmd_TEST_PRES_help
+cmd_TEST_APAX_help
+cmd_READ_PRES_help
+cmd_PROBE_ACCURACY
+cmd_AUTO_APAX_help
+clock32_to_clock64
+cline_in_traceback
+chamber_comp_value
+bed_mesh_save_file
+bed_mesh_loop_path
+Read the pres data.
+PrtouchStep.__init__
+PrtouchPres.__init__
+PrtouchApax.__init__
+PRTOUCH_V3_VERSION
+PRES_TIME_CH%d_SRC
+PRES_TIME_CH%d_FTR
+PRES_DATA_CH%d_SRC,
+Last Probed_matrix:
+G1 X300 Y10 F18000
+G1 X10 Y300 F18000
+BED_MESH_CALIBRATE
+tmc2209 stepper_z
+temp_non_linaer_c
+temp_non_linaer_b
+temp_non_linaer_a
+slot_height_range
+register_response
+register_endpoint
+register_callback
+parse_config_pair
+multi_probe_begin
+horizontal_move_z
+get_probed_matrix
+finalize_callback
+chamber_temp_list
+bed_mesh_data.csv
+Test The Swap Pin.
+TEST_BED_MESH_CAL
+---Swap Test Success---
+Now Probed_matrix:
+NEXT_HOMEZ_UNACCU
+Mesh_diff Max - Min: 
+G28_RETRY_TIMEOUT
+G1 Y%.3f E%.3f F%.3f
+G1 X10 Y10 F18000
+BED_MESH_CAL_LOOP
+tmc2209 extruder
+start_print_temp
+seconds_to_clock
+register_command
+quick_lift_speed
+prtouch_clr_sped
+pressure_advance
+min_extrude_temp
+_handle_motor_off
+extruder_stepper
+cmd_TEST_REPROBE
+cmd_TEST_PRTOUCH
+cmd_NOZZLE_CLEAR
+chamber_temp_now
+chamber_temp_max
+chamber_comp_inc
+TURN_OFF_HEATERS
+NEXT_HOMEZ_NACCU
+BOX_NOZZLE_CLEAN
+BED_MESH_PROFILE
+Average error: %.3f
+set_max_z_accel
+prtouch default
+prtouch_clr_cnt
+prozs_slot_idxs
+prec_get_zeor_z
+multi_probe_end
+get_max_z_accel
+g28_retry_times
+g28_retry_okthr
+enable_accu_g28
+cmd_SAFE_MOVE_Z
+check_triggered
+check_min_range
+check_max_range
+cal_bst_probe_z
+WAVE_APAX RUN=1
+WAVE_APAX RUN=0
+!!!Swap Test ERROR!!!
+Start Move, gcmd=
+Shutdown due to 
+PROBE_STEP_INFO
+PROBE_PRES_INFO
+BED_MESH_OUTPUT
+APAX_CH%d_CHART
+virtual_sdcard
+sdcard_dirname
+rotated_matrix
+register_timer
+prozs_bed_idxs
+profile_name
+pres_use_hx711
+pres_adc%d_pin
+max_z_velocity
+linear_fitting
+is_active_axis
+isCalibrateFlg
+home_probedata
+_handle_resault
+get_z_now_comp
+get_kinematics
+g28_retry_zthr
+fifo_espd_temp
+def_hmvz_quick
+datasets_array
+cmd_PRES_CHECK
+build_config
+add_config_cmd
+RESTORE_LIMITS
+PRES_BEST_CH%d
+FTR_GAUSS_MESH
+BED_MESH_CLEAR
+AUTO_APAX_UPAS
+AUTO_APAX_DPAS
+update_config
+step_swap_pin
+step_stp_base
+step_bst_time
+step_bst_indx
+step_acq_tkms
+smoothed_temp
+slot_left_pos
+prtouch_state
+prth_tri_zacc
+prth_tmp_comp
+prth_nag_zspd
+prth_nag_zpos
+prth_nag_zend
+prth_msg_show
+prth_min_fans
+prth_max_chps
+prth_gas_calr
+prth_g28_prec
+prth_g28_ahig
+prth_err_vari
+prth_err_trys
+prth_err_rhld
+prth_err_dead
+prth_dbg_ippt
+prth_clr_zpre
+prth_clr_tnoz
+prth_clr_rhld
+prth_clr_pose
+probedata.csv
+probed_matrix
+probe_prepare
+probe_offsets
+pres_tri_hold
+pres_tri_fter
+pres_swap_pin
+pres_ded_tkms
+pres_cs%d_pin
+pres_chk_hold
+pres_cfg_regs
+pres_cal_fter
+pres_bst_time
+pres_bst_indx
+pres_acq_tkms
+lookup_object
+get_step_dist
+get_max_accel
+fifo_data_cut
+espd_min_indx
+data_min_indx
+data_max_indx
+config_points
+command_error
+cmd_WAVE_APAX
+cmd_TEST_SWAP
+cmd_TEST_PRES
+cmd_TEST_APAX
+cmd_READ_PRES
+cmd_AUTO_APAX
+clr_probe_pos
+clr_brush_pos
+bed_mesh_data
+apax_sys_pavl
+apax_stp_base
+apax_spx_cont
+apax_run_limt
+apax_run_frdo
+apax_run_cont
+apax_pos_star
+apax_oft_rest
+apax_ned_hold
+apax_max_pavl
+apax_cal_fter
+apax_apa_limt
+apax_acq_tkms
+RE_POINT_MESH
+G1 Z200 F1800
+ConfigWrapper
+BED_MESH_VALS
+zmesh_calc_z
+update_timer
+slot_mid_pos
+set_position
+save_profile
+respond_info
+removeprefix
+reg_src_matx
+eg_pos_matx
+random_float
+_profile_name
+probe_points
+probe_helper
+probe_finish
+position_min
+position_max
+pa_down_vals
+not_linear_c
+not_linear_b
+not_linear_a
+move_xy_flag
+motor_enable
+max_velocity
+manual_probe
+klippy:ready
+homing_state
+homing_speed
+heater_fan 
+getfloatlist
+get_steppers
+get_position
+get_bst_zoft
+get_bst_time
+exist_points
+error_values
+ent_src_matx
+chamber_temp
+_build_config
+%Y-%m-%d_%H-%M-%S
+TEST_REPROBE
+TEST_PRTOUCH
+RETRACT_DIST
+PRTOUCH_MOVE
+NOZZLE_CLEAR
+MOTOR_ENABLE
+M106 P2 S255
+HOT_MIN_TEMP
+HOT_MAX_TEMP
+HEATING_TIME
+GCodeCommand
+G29_RE_CHECK
+G28_RE_CHECK
+G1 X%.2f F%.3f
+G1 E%.3f F%.3f
+DISTUURB_CTL
+AUTO_APAX_PA
+web_request
+target_temp
+run_min_len
+run_max_len
+range_value
+profile_str
+probe_count
+print_stats
+per_step_mm
+move_z_flag
+max_z_accel
+manual_move
+is_shutdown
+homing_move
+homing_axes
+has_section
+get_reactor
+get_printer
+disturb_ctl
+check_reise
+cfg_printer
+before_mesh
+Try Times=%d
+SAVE_CONFIG
+SAFE_MOVE_Z
+PrtouchStep
+PrtouchPres
+PrtouchApax
+PROBE_SPEED
+MCU_endstop
+z_data_str
+wait_moves
+unzip_data
+statistics
+startswith
+start_time
+start_temp
+slot_z_mid
+slot_depth
+run_script
+prozs_slot
+print_time
+pres_state
+pin_params
+pa_up_vals
+p_extruder
+needed_len
+mesh_error
+lift_speed
+heater_fan
+heater_bed
+getsection
+getintlist
+getboolean
+get_status
+get_heater
+gcode_move
+gcode_file
+from_bytes
+exten_matx
+err_points
+create_oid
+configfile
+comp_value
+c_list_len
+build_mesh
+bak_mesh_z
+b_list_len
+adjust_pos
+a_list_len
+ValueError
+SOCK_DGRAM
+SET_LIMITS
+PRES_CHECK
+Now - Before : 
+M106 P2 S0
+LIFT_SPEED
+HomingMove
+GCODE_FILE
+G1 Z5 F600
+CLOCK_FREQ
+write_srt
+use_hx711
+triggered
+syn_probe
+str_round
+stepper_z
+step_time
+step_data
+start_pos
+sin_angle
+save_file
+run_probe
+prozs_bed
+probe_pos
+printtime
+print_msg
+pres_time
+pres_data
+positions
+parse_pin
+monotonic
+/mnt/UDISK
+min_value
+min_range
+min_e_spd
+__metaclass__
+mesh_diff
+mcu_probe
+max_value
+max_range
+max_e_spd
+max_accel
+get_range
+get_mutex
+get_float
+gcode_cmd
+file_path
+fifo_time
+fifo_espd
+fifo_data
+fan_speed
+eventtime
+error_sum
+enumerate
+e_min_len
+e_max_len
+cos_angle
+cmd_start
+byteorder
+bst_times
+bed_z_mid
+avg_value
+avg_error
+apax_time
+apax_espd
+apax_data
+ZMAX_DIST
+WHY_DEBUG
+WAVE_APAX
+TEST_SWAP
+TEST_PRES
+TEST_APAX
+SYN_PROBE
+STEP_TIME
+STEP_DATA
+READ_PRES
+M106 S255
+M106 S127
+G29_PROBE
+AUTO_APAX
+z_offset
+z_matrix
+webhooks
+vir_sdcd
+variance
+use_adcx
+tri_zacc
+tri_time
+tri_sped
+tri_pose
+tri_hold
+tri_fter
+tri_chxs
+toolhead
+tmp_time
+tmp_matx
+tmp_espd
+tmp_data
+tmp_comp
+time_str
+time_out
+time_len
+til_lent
+sys_pavl
+sys_limt
+swap_pin
+swap_par
+strftime
+stp_base
+steppers
+step_ver
+step_pin
+std_prfs
+std_mean
+std_list
+src_matx
+spx_cont
+set_mesh
+sen_cout
+run_type
+run_pose
+run_limt
+run_frdo
+run_cont
+row_lent
+row_indx
+response
+readline
+rdy_sped
+__qualname__
+ptr_bufs
+profiles
+pro_pots
+pro_idxs
+printing
+pres_ver
+pos_zoft
+pos_pots
+pos_matx
+pos_home
+pas_fila
+out_matx
+old_pose
+old_mesh
+old_hold
+oid_estp
+oft_tile
+oft_rest
+noz_temp
+noz_dlen
+noz_comp
+now_mesh
+now_comp
+ned_hold
+nag_zspd
+nag_zpos
+nag_zend
+msg_show
+min_temp
+min_fans
+min_data
+mesh_new
+mesh_min
+mesh_max
+mesh_bef
+mcu_freq
+max_temp
+max_pavl
+max_chps
+lst_temp
+lst_mesh
+line_src
+line_out
+line_new
+line_lst
+line_ftr
+len_data
+left_pos
+last_msg
+info_fun
+idx_fila
+idx_data
+home_pos
+getfloat
+get_time
+get_temp
+get_name
+get_mesh
+gas_calr
+gas_calm
+g2x_ahig
+g29_stat
+g29_adjz
+g28_temp
+g28_stat
+g28_prec
+g28_nacc
+g28_adjz
+ftr_matx
+fil_dlen
+fifo_cnt
+extruder
+ext_temp
+ext_matx
+err_vari
+err_trys
+err_rhld
+err_dead
+err_code
+end_time
+down_err
+dif_matx
+def_hmvz
+deepcopy
+ded_tkms
+dbg_ippt
+dbg_file
+datetime
+data_str
+data_len
+cut_cont
+csx_pins
+col_lent
+col_indx
+cmd_test
+cmd_stop
+cmd_read
+cmd_line
+clr_zpre
+clr_tnoz
+clr_sped
+clr_rhld
+clr_pose
+cld_list
+ck_g28xy
+chk_info
+chk_hold
+cfg_regs
+cal_fter
+bst_zpos
+bst_zoft
+bst_time
+bst_pose
+bst_indx
+bed_temp
+bed_mesh
+base_dir
+bak_zacc
+bak_fans
+apa_limt
+all_mesh
+adj_matx
+adc_pins
+activate
+acq_tkms
+RUN_TYPE
+RUN_CONT
+Now - Last : 
+NOZ_TEMP
+NOZ_DLEN
+M190 S%f
+M140 S%f
+M109 S%f
+M109 S%d
+M104 S%f
+M104 S%d
+M104 S50
+IDX_FILA
+G29_TIME
+FIL_DLEN
+EXT_TEMP
+CUT_CONT
+_CH%d.txt
+BED_TEMP
+y_range
+uniform
+try_idx
+tri_pos
+sum_val
+stepper
+start_y
+start_x
+src_str
+showlog
+sen_idx
+sdo_par
+run_sta
+run_spd
+run_rdo
+run_dis
+run_cnt
+results
+replace
+reactor
+prtouch
+probe_z
+pro_pos
+printer
+__prepare__
+phelper
+on_turb
+objects
+now_pos
+msg_new
+msg_lst
+msg_err
+min_val
+max_val
+max_try
+max_cnt
+loopcnt
+logging
+len_cnt
+idx_tri
+heaters
+getlist
+get_oid
+get_int
+genexpr
+gas_str
+gas_cal
+g28_ing
+ftr_str
+float64
+ext_str
+err_str
+end_pos
+dif_str
+delay_s
+default
+cmd_cnt
+clr_pos
+clr_dis
+clr_cnt
+clk_par
+ck_g28l
+ch_time
+ch_espd
+ch_data
+can_brk
+cal_pos
+cal_fun
+buf_len
+bst_zps
+bst_cnt
+bak_acc
+avg_val
+aft_str
+add_pos
+adc_par
+SAMPLES
+PROFILE
+M106 S0
+M104 S0
+IS_SAVE
+G92 E%f
+AF_INET
+z_mesh
+values
+up_pos
+up_err
+tolist
+socket
+signed
+sendto
+re_cnt
+random
+rail_z
+probes
+points
+pb_cnt
+paused
+params
+__module__
+minval
+median
+maxval
+matrix
+little
+limits
+key769
+key768
+key766
+key765
+key764
+key763
+key762
+key761
+is_set
+is_run
+__import__
+idx_pt
+homing
+heater
+getint
+getcwd
+format
+extend
+expar1
+expar0
+exists
+encode
+des_xy
+config
+comp_z
+calc_z
+astype
+append
+G92 E0
+Finish
+COMP_Z
+y_col
+y_cnt
+x_row
+x_new
+x_lst
+x_cnt
+write
+value
+v_len
+v_abs
+title
+ticks
+throw
+strip
+state
+stack
+speed
+sigma
+shape
+scale
+round
+rot90
+range
+rails
+prozs
+probe
+ppins
+pos_y
+pos_x
+pause
+pas=%s
+parms
+p_abs
+numpy
+mkdir
+max_d
+index
+hmove
+gcode
+force
+flush
+floor
+espds
+error
+__enter__
+end_y
+end_x
+dtype
+des_z
+datas
+d_min
+d_max
+count
+cnt_z
+cnt_y
+cnt_x
+close
+bytes
+bst_z
+array
+angle
+above
+YStep
+Start
+Retry
+RDIST
+PROBE
+%H:%M:%S
+GCODE
+G28 Z
+False
+ERROR
+DEBUG
+COUNT
+CHART
+__test__
+ %s%.2f
+__name__
+__main__
+__init__
+__exit__
+******************* No.%s *******************
+; MINY =
+; MINX =
+; MAXY =
+; MAXX =
+ F%.2f
+[%s] %s
+__doc__
+*******************  END  *******************
+{:.2f}
+0zyxwvt
+rponmlkji
+daZYXECBA1,
+'NoneType' object is not iterable
+%s() got multiple values for keyword argument '%U'
+too many values to unpack (expected %zd)
+need more than %zd value%.1s to unpack
+at least
+at most
+exactly
+%.200s() takes %.8s %zd positional argument%.1s (%zd given)
+free variable '%s' referenced before assignment in enclosing scope
+local variable '%s' referenced before assignment
+%.200s() takes no arguments (%zd given)
+%.200s() takes exactly one argument (%zd given)
+Bad call flags in __Pyx_CyFunction_Call. METH_OLDARGS is no longer supported!
+%.200s() takes no keyword arguments
+Cannot overwrite C type %s
+ while calling a Python object
+NULL result without error in PyObject_Call
+cannot import name %S
+name '%U' is not defined
+%d.%d
+compiletime version %s of module '%.100s' does not match runtime version %s
+<cyfunction %U at %p>
+klippy/extras/prtouch_v3_wrapper.c
+%s (%s:%d)
+Interpreter change detected - this module can only be loaded into one interpreter per process.
+metaclass conflict: the metaclass of a derived class must be a (non-strict) subclass of the metaclasses of all its bases
+klippy/extras/prtouch_v3_wrapper.py
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.__init__.lambda5
+extras.prtouch_v3_wrapper.__defaults__
+std_list
+std_mean
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.__init__.lambda3
+__loader__
+loader
+__file__
+origin
+__package__
+parent
+__path__
+submodule_search_locations
+hasattr(): attribute name must be string
+__annotations__ must be set to a dict object
+__kwdefaults__ must be set to a dict object
+__defaults__ must be set to a tuple object
+function's dictionary may not be deleted
+setting function's dictionary to a non-dict
+__qualname__ must be set to a string object
+__name__ must be set to a string object
+__dict__
+from-import-* object has no __dict__ and no __all__
+_cython_0_29_21
+Shared Cython type %.200s is not a type object
+Shared Cython type %.200s has the wrong size, try recompiling
+generator already executing
+can't send non-None value to a just-started generator
+'%.200s' object is unsliceable
+generator ignored GeneratorExit
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.cal_bst_probe_z
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.get_suspended_det_status
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._handle_motor_off
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.__init__.lambda4
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_NEXT_HOMEZ_NACCU
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.get_temp_compensate
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.probe_outlier_check.exten_matx.lambda7
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._handle_homing_move_begin
+_cython_coroutine_type
+_cython_generator_type
+_module
+__builtins__
+if _cython_generator_type is not None:
+    try: Generator = _module.Generator
+    except AttributeError: pass
+    else: Generator.register(_cython_generator_type)
+if _cython_coroutine_type is not None:
+    try: Coroutine = _module.Coroutine
+    except AttributeError: pass
+    else: Coroutine.register(_cython_coroutine_type)
+Cython module failed to patch module with custom type
+collections.abc
+Cython module failed to register with collections.abc module
+backports_abc
+4294967295
+%.200s() keywords must be strings
+%s() got an unexpected keyword argument '%U'
+float division by zero
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.probe_outlier_check.genexpr
+'%.50s' object has no attribute '%U'
+raise: arg 3 must be a traceback or None
+instance exception may not have a separate value
+calling %R should have returned an instance of BaseException, not %R
+raise: exception class must be a subclass of BaseException
+throw
+pres_bst_time
+extras.prtouch_v3_wrapper.PrtouchStep.get_bst_zoft.lambda2
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.get_temperature_compensate
+'%.200s' object is not subscriptable
+cannot fit '%.200s' into an index-sized integer
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.probe_abnormal_retry.lambda10
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.probe_abnormal_retry.lambda9
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_SET_TEMP_NOT_LINEAR
+Module 'prtouch_v3_wrapper' has already been imported. Re-initialisation is not supported.
+builtins
+cython_runtime
+init extras.prtouch_v3_wrapper
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_SET_CUMULATIVE_HEATING_TIME
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.platform_board_state_get
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_TEST_SWAP
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.get_z_now_comp
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.calc_z
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.wait_moves
+'NoneType' object is not subscriptable
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.check_reise
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.run_script_from_command
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.get_status
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.disturb_ctl
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.probe_outlier_check.exten_matx
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.multi_probe_begin
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.__init__.lambda6
+extras.prtouch_v3_wrapper.PrtouchApax.cmd_TEST_APAX
+extras.prtouch_v3_wrapper.PrtouchApax._handle_resault
+extras.prtouch_v3_wrapper.PrtouchStep.get_bst_zoft
+extras.prtouch_v3_wrapper.PrtouchPres.cmd_READ_PRES.lambda1
+extras.prtouch_v3_wrapper.PrtouchPres._handle_resault.lambda
+extras.prtouch_v3_wrapper.PrtouchPres._handle_resault
+extras.prtouch_v3_wrapper.PrtouchPres._build_config
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CAL_LOOP
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.bed_mesh_fall_comp_diagonal
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.bed_mesh_fall_comp_axis
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_TEST_PRTOUCH
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_PROFILE
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.get_regional_cal_data
+min_range
+max_range
+phelper
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.probe_abnormal_retry
+run_dis
+run_rdo
+run_spd
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_SAFE_MOVE_Z.syn_probe
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_NOZZLE_CLEAR
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_PRTOUCH_PLATFORM_DET
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_TEST_REPROBE
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_TEST_BED_MESH_CAL
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.prec_get_zeor_z
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.gcode_move
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.print_msg
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.delay_s
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.register_chamber_temp_comp
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.multi_probe_end
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.probe_finish
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._handle_home_rails_end
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._handle_home_rails_begin
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._handle_homing_move_end
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._build_config
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.__init__
+extras.prtouch_v3_wrapper.PrtouchApax._build_config
+extras.prtouch_v3_wrapper.PrtouchStep.__init__
+extras.prtouch_v3_wrapper.PrtouchPres.cmd_READ_PRES
+extras.prtouch_v3_wrapper.PrtouchPres.cmd_TEST_PRES_AMPLITUDE
+extras.prtouch_v3_wrapper.PrtouchPres.cmd_TEST_PRES
+extras.prtouch_v3_wrapper.PrtouchStep.build_config
+extras.prtouch_v3_wrapper.PrtouchApax.cmd_PRES_CHECK
+extras.prtouch_v3_wrapper.PrtouchApax.cmd_WAVE_APAX
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.probe_prepare
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper._handle_check_chamber_temp_comp
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_SAFE_MOVE_Z
+object of type 'NoneType' has no len()
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.probe_outlier_check
+Expected %.16s, got %.200s
+start_x
+end_x
+start_y
+end_y
+reg_pos_matx
+src_matx
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE
+extras.prtouch_v3_wrapper.PrtouchPres.__init__
+extras.prtouch_v3_wrapper.PrtouchApax.__init__
+extras.prtouch_v3_wrapper.PRTouchEndstopWrapper.unzip_data
+extras.prtouch_v3_wrapper.PrtouchPres.get_bst_time
+extras.prtouch_v3_wrapper.PrtouchApax.cmd_AUTO_APAX
+Argument '%.200s' has incorrect type (expected %.200s, got %.200s)
+title
+err_code
+__pyx_ctuple_Py_ssize_t
+__pyx_ctuple_Py_ssize_t__and_Py_ssize_t
+__pyx_ctuple_Py_ssize_t__and_Py_ssize_t_struct
+__pyx_ctuple_Py_ssize_t__and_long__and_long
+__pyx_ctuple_Py_ssize_t__and_long__and_long_struct
+__pyx_ctuple_Py_ssize_t_struct
+__pyx_ctuple_double
+__pyx_ctuple_double__and_double
+__pyx_ctuple_double__and_double_struct
+__pyx_ctuple_double_struct
+__pyx_ctuple_int
+__pyx_ctuple_int__and_int__and_int
+__pyx_ctuple_int__and_int__and_int_struct
+__pyx_ctuple_int_struct
+__pyx_ctuple_long
+__pyx_ctuple_long__and_Py_ssize_t
+__pyx_ctuple_long__and_Py_ssize_t__and_Py_ssize_t
+__pyx_ctuple_long__and_Py_ssize_t__and_Py_ssize_t_struct
+__pyx_ctuple_long__and_Py_ssize_t__and_long
+__pyx_ctuple_long__and_Py_ssize_t__and_long_struct
+__pyx_ctuple_long__and_Py_ssize_t_struct
+__pyx_ctuple_long__and_long
+__pyx_ctuple_long__and_long__and_double
+__pyx_ctuple_long__and_long__and_double_struct
+__pyx_ctuple_long__and_long__and_long
+__pyx_ctuple_long__and_long__and_long__and_double
+__pyx_ctuple_long__and_long__and_long__and_double_struct
+__pyx_ctuple_long__and_long__and_long_struct
+__pyx_ctuple_long__and_long_struct
+__pyx_ctuple_long_struct
+__name__
+__qualname__
+qualified name of the generator
+gi_running
+gi_yieldfrom
+object being iterated by 'yield from', or None
+gi_code
+send(arg) -> send 'arg' into generator,
+return next yielded value or raise StopIteration.
+throw(typ[,val[,tb]]) -> raise exception in generator,
+return next yielded value or raise StopIteration.
+close
+close() -> raise GeneratorExit inside generator.
+cython_function_or_method
+__reduce__
+__module__
+func_doc
+__doc__
+func_name
+__self__
+func_dict
+func_globals
+__globals__
+func_closure
+__closure__
+func_code
+__code__
+func_defaults
+__kwdefaults__
+__annotations__
+extras.prtouch_v3_wrapper.__pyx_scope_struct_7_cmd_BED_MESH_CALIBRATE
+extras.prtouch_v3_wrapper.__pyx_scope_struct_6_cmd_SAFE_MOVE_Z
+extras.prtouch_v3_wrapper.__pyx_scope_struct_5_genexpr
+extras.prtouch_v3_wrapper.__pyx_scope_struct_4_probe_outlier_check
+extras.prtouch_v3_wrapper.__pyx_scope_struct_3___init__
+extras.prtouch_v3_wrapper.__pyx_scope_struct_2_get_bst_zoft
+extras.prtouch_v3_wrapper.__pyx_scope_struct_1_cmd_READ_PRES
+extras.prtouch_v3_wrapper.__pyx_scope_struct___handle_resault
+GCC: (OpenWrt/CodeSourcery GCC 8.3.0 2021.08) 8.3.0
+aeabi
+.shstrtab
+.hash
+.dynsym
+.dynstr
+.gnu.version
+.gnu.version_r
+.rel.dyn
+.rel.plt
+.init
+.text
+.fini
+.rodata
+.eh_frame
+.init_array
+.fini_array
+.dynamic
+.data
+.comment
+.ARM.attributes

@@ -1,0 +1,5 @@
+# Makefile fragment for CS1237 support. Add this line to mainline
+# klipper's `src/Makefile` next to the existing `src-$(CONFIG_WANT_HX71X)`
+# line (the CS1237 follows the same naming convention).
+
+src-$(CONFIG_WANT_CS1237) += sensor_cs1237.c

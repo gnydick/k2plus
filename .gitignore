@@ -1,0 +1,46 @@
+# --- Upstream / reference checkouts (kept locally, not part of this repo) ---
+# reference/klipper is the upstream Klipper checkout used for cross-referencing.
+# Anyone reproducing this workspace clones it themselves with:
+#   git clone https://github.com/Klipper3d/klipper reference/klipper
+reference/
+
+# --- Extracted root filesystem (huge, derived from the firmware blob) ---
+# Reproduce by re-extracting the K2 Plus firmware squashfs.
+rootfs/
+
+# --- Ghidra working state ---
+# Project DBs, lock files, transient analysis output. Scripts under
+# ghidra_scripts/ are tracked; the per-project state is not.
+ghidra_proj/
+ghidra_proj_strtab/
+ghidra_proj_*/
+
+# --- Large evidence dumps (regeneratable from Ghidra scripts) ---
+# These two are full per-function decomp dumps of a single .so, ~317 MB each.
+# Reproduce by re-running the headless script:
+#   scripts/ghidra_headless.bat <proj> ghidra_scripts/DecompileAllToFolder.java <so>
+# The smaller cited evidence files (.log, .json, .tsv, .txt at evidence/ root)
+# remain tracked.
+evidence/2026-05-27_ghidra_prtouch_v3_so/
+evidence/2026-05-27_ghidra_prtouch_v3_so_annotated/
+
+# --- IDE / build droppings ---
+.idea/
+.gradle/
+.metadata/
+bin/
+.project
+.classpath
+
+# --- Claude Code per-user state ---
+.claude/settings.local.json
+
+# --- Local OS junk ---
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- Editor swap / temp ---
+*.swp
+*.swo
+*~

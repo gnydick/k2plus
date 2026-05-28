@@ -1,0 +1,18 @@
+# Kconfig fragment for CS1237 support. Drop this block into mainline
+# klipper's `src/Kconfig` next to the existing sensor entries (search for
+# `WANT_HX71X` to find the right neighbourhood — they're typically grouped
+# in a `menu "Optional features"` block sourced from a per-MCU Kconfig).
+
+config WANT_CS1237
+    bool "Support the CS1237 ADC sensor"
+    depends on HAVE_GPIO
+    default n
+    help
+        Support for the Chipsea CS1237 24-bit load-cell ADC. Used on
+        Creality K2 Plus and several other recent load-cell-equipped
+        printers as the toolhead pressure sensor. Same role as the HX711
+        but with a configuration register (selectable sample rate + PGA
+        gain) instead of gain-by-pulse-count.
+
+        When enabled, [load_cell] and [load_cell_probe] accept
+        `sensor_type: cs1237`.
