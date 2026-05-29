@@ -469,6 +469,23 @@ model). The edges are *hypotheses-by-naming* at this stage — confirmed where t
 deliverable's protocol/algorithm sections cite the consuming line; treat an unconfirmed
 edge as a lead, not a fact.
 
+> **UPDATE (2026-05-29):** the `cmd_BED_MESH_CALIBRATE → high_low_temp_leveling` consume-edge
+> is now confirmed at its consuming line, and the *behavior* behind it is **RESOLVED** — a
+> reminder that an edge stays a hypothesis-by-naming only until you read the consumer. The
+> read lives inside `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`): the flag picks the probe
+> traversal *order* — false → a Y-major serpentine (`LAB_000e29a8`); true → it reads
+> `heater_bed.target_temp` and, only when `target_temp < 80` (`DAT_0015dbe0 =
+> PyLong_FromLong(0x50)`, i.e. `80`, `Py_LT`), runs the transposed X-major serpentine, else
+> jumps back into the identical false-arm code. It does **not** gate leveling and does **not**
+> change which points are probed — Chapter 1's two-temperature refutation still stands; the
+> flag's real job is narrower than the surface name suggests. The full mechanism and the
+> "an honest endpoint is provisional with respect to method" lesson (its role sat
+> `UNDETERMINED` for months, until a line-by-line read of both arms — a channel we had not
+> exhausted — settled it) live in PhD Ch. 12 §7a; the transcription is deliverable
+> `prtouch_v3.md` §10 item 7. Note the discipline this chapter teaches in §4/§7 still binds:
+> a config *key on the surface* tells you only the key exists; what it *does* is a claim you
+> close at the consuming line, not at the name.
+
 ---
 
 ## 7. Recreate-anywhere recipe

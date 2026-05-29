@@ -500,6 +500,36 @@ honestly — and the PhD volume (`RE-PhD-ground-truth/01_authority-ladder.md`) t
 this arc as its spine: the binary is supreme on *structure* ("a branch exists") and lowest
 on *behavior* ("the branch fires and is observable").
 
+> **UPDATE (2026-05-29) — the UNDETERMINED reopened, and that is the lesson.**
+> `high_low_temp_leveling`'s real role was later **RESOLVED**: it is a
+> **probe-traversal-ORDER toggle** inside `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`). It does
+> *not* gate leveling and does *not* change which points are probed — it picks the serpentine
+> raster *orientation*. The false arm (`LAB_000e29a8`) is a Y-major serpentine; the true arm
+> reads `self.heater_bed.target_temp` and runs the X-major (transposed) serpentine **only**
+> when `target_temp < 80` (`Py_LT` against `DAT_0015dbe0 = PyLong_FromLong(0x50)` = 80, from
+> module-init `FUN_0001e2cc:161`) — on a hot bed (`≥ 80`) it falls straight back into the
+> identical false-arm code (`L15141`). A serpentine and its transpose visit the *same* set of
+> `(x, y)` points, so the 81-point grid and the regional snap — *everything `klippy.log`
+> reports for bed meshing* — are invariant to the flag. That is exactly **why every bench A/B
+> in §6.2 came back inert:** the only thing the flag changes is the *order* probes are visited,
+> and a point-set comparison can never reveal an ordering. (Full mechanism + the verified
+> excerpt: cross-link to **PhD Ch. 12 §7a** `RE-PhD-ground-truth/12_honest-endpoints.md`;
+> deliverable `prtouch_v3.md` §10 item 7. Cite from there — it is *not* duplicated here.)
+>
+> **What this does to the chapter's verdict — it sharpens it, it does not refute it.** The
+> `UNDETERMINED` written above was correct *at that endpoint*. The crucial reading: a terminal
+> verdict is **provisional with respect to method**. `UNDETERMINED` never meant "the truth is
+> unknowable"; it meant "the channels I exhausted — cold/hot/print A/Bs reading the *mesh log*
+> — cannot expose this." A channel we had **not** exhausted (an exhaustive line-by-line read of
+> *both arms* of the branch, not the log) could, and did. So revisit your `UNDETERMINED`s when
+> you gain a new tool, a new rule, or the patience for a read you skipped. And note what the
+> honest refusal to guess *bought*: the recovered role — probe **order** — matched **neither**
+> rejected story (not the two-temperature double-mesh refuted at the top of §6.2, not the
+> regional-gate hypothesis disproven by Run F). Any confident guess would therefore have been a
+> *third* fabrication. The `UNDETERMINED` was the placeholder that kept the slot empty until the
+> real answer could land in it — which is the whole point of refusing to guess, not a failure
+> of it.
+
 ---
 
 ## 7. Diagram — the verification lattice

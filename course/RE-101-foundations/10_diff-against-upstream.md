@@ -389,6 +389,30 @@ is the *only* source — there are no public docs to lean on (or to fool yoursel
 > way to Volume PhD's *refute → infer → refute → undetermined* arc. Bucket 4 says
 > *"reverse this"*; it never says *"and here's what it does."*
 
+> **UPDATE (2026-05-29): the meaning landed — and it was a *third* thing.** The
+> `ROLE UNDETERMINED` endpoint above was the honest grade *at that endpoint*, not a claim
+> the truth was unknowable. The one channel left unexhausted — a line-by-line read of
+> **both arms** of the override (`FUN_000ddc1c`), not the mesh log — was finally walked,
+> and `high_low_temp_leveling` resolved to a **probe-traversal-ORDER toggle**: it does not
+> gate leveling and does not change *which* points are probed, only the serpentine raster
+> *orientation*. False arm (`LAB_000e29a8`) runs a Y-major serpentine; the true arm reads
+> `self.heater_bed.target_temp` and, *only if* `target_temp < 80` (`PyObject_RichCompare`
+> with op `Py_LT` against `DAT_0015dbe0 = PyLong_FromLong(0x50)`, i.e. **80**, set at
+> module-init `FUN_0001e2cc:161`), runs the **X-major** transpose; on a hot bed (`≥ 80`) it
+> jumps straight back into the *identical false-arm code* (`L15141`). This sharpens — does
+> not falsify — the bucket-4 lesson above. The diff was right to flag the name and right to
+> refuse to settle its meaning: the real role matched **neither** story the name or the
+> later inference proposed — not the "two-temperature double-mesh" (the model this very
+> chapter's port table inherits, refuted earlier) and not a regional enable-gate (re-inferred
+> then refuted). A serpentine and its transpose visit the **same** (x, y) set, so the grid
+> and the regional snap are invariant to the flag and `klippy.log` had nothing to show —
+> which is exactly *why* every bench A/B was blind, and exactly why an honest
+> `UNDETERMINED` (refusing the guess) was what kept the slot open for the true answer
+> instead of shipping a third fabrication. The honest grade was provisional **with respect
+> to method**, not with respect to the truth. Full mechanism and the "honest endpoint
+> reopens" lesson live in **PhD Ch.12 §7a** (which holds the verified excerpt — cross-link,
+> don't re-paste); transcription in deliverable §10 item 7 and findings §5d.
+
 ---
 
 ## 4. From the delta to the port — one module per added/changed behavior
@@ -461,7 +485,10 @@ Trace three rows back to their buckets and the structural claim becomes concrete
   §3. This is the honest face of the delta→port mapping: even a behavior the diff flagged
   but couldn't settle gets a module, *labeled with what's still unknown*. The mapping is
   one-module-per-behavior even when the behavior turns out to be "a flag whose role we
-  bounded but could not fully determine."
+  bounded but could not fully determine." **(UPDATE 2026-05-29: the "Two-temperature
+  levelling" label in the port table above is the historical name-implied model and is now
+  superseded — the resolved role is a probe-traversal-ORDER toggle in `FUN_000ddc1c`, not a
+  two-temp re-mesh; see the §3 UPDATE and PhD Ch.12 §7a.)**
 
 That is the whole thesis of the chapter, made mechanical: **the four-bucket triage of the
 diff is simultaneously your analysis scope and your re-implementation manifest.** Buckets
@@ -582,6 +609,12 @@ becomes a bucket-3/4 RE target — which is why finding the upstream is worth re
   finished-sounding feature description sourced only from what the identifier "obviously"
   means. Fix: the diff supplies the *name*; the *meaning* still needs the two-source rule
   (Ch. 1). Label the name-implied meaning HYPOTHESIS until the decomp/device confirms it.
+  *(2026-05-29 epilogue: this exact discipline paid off — `high_low_temp_leveling`'s
+  name-implied "two-temperature" meaning was eventually refuted by reading both arms of
+  `FUN_000ddc1c`; the true role is a probe-traversal-ORDER toggle. Note the corollary:
+  the HYPOTHESIS label, and later the `UNDETERMINED` grade, are themselves provisional with
+  respect to method — reopen them when a channel you skipped, here an exhaustive
+  transcription, becomes available. See the §3 UPDATE and PhD Ch.12 §7a.)*
 - **Diffing against the wrong upstream version.** Klipper, AOSP, OpenWrt all move; a fork
   taken at tag X won't match `master` today. Symptom: "changed" buckets that are really
   just upstream churn between the fork point and the version you compared. Fix: find the

@@ -369,6 +369,42 @@ matters: the branch is real (decomp), the behavior is null (experiment), and the
 "what *does* that branch do, somewhere not visible in the mesh" is honestly deferred. A
 PhD-grade writeup reports exactly that, and no more.
 
+> **UPDATE (2026-05-29) — the ladder verdict reopened, and the bottom rung had the
+> answer all along.** `UNDETERMINED` was the right terminal state *for the rungs that had
+> been climbed* — three bench A/Bs and a *partial* read of Rung 1. It was never a claim
+> that the flag's role is unknowable; it states what the **exhausted** channels cannot
+> expose. Returning to the supreme structural authority (the decompiler) and reading
+> **both arms of the branch line-by-line** — the read this chapter had stopped short of —
+> resolved it: `high_low_temp_leveling` is a **probe-traversal-ORDER toggle** in
+> `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`). The false arm (`LAB_000e29a8`) runs a Y-major
+> serpentine; the true arm reads `self.heater_bed.target_temp` and, *only* when
+> `target_temp < 80` (`PyObject_RichCompare(..., DAT_0015dbe0, 0)`, op 0 = `Py_LT`, with
+> `DAT_0015dbe0 = PyLong_FromLong(0x50) = 80` set at `FUN_0001e2cc:161`), runs the
+> **transposed X-major** serpentine; on a hot bed (`≥ 80`) it falls straight back into the
+> identical false-arm code (`if (iVar3 == 0) goto LAB_000e29a8;`, L15141). It does **not**
+> gate leveling and does **not** change *which* points are probed — only their **visit
+> order**. That is exactly why every bench rung saw nothing (Run F's `[5,3,6,4]`): a
+> serpentine and its transpose enumerate the **same** (x, y) set, so the grid and the
+> regional snap — everything `klippy.log` reports — are invariant to the flag, and the hot
+> legs literally execute the false code. The branch was never mute *to the binary*; it was
+> mute to the *mesh observable* the experiment rung reads.
+>
+> **The lesson this sharpens (LESSON 1 — provisional endpoints).** A terminal verdict is
+> provisional *with respect to method*: `UNDETERMINED` named what the climbed rungs could
+> not show, not a truth beyond reach. Revisit it when you gain a new tool, a new rule, or
+> the patience for a read you skipped — here, the exhaustive transcription of Rung 1's
+> *other* arm. And note *why marking it honestly mattered*: the true role (probe order)
+> matched **neither** rejected story — not the two-temp re-mesh (refuted at Rung 2), not
+> the regional enable-gate (inferred from Rungs 1–3, falsified at Rung 4). Any confident
+> guess would have been a **third** fabrication; the honest `UNDETERMINED` is what kept the
+> slot open for the real answer to land. This does not weaken the chapter's thesis — it
+> completes it: the decompiler *was* the supreme authority on this branch's behavior too,
+> once read in full; what lost the behavior question to the experiment was a **premature
+> stop** on the bottom rung, not the rung's competence. Full mechanism and the
+> "honest-endpoint-reopens" lesson live in **PhD Ch. 12 §7a** (verified excerpt there — do
+> not duplicate it); the endpoint transcription is in `deliverables/prtouch_v3.md` §10
+> item 7.
+
 ---
 
 ## 7. The ladder, drawn

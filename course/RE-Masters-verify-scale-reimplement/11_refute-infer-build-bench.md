@@ -9,6 +9,15 @@
 > feature, `high_low_temp_leveling`, and learn why that endpoint is the *strong* result,
 > not the weak one.
 
+> **UPDATE (2026-05-29) — read the arc first, then the coda.** The `UNDETERMINED` endpoint
+> this chapter lands on was, months later, **RESOLVED** by a method the arc had not yet
+> applied (an exhaustive line-by-line transcription of *both arms* of the branch, not the
+> mesh log). The whole journey below — including the honest `UNDETERMINED` — stands as a
+> correct historical snapshot and is *vindicated* by what came next; read it as written.
+> The resolution (and why it confirms rather than embarrasses the refusal to guess) is the
+> coda in §9a. Canonical mechanism + the "honest endpoint reopens" lesson live in
+> **RE PhD Ch. 12 §7a**.
+
 ---
 
 ## 1. Concept
@@ -703,6 +712,54 @@ The enable is `regional_prtouch_switch`. `high_low` is read into `self.high_low`
 consulted as a gate — the comment carries the full disproof so a future reader cannot
 "helpfully" re-add the gate. **The grade is in the code, the experiment that set it is
 cited, and the unknown is labeled, not hidden.** That is the deliverable-quality endpoint.
+
+### 9a. The endpoint reopened (2026-05-29) — `high_low` is a probe-ORDER toggle
+
+The arc above ended honestly at UNDETERMINED, and that label was correct *for the channels
+it exhausted*: three bench A/Bs plus a partial static read. Months later a standing rule —
+*if you have a legitimate chance to figure something out by transcription, take it* — sent us
+back to the **one channel never finished**: a line-by-line read of *both arms* of the branch
+(not the mesh log). The role fell out cleanly. **`high_low_temp_leveling` is a
+probe-traversal-ORDER toggle** in `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`). It does **not**
+gate leveling and does **not** change *which* points are probed — only the *order* a fixed
+point set is visited:
+
+- **Flag false** (`LAB_000e29a8`): a **Y-major serpentine** — outer `range(start_y, end_y+1)`,
+  each row's X direction flipped by a `row % 2` **direction-parity** test (forward
+  `range(start_x, end_x+1)` vs reversed `range(end_x, start_x-1, -1)`). The `% 2` is a
+  parity flip, *not* an `N>1` stride.
+- **Flag true**: reads `self.heater_bed.target_temp` (`DAT_0015e91c`→`DAT_0015dc84`, L14975)
+  and tests `target_temp < 80` via `PyObject_RichCompare(target_temp, DAT_0015dbe0, 0)` —
+  op `0` = `Py_LT`, and `DAT_0015dbe0 = PyLong_FromLong(0x50) = 80` (module-init
+  `FUN_0001e2cc:161`). Only when `target_temp < 80` does it run the **X-major** serpentine
+  (axes transposed). On a hot bed (`>= 80`) it executes `if (iVar3 == 0) goto LAB_000e29a8`
+  (L15141) — i.e. it falls straight back into the **identical false-arm code**.
+
+This is exactly **why every bench A/B in §8 saw nothing, and the §10 diagram's terminal
+"effect not visible in the mesh" was literally true**: a serpentine and its transpose enumerate
+the *same* set of (x, y) points, so the 81-point grid and the regional snap — everything
+`klippy.log` reports for bed meshing — are invariant to the flag. On any hot leg the true arm
+*is* the false code. The only thing the flag can change is probe **visit order**, which a
+point-set comparison can never reveal. (Verified excerpt and full mechanism: **RE PhD Ch. 12
+§7a**, cross-linked, not duplicated here; also deliverable `prtouch_v3.md` §10 item 7. Decomp:
+`evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c`.)
+
+> **LESSON 1 — a terminal verdict is provisional with respect to *method*, and refusing to
+> guess is what keeps the slot open for the real answer.** Re-read §9's argument: it never
+> claimed `high_low`'s effect was *unknowable*. It claimed the channels we had exhausted —
+> standalone cold/hot, print True/False, a partial transcription — *could not expose it.*
+> That is a statement about **method**, not about the world. When you later gain a new tool,
+> a new rule, or the patience for a read you skipped, you **revisit** the UNDETERMINED. This
+> one resolved the moment we did the full transcription we had earlier called "at the edge of
+> reliable static transcription" (§4). And — this is the part that vindicates the whole arc —
+> the true role, **probe order**, matched **neither** rejected story: not the two-temperature
+> double-mesh (refuted in §3), not the regional enable-gate (re-inferred in §5, disproven in
+> §8b). *Every* guess on the table was wrong. Had we "smoothed" UNDETERMINED into a confident
+> answer — the exact §12 pitfall — we would have shipped a **third** fabrication. The honest
+> UNDETERMINED was not a failure to conclude; it was the placeholder that kept the slot empty
+> until the right answer could land in it. The endpoint is now **RESOLVED (mechanism)**, with
+> one small `DEFERRED` bit: a read-only capture of `heater_bed.target_temp` at calibrate time
+> would confirm *which* arm ran. Provisional, as every honest endpoint is.
 
 ---
 

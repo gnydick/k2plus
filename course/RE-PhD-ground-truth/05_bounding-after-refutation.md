@@ -89,6 +89,13 @@ science even when the experiment overturns it. The point of bounding is to make 
 *small and falsifiable enough that an experiment can overturn it* — which is exactly what
 happened.)
 
+> **UPDATE (2026-05-29):** that `UNDETERMINED` was not the end either. A later exhaustive
+> transcription read — the one channel this arc never spent — `RESOLVED` the feature: it is a
+> probe-traversal-**ORDER** toggle (a serpentine vs its transpose), matching *neither* the
+> refuted two-temp story nor the region-gating inference. The terminal verdict was a **floor,
+> not a tombstone**. See the coda at the end of §8 for what this teaches, and PhD Ch. 12 §7a
+> for the full verified mechanism.
+
 ---
 
 ## 3. Source A — the shipped config's neighborhood bounds the *domain*
@@ -461,6 +468,35 @@ So: bounding is not a lesser substitute for the experiment. It is the step that 
 experiment *worth running and possible to interpret*. Refute → **bound** → name the
 experiment → run it. The bound is load-bearing even when — especially when — the experiment
 overturns its positive half.
+
+> **UPDATE (2026-05-29): the `UNDETERMINED` terminal was provisional — and it reopened.**
+> A standing rule ("if a legitimate transcription read is still open, do it") sent us back
+> to the one channel this whole arc never exhausted: a line-by-line read of *both* arms of
+> the branch, not the mesh log. The bound's residual is now `RESOLVED`. `high_low_temp_leveling`
+> is a **probe-traversal-ORDER toggle** in `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`): the
+> false arm (`LAB_000e29a8`) runs a Y-major serpentine; the true arm reads
+> `heater_bed.target_temp` and only when `target_temp < 80` (Py_LT against
+> `DAT_0015dbe0 = 80`) runs the *transposed* X-major serpentine — on a hot bed (`≥ 80`) it
+> jumps straight back into the identical false-arm code. The `% DAT_0015d0b4` from §4.3 is a
+> **direction-parity test (`row % 2`)**, not a row-stride. A serpentine and its transpose
+> enumerate the **same** (x,y) set, so the grid and the regional snap — everything
+> `klippy.log` reports — are invariant to the flag; the only thing it changes is probe
+> **visit order**, which a point-set diff (the very experiment this chapter named) can never
+> reveal. *That is why the bench saw nothing.* The full verified mechanism + excerpt lives in
+> **PhD Ch. 12 §7a**; transcription in deliverable `prtouch_v3.md` §10 item 7. Cross-link
+> there — do not re-derive it here.
+>
+> This does not retract §8's thesis; it is the cleanest possible proof of it. A terminal
+> verdict like `UNDETERMINED` is provisional *with respect to method* — it states what the
+> channels you exhausted cannot show, not that the truth is unknowable. The bench A/B and the
+> partial static read were honest about their own reach; a different channel (exhaustive
+> transcription) reached further. So: a bound is a **floor, not a tombstone** — revisit your
+> `UNDETERMINED`s when you gain a new tool, a new rule, or the patience for a read you skipped.
+> And note what the refusal to guess bought: the true role (probe *order*) matched **neither**
+> rejected story — not the two-temperature re-mesh (refuted in §2), not the region-gating
+> inference this chapter bounded and §8 says the bench overturned. Any confident substitute
+> would have been a *third* fabrication. The honest `UNDETERMINED` was the placeholder that
+> kept the slot empty until the real answer could land in it.
 
 ---
 

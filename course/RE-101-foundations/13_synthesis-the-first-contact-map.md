@@ -423,6 +423,24 @@ the map's question. Several landmarks tie it back to the first-contact map exact
    the map enforces — a recovered call order that is *probably* right but not branch-exact
    says so, out loud. The handoff target inherits the evidence rule.
 
+> **UPDATE (2026-05-29):** the table above is a *historical snapshot*, and one of its
+> parentheticals has since been overtaken — a worked illustration of point 5's own
+> discipline. The `L13010` row's *"two-temp logic"* gloss on `self.high_low_temp_leveling`
+> was the best reading at transcription time; a later exhaustive line-by-line read of
+> `FUN_000ddc1c` (both arms of the branch, `LAB_000e29a8`) **resolved** it differently:
+> `high_low_temp_leveling` is a **probe-traversal-ORDER toggle**. It does *not* gate
+> leveling and does *not* change which points are probed — it picks the serpentine raster
+> *orientation* (false arm = Y-major serpentine; true arm reads
+> `self.heater_bed.target_temp` and only transposes to X-major when `target_temp < 80`,
+> else it jumps to the identical false-arm code). The two-temperature story was never
+> confirmed; it was an `INFERRED` gloss that the read corrected, and labelling it as such
+> (rather than asserting it) is exactly what kept the slot open for the real answer — which
+> matched *neither* of the rejected stories. Full verified mechanism and excerpt:
+> **PhD Ch. 12 §7a**; deliverable `prtouch_v3.md` §10 item 7. The lesson for *this* chapter:
+> a transcribed landmark inherits the confidence of its source, and an `INFERRED`-grade
+> entry stays revisable — a terminal-looking gloss is provisional with respect to the read
+> you have not yet done.
+
 The lesson of this landmark: the value of a good first-contact map is measured by how
 *directly* a later pass can execute it. "Go reverse `BED_MESH_CALIBRATE` (overrides
 mainline)" → `FUN_000ddc1c` with a 14-row call graph and an ordering constraint. The map

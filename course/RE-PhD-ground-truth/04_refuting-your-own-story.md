@@ -363,6 +363,29 @@ doesn't break startup) that **does not run the refuted routine** — the lie is 
 behavior, the lesson is retained in documentation. That is the shape of every honest fix
 after a self-refutation: kill the behavior, keep the record, downgrade the claim.
 
+> **UPDATE (2026-05-29): the residual was provisional — and it later RESOLVED.** This
+> chapter ends correctly: refuting the two-temperature model bought a *downgrade*, not a
+> replacement, and the slot stayed `UNDETERMINED`. Read that endpoint the right way. The
+> refutation proved what the *grep channel* cannot show — it did **not** prove the role was
+> unknowable. Marking it `UNDETERMINED` instead of guessing is precisely what kept the slot
+> honest: the flag's true role matched **neither** rejected story (not the two-temp mesh
+> here, nor the regional enable-gate that was inferred and refuted later), so any confident
+> answer would have been a *third* fabrication. The honest label is **provisional with
+> respect to method** — it states what the channels you exhausted cannot reach, and it
+> reopens the moment you bring a channel you skipped. That is what happened: a deeper,
+> line-by-line static read of *both arms* of the `cmd_BED_MESH_CALIBRATE` branch
+> (`FUN_000ddc1c`) — not the mesh log — settled it. `high_low_temp_leveling` is a
+> **probe-traversal-ORDER toggle**: the false arm (`LAB_000e29a8`) is a Y-major serpentine;
+> the true arm reads `heater_bed.target_temp` and only when `target_temp < 80` runs the
+> X-major (axes-transposed) serpentine, else it runs the *identical* false-arm code
+> (L15141). It does **not** gate leveling and does **not** change which points are probed —
+> a serpentine and its transpose visit the same (x,y) set, which is exactly why §4.3's
+> near-miss and every bench observable saw nothing. The branch was real (this chapter's one
+> surviving fact); its observable effect was null in *this channel*; the residual was true
+> *and* later closed. Full mechanism, the verified excerpt, and the "honest endpoint
+> reopens" lesson live in **PhD Ch. 12 §7a** (cross-linked, not duplicated here); see also
+> deliverable `prtouch_v3.md` §10 item 7.
+
 > **Where this sits in the volume's discipline.** Chapter 1 ranked a *single claim* across
 > the authority ladder and ended at `UNDETERMINED` when the supreme rungs disagreed; Chapters
 > 2–3 then built the controlled experiment and the clean dependent-variable read it consumes.

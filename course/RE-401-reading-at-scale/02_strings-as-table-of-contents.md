@@ -214,6 +214,20 @@ read once as a boolean, in a function that does no `set_temp` and no second mesh
 a *mode selector*, not a double-mesh. The table of contents not only outlines the
 algorithm — its *absences* (no second `set_mesh` near here, no `M190`) are evidence too.
 
+> **UPDATE (2026-05-29):** the "mode selector, not a double-mesh" reading the
+> table-of-contents bought here aged correctly — and a later exhaustive read of *both arms
+> of this branch* (not just the landmark line) named the mode exactly: `high_low_temp_leveling`
+> is a **probe-traversal-ORDER toggle**, picking the serpentine raster *orientation*
+> (`LAB_000e29a8`'s Y-major default vs an X-major transpose gated on `target_temp < 80`,
+> `FUN_000ddc1c`). It still does *no* `set_temp` and runs *no* second mesh pass — so the
+> absence-based refutation in this section was sound; the outline correctly told you "single
+> read = mode flag," and only a deeper read could say *which* mode. The full verified
+> mechanism (and the lesson that an honest `UNDETERMINED` endpoint stays provisional with
+> respect to the read you haven't done yet) lives in PhD Ch. 12 §7a; transcription in
+> deliverable `prtouch_v3.md` §10 item 7. The reading-at-scale takeaway is unchanged: the
+> grep'd outline gave you the *position and kind* of this landmark for two greps, and that
+> was enough to refute the wrong story long before the orientation question was settled.
+
 ### 4.3 The outlier check — `probe_outlier_check` (L18608)
 
 ```c

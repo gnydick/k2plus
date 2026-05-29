@@ -82,6 +82,26 @@ DEFERRED:
   still be HYPOTHESIS. Chapter 1 dissected `CUT_CONT (RESOLVED)` exactly here. (PARTIALLY
   RESOLVED is a transitional tag, not a core grade: existence RESOLVED, meaning
   HYPOTHESIS.)
+
+  > **UPDATE (2026-05-29): `CUT_CONT`'s meaning is now CONFIRMED — and how it promoted is
+  > a lesson for the *consumer* about counting evidence lanes.** The exemplar this entry
+  > leans on has graduated: `CUT_CONT` → `self.run_cont` is a **scalar integer = the number
+  > of extrusion/measurement passes**, consumed as `range(self.run_cont)` driving an
+  > `M82`-extrude loop (`FUN_0011a248` L18913 → L18955), also `range(ceil(run_cont/k))`
+  > (L14096) and reported as `run_cnt=%d` (L9301/L27035); the `gcmd.get_int('CUT_CONT')`
+  > relay reads at L932 and stores at L1214, with the cdef attr at `FUN_00019410` L320 and
+  > the `apax_run_cont` config-default key. The "existence RESOLVED, meaning HYPOTHESIS"
+  > split this entry teaches was the honest *reader's* snapshot at the time — but a consumer
+  > should keep testing the very claim that *kept* it HYPOTHESIS, namely "there is no second
+  > source." There was. **"No second source" is itself a claim with a granularity.** The
+  > value's *definition* site (the `get_int` relay) and its *consumption* sites (the
+  > `range()` loop, the `%d` count report, the division) are **independent triangulation
+  > lanes** — and a consumer reading a `RESOLVED`-meaning-`HYPOTHESIS` tag should ask whether
+  > the author exhausted the consumption lane or only read the relay. The missing v1/v2
+  > precedent (the "external" lane) was never needed: a second lane lived *inside the same
+  > binary*. Do not conflate "no external precedent" with "only one lane." Cross-links:
+  > deliverable `prtouch_v3.md` §10.1 + §10 item-7 trailer; PhD Ch. 12 §7 UPDATE (the
+  > endpoint-side telling, including why no external precedent was required).
 - **DEFERRED** — navigable/spec-complete, but numeric or behavioral closure was not
   achieved or not attempted; graded *separately* from the spec grade. The consumer treats
   the structure at its stated grade but knows the *numbers* are unvalidated until a bench
@@ -459,6 +479,17 @@ meaning *the wrong reading is known*, so the port must implement the floor and a
 the trap. The thermal cap (amber) is INFERRED → a `comp_floor` config key and a NOTE, no
 hard `0.1`. `CUT_CONT`'s semantic (vermillion, from Chapter 1) is HYPOTHESIS → deferred
 to a bench A/B. **The colour of the evidence is the shape of the code.**
+
+> **UPDATE (2026-05-29):** the vermillion `CUT_CONT` node is a *historical* colour — the
+> diagram captures the grade at the time, and the consumer's-decision-procedure reading
+> above is still exactly how you'd act on a HYPOTHESIS. But that node has since gone green:
+> `CUT_CONT`'s semantic is now **CONFIRMED** (scalar pass count → `range(self.run_cont)` +
+> the `M82` loop + `run_cnt=%d`; see the §2 coda and `prtouch_v3.md` §10.1). It did **not**
+> take a bench A/B — it took reading the value's *consumption* sites, an evidence lane that
+> was always there and never required the missing v1/v2 precedent. The recolouring would be:
+> vermillion HYPOTHESIS → green CONFIRMED, action "deferred/bench-flagged" → "hard line
+> (`for _ in range(run_cont)`)." A live reminder that **a grade in a diagram is a snapshot,
+> not a fixed property of the bytes** — re-read the lanes before you trust the colour.
 
 ---
 

@@ -493,6 +493,15 @@ per `deliverables/prtouch_v3.md:542`) is *located*. The line-by-line transcripti
 regression details is *not done*. That is precisely this category: the work is bounded and
 mechanical, and the deliverable says so rather than pretending it's finished.
 
+> **UPDATE (2026-05-29):** doing exactly that transcription, on this same impl, is what
+> resolved the once-open `CUT_CONT` semantics (the Exercise §12 item 1 below). `CUT_CONT`→
+> `self.run_cont` is a scalar pass count, *consumed* at the `range(self.run_cont)` `M82`-extrude
+> loop (`FUN_0011a248` L18913→L18955) — sites reached by reading further into the catalogued
+> giant, not by acquiring a new artifact. The lesson cuts straight to Category 5: a value's
+> *consumption* sites are an independent triangulation lane from its *definition* site, and they
+> were sitting in a file already in hand — exactly the "located but not transcribed" promise that
+> the bytes are *there*. Full mechanism: PhD Ch. 12 §7; deliverable §10.1.
+
 **Resolution path:** open the annotated decomp at the catalogued address and transcribe. On
 demand. The reason this category can be "emptied" is that, unlike Category 6, *nothing is
 missing* — the bytes are in a file you already have.
@@ -688,6 +697,23 @@ You have the deliverable (`deliverables/prtouch_v3.md`), the bench validation pl
    semantic role is "HYPOTHESIS … unchanged … Remains PARTIALLY RESOLVED"
    (`scratch/transcriptions/workflow_findings_2026-05-28.md:468-471`). What single resolution
    would graduate it upward — and which category would it graduate *to*?
+   > **UPDATE (2026-05-29) — this residual was since RESOLVED; the exercise stands as the
+   > snapshot at the time.** `CUT_CONT`'s semantics are now confirmed (PhD Ch. 12 §7;
+   > deliverable §10.1): `CUT_CONT`→`self.run_cont` is a **scalar integer pass count**,
+   > consumed as `range(self.run_cont)` driving the `M82`-extrude loop (`FUN_0011a248`
+   > L18913→L18955) and reported as `run_cnt=%d` — *not* "priming cuts per PA candidate."
+   > The grading lesson for *this* exercise: the answer you would have defended above keyed
+   > the verdict to a **missing artifact** ("v1 prtouch.py has no apax precedent"). But "no
+   > second source" was itself a claim that had not been fully tested — the residual closed
+   > with **no v1 precedent at all**, from a second *lane* already in hand: the value's
+   > *consumption* sites (the `range()` loop, the `run_cnt=%d` count report, the
+   > `range(ceil(run_cont/k))` division) are independent triangulation against its
+   > *definition* site (the `gcmd.get_int` relay), even though both live in the same binary.
+   > So the real resolution was **Cat-5 transcription** of code you already possessed, and
+   > the residual graduated to *recovered + verified* (Cat 1) — not a Cat-6 wait for the v1
+   > artifact. (Aside: the older note that `run_cont` is a list with `down_cnt =
+   > len(run_cont) - 1` was a misread; `run_cont` is the scalar pass count, and the `len-1`
+   > sorting is on the separate up/down candidate-PA lists.)
 
 2. **Find a residual that moved between categories.** The `fall_comp` chamber gate started
    as Cat 3 (characterized, pending bench) and its gate condition graduated toward Cat 1

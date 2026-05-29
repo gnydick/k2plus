@@ -279,6 +279,20 @@ chapter:
   `self.high_low_temp_leveling` resolved by name — a config/attribute the *two-temp
   branch* reads. (This is the branch flagged elsewhere as the `high_low_temp_leveling`
   refute→infer arc, deliverable `prtouch_v3.md` §4.)
+
+  > **UPDATE (2026-05-29):** the "two-temp branch" label above was the working story at
+  > the time of writing and has since been **refuted**. The L13010 attribute read is real
+  > and it *does* fork the path (so this chapter's whole point — that a single landmark
+  > line can be a runtime fork — stands and is in fact vindicated). But the fork is **not**
+  > two-temp-vs-single-temp leveling. `high_low_temp_leveling` is a **probe-traversal-ORDER
+  > toggle**: it picks the serpentine raster orientation (Y-major when false; X-major,
+  > axes transposed, when true *and* `heater_bed.target_temp < 80` — the `0x50`/`Py_LT`
+  > test, else it falls straight back into the false-arm code). It does not gate leveling
+  > and does not change which (x, y) points are probed — only their *visit order*. The
+  > full verified mechanism (`FUN_000ddc1c`, `LAB_000e29a8`, `DAT_0015dbe0`) and the
+  > "honest endpoint reopens" lesson it carries live in PhD Ch. 12 §7a; see also
+  > deliverable `prtouch_v3.md` §10 item 7. Read this chapter's two-temp framing as an
+  > honest historical snapshot of what the landmark scan could see at the time.
 - **L18608** `probe_outlier_check` — the §3.1 lead-in we read line for line.
 - **L20099 / L20187 / L20304** — the gate (§3.3) and the two fall-comp dispatches. Both
   fall-comp rows are method dispatches; verbatim:
@@ -387,6 +401,20 @@ Where the dotted arrows land is *exactly* where "deep-nested-branch order may di
 slightly" cashes out: a re-implementer who treats the left column as gospel would apply
 fall-comp unconditionally and fork nothing. The diagram is the picture the one-sentence
 caveat is compressing.
+
+> **UPDATE (2026-05-29):** the L13010 fork is real — this diagram's lesson (a single
+> scanned line can be a runtime *tree*) holds. But the fork's two arms are **not**
+> "two-temp vs single-temp" leveling, as the `X3`/`XH`/`XL` labels guessed. The branch
+> is now RESOLVED as a **probe-traversal-ORDER toggle** (Y-major serpentine vs X-major,
+> axes transposed, behind a `target_temp < 80` test); both arms probe the **same** (x, y)
+> set, so the divergence the flag introduces is in probe *visit order*, not in the mesh
+> result. Notice what this teaches that is *more* useful than the original guess: the
+> divergence a fork hides may be invisible to the obvious observable (here the mesh log
+> is identical for both arms — see PhD Ch. 12 §7a for why every bench A/B saw nothing).
+> A line-ordered scan correctly flagged the fork *as* a fork; identifying *what* it forks
+> took the line-by-line read of both arms, not the call-graph reconstruction. The arm
+> labels here are a faithful snapshot of the then-current (and wrong) characterization;
+> the fork itself was correctly placed.
 
 ---
 

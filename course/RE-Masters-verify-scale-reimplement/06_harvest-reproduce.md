@@ -579,6 +579,26 @@ wrong test; reproduce the *distribution* or a fixed-seed run instead. For findin
 byte-reproduce at all — fall back to ch.1 triangulation (and ch.7's bench A/B), as the
 `high_low_temp_leveling` arc does.
 
+> **UPDATE (2026-05-29):** `high_low_temp_leveling` was later RESOLVED — and the *way* it
+> resolved sharpens the point above rather than overturning it. It is still a *reading*, not a
+> byte-reproducible computation, so byte-repro was correctly never the tool for it. But the
+> channel that finally settled it was **not** the bench A/B this paragraph names — those runs
+> saw nothing, for a reason now understood. The flag is a **probe-traversal-ORDER toggle** in
+> `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`): the false arm runs a Y-major serpentine, the true
+> arm transposes it to X-major *only when* `heater_bed.target_temp < 80` (`DAT_0015dbe0 =
+> PyLong_FromLong(0x50)`, `Py_LT`), otherwise it `goto`s the identical false-arm code
+> (`LAB_000e29a8`). A serpentine and its transpose visit the **same** (x,y) set, so the grid
+> and regional snap are invariant to the flag — which is exactly why every bench A/B was blind:
+> the only thing the flag changes is probe *visit order*, and that is outside everything
+> `klippy.log` exposes. The resolving channel was an **exhaustive line-by-line read of both
+> arms of the branch** — a channel the earlier arc had skipped. The transferable lesson, in
+> this chapter's terms: a terminal verdict ("settle by bench A/B," `UNDETERMINED`) is
+> provisional *with respect to method* — it states what the channels you exhausted cannot show,
+> not that the answer is unknowable; revisit it when you gain a new tool, a new rule, or the
+> patience for a read you skipped. (Full verified mechanism + excerpt: PhD Ch. 12 §7a; see also
+> deliverable §10 item 7. The honest hold paid off: probe-order matched *neither* rejected
+> story, so any confident guess would have shipped a third fabrication.)
+
 ---
 
 ## 9. Pitfalls
@@ -650,6 +670,11 @@ You have both extractors and the `.so`.
    (§5c of the source file). (Answer sketch: (a) pure byte-function → reproducible; (b) reads
    unlogged in-place-mutated state → DEFERRED, ~2/380; (c) a *semantic* claim about behavior,
    not a computation → not byte-reproducible at all, settle by bench A/B per ch.1/ch.7.)
+   *(2026-05-29: classification (c) still holds — it is a reading, never byte-reproducible. But
+   note the resolution: bench A/B was blind because the flag only changes probe **visit order**,
+   which `klippy.log` does not expose; what actually settled it was an exhaustive read of both
+   branch arms — i.e. a different reading channel, not a different reproduction. See §8's update
+   coda and PhD Ch. 12 §7a.)*
 
 > **Checkpoint:** you can now take a fan-out's worth of raw payloads, harvest them down to a
 > deduped, independence-preserving finding set (with a run id you can audit back to), and you

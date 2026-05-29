@@ -219,8 +219,9 @@ class LoadCellPATune:
     #     - tracks an up-bound and a down-bound, midpoint
     #       `sys_pavl = (a + b)/2 + self.oft_rest` clamped to >= 0;
     #     - RUN_TYPE 0/1/2/3 = stop / run-E-only / run-XYZE / adjust-in-print;
-    #     - CUT_CONT = gcmd int stored as self.run_cont, bounding the
-    #       continue/cut iteration count (down_cnt = len(run_cont)-1);
+    #     - CUT_CONT = gcmd int stored as self.run_cont, a scalar pass count
+    #       (number of extrusion/measurement passes; the len-1 is on the
+    #       up/down candidate-PA lists, NOT on run_cont);
     #     - candidate SCORING uses the get_bst_time de-rotation residual
     #       (min-max scaling -> atan de-rotation -> window min-filter ->
     #       trimmed-mean baseline -> argmin), NOT this module's peak-vs-steady;
@@ -264,6 +265,25 @@ file's header (`load_cell_pa_tune.py:43-47`) says the port "intentionally stays 
 to avoid an MCU-side dependency." That is the legitimate reason a `behavioral` divergence
 is *acceptable* rather than a bug: matching the binary would require the MCU-side
 `get_bst_time` waveform pipeline the port deliberately doesn't carry.
+
+> **UPDATE (2026-05-29) — the corrected line, and the lane it teaches.** The NOTE above
+> originally bounded `CUT_CONT → self.run_cont` as a "continue/cut iteration count
+> (`down_cnt = len(run_cont)-1`)" — a misread, corrected **in place** in the quoted block:
+> `self.run_cont` is a **scalar pass count** (the number of extrusion/measurement passes),
+> consumed as `range(self.run_cont)` over an `M82`-extrude loop (`FUN_0011a248`
+> L18913→L18955), also as `range(ceil(run_cont/k))` (L14096) and reported as `run_cnt=%d`;
+> the `len-1`/sort lives on the *separate* up/down candidate-PA lists, not on `run_cont`.
+> (Fixing the verified-original text inside an existing NOTE is itself the §2 discipline —
+> *quote the original; if the quote was wrong, correct it* — not a rewrite of the divergence
+> record.) The methodology worth carrying forward: the **`gcmd.get_int` relay** that
+> *defines* `run_cont` and its **consumption sites** that *spend* it (the `range()` loop, the
+> `%d` count report, the division) are **two independent triangulation lanes**, even though
+> both live in the same binary. The semantics were promoted by reading the consumption lane —
+> not by waiting for an external v1/v2 precedent that never existed. So "no second source" is
+> itself a claim to keep testing: a value's *consumption* site can corroborate its
+> *definition* site without any external artifact. Full transcription: deliverable
+> `prtouch_v3.md` §10.1; the matching endpoint write-up is PhD Ch.12 §7 (its `CUT_CONT`
+> UPDATE blockquote).
 
 ### 4b. `precise G28` — a `behavioral` NOTE with two concrete, testable differences
 

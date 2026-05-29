@@ -329,6 +329,26 @@ grid) and that came out *byte-identical* whether `high_low_temp_leveling` was Tr
 the refutation in Ch. 1 §6 / Ch. 7. **Extract this marker the same way:** `grep -nE
 "\[GCODE_FILE\].*\[START_X"` — one line per cal, no firehose.
 
+> **UPDATE (2026-05-29):** `high_low_temp_leveling`'s role was later **RESOLVED** by a
+> line-by-line read of both arms of `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`) — and the
+> answer reaches *straight back into this chapter's discipline*. The flag is a
+> **probe-traversal-ORDER toggle**: it picks the serpentine raster orientation (false →
+> Y-major; true *and* `heater_bed.target_temp < 80` → X-major, axes transposed; a hot bed
+> falls back to the identical false-arm code at `LAB_000e29a8`). It does **not** gate
+> leveling and does **not** change which points are probed. That is exactly why the
+> `[5,3,6,4]` quadruple above is byte-identical across the flag, and why the §6 keyed-map
+> diff found nothing: **a serpentine and its transpose enumerate the same (x,y) set**, so
+> the grid, the regional snap, and the `(x,y) → z_compensation` map are all invariant to the
+> flag — the only thing it moves is the *order* probes are visited. Note the irony this
+> chapter must own: the normalization in §6 is *built* to throw order away (key by stable
+> position, not list index — §1 move 3), which is precisely what makes it structurally blind
+> to the one thing the flag changes. The honest `UNDETERMINED` we cite below was correct *for
+> the channels exhausted at the time* (three bench tests + a partial static read); it was
+> never "unknowable," only "not yet read this way" — an honest endpoint is **provisional with
+> respect to method**, and the resolution matched *neither* refuted story (two-temp mesh nor
+> regional gate), vindicating the refusal to guess. Full mechanism + the "endpoint reopens"
+> lesson: PhD Ch. 12 §7a; also deliverable `prtouch_v3.md` §10 item 7.
+
 **Second, and the real trap: the nudged re-probe.** When a probe reading looks abnormal,
 the firmware re-probes at a *slightly offset* coordinate. Watch it happen in the same print
 log, immediately after the grid probe at `217.500,132.500`:
@@ -550,7 +570,9 @@ stable, never by position.**
   µm — the flag does something!" Cause: that magnitude is below probe repeatability and shows
   no spatial structure (direction balanced 29/32). Fix: compare the effect to the noise floor
   *and* check for spatial clustering before calling it a signal — a uniform tiny shift with
-  no structure is run-to-run noise (Ch. 1's UNDETERMINED, not a finding).
+  no structure is run-to-run noise (Ch. 1's UNDETERMINED, not a finding — and see the §5
+  UPDATE: that endpoint was later RESOLVED to a probe-*order* toggle, which a keyed-map diff
+  is structurally blind to, so the sub-micron-shift verdict here stands either way).
 
 ---
 
@@ -583,7 +605,10 @@ You have the real captures: `scratch/_logs/highlow_runA_true.txt`,
    (how many points each run is higher). Compare your numbers to the project's cold-pair
    result (mean 0.01863 vs 0.01817, dir 29/32; `workflow_findings_2026-05-28.md:377-378`).
    State whether your Δ is above or below the probe noise floor, and therefore whether it is a
-   signal — connecting back to Ch. 1's `UNDETERMINED` endpoint.
+   signal — connecting back to Ch. 1's `UNDETERMINED` endpoint. (That endpoint was later
+   RESOLVED — the flag toggles probe *order*, not the grid — but the resolution does not
+   change your numeric answer here: a keyed-map diff cannot see order, so the noise verdict
+   holds. See the §5 UPDATE and PhD Ch. 12 §7a.)
 
 > **Checkpoint:** you can take a multi-GB interleaved device log, pull *only* the
 > dependent-variable markers into an ordered per-run series, recognize and exclude the

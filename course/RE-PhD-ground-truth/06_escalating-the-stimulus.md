@@ -411,6 +411,31 @@ Both paths feed the same honest endpoint (carried over from Chapter 1): inert co
 hot, inert in a print A/B → `UNDETERMINED`, because the branch is real (decomp) but its
 behavior never surfaces in the mesh under any reachable stimulus.
 
+> **UPDATE (2026-05-29): the stimulus ladder was the right move — but the answer came
+> down a different channel.** `high_low_temp_leveling` is now `RESOLVED`. It is a
+> **probe-traversal-ORDER toggle** in `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`): the false
+> arm runs a Y-major serpentine (`LAB_000e29a8`); the true arm reads
+> `self.heater_bed.target_temp` and, *only when* `target_temp < 80` (`PyObject_RichCompare`
+> against `DAT_0015dbe0 = PyLong_FromLong(0x50) = 80`, op `Py_LT`; on a hot bed it jumps
+> straight back to the identical false-arm code), runs the **X-major** serpentine — the
+> same raster transposed. A serpentine and its transpose visit the **same (x, y) set**, so
+> the 81-point grid, the order-as-a-set, and the regional snap are all invariant to the
+> flag — *exactly* why the bench saw nothing, hot or cold. The full mechanism and its
+> verified excerpt live in **PhD Ch. 12 §7a**; the writeup is **deliverable
+> `prtouch_v3.md` §10 item 7**. Do not duplicate the excerpt here. What this update teaches,
+> in this chapter's idiom: **escalating the bench stimulus was the correct discipline, but
+> the channel that was not yet exhausted — an exhaustive *static* read of both arms — was
+> not the channel we were escalating.** The stimulus ladder is for guards that fire under
+> some reachable runtime input. This flag's branch changes only probe *visit order*, which
+> `klippy.log` never reports under any stimulus: no rung of the bench ladder could ever
+> have surfaced it. The bench verdict ("inert under every reachable stimulus") was **true
+> and remains true** — it was the conclusion drawn *from* it ("therefore its role is out of
+> reach") that was provisional with respect to method. And note the payoff of refusing to
+> guess: the real role — probe *order* — matched **neither** rejected story (two-temp mesh,
+> §1; regional gate, §5 landmark 5), so any confident answer the heated A/B tempted us to
+> write would have been a third fabrication. An honest `UNDETERMINED` kept the slot open
+> until the right answer could land in it.
+
 ---
 
 ## 8. Recreate-anywhere recipe — escalate a stimulus without fooling yourself
@@ -534,4 +559,7 @@ You have both heated captures (`scratch/_logs/highlow_runC_false_hot.txt`,
 > lopsided) from a temperature confound (uniform, balanced). Applied to `high_low`: still
 > inert, hot or cold; the +1.7 µm was the bed delta, not the flag. Next: the workload rung —
 > a print that *correlated* regional restriction with the flag, and the single-variable toggle
-> that severed it, landing the arc at `UNDETERMINED`.
+> that severed it, landing the arc at `UNDETERMINED`. *(2026-05-29: that `UNDETERMINED`
+> later reopened and **resolved** — the flag is a probe-ORDER toggle, recovered by static
+> transcription, not by any further bench rung. See the §7 UPDATE and PhD Ch. 12 §7a. The
+> bench verdict stood; the endpoint drawn from it was provisional with respect to method.)*

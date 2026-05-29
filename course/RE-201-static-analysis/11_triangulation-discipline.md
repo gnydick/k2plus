@@ -529,6 +529,31 @@ Read the *grammar* of that entry, because it is the template for honest endpoint
    with "the host PA-search math … line-by-line — annotated decomp is the source of truth
    at the giant-function scale," i.e. what would close the gap.
 
+> **UPDATE (2026-05-29) — the missing lane was inside the binary all along.** `CUT_CONT`
+> is now **RESOLVED** (deliverable §10.1; findings §1). It relays to `self.run_cont`
+> (`gcmd.get_int('CUT_CONT', default=self.run_cont)`, read `FUN_0011a248` L932, stored
+> L1214; cdef instance attr `FUN_00019410` L320; config key `apax_run_cont`), a **scalar
+> integer = the number of extrusion/measurement passes** — consumed as `range(self.run_cont)`
+> (L18913 → L18955) whose loop body issues `run_script_from_command` + the extruder `M82`
+> (`DAT_0015ee50`) + wait_moves per pass, also `range(ceil(self.run_cont / k))` (L14060/L14096),
+> and reported as `run_cnt=%d` (L9301/L27035). The "number of passes" reading the chapter
+> filed as **HYPOTHESIS** turned out essentially right — but for a reason that re-teaches §2's
+> independence rule from the other direction. Re-read item 2 above: the author named *why* the
+> second lane was missing — "v1 prtouch.py has no apax precedent." That is true, and it is
+> **not the same as "only one lane."** The grade was right *for the question it was answering*
+> (no external/historical precedent), but it conflated "no precedent across versions" with "no
+> second witness anywhere." A value's **consumption sites are an independent triangulation lane
+> from its definition site**, even when both live in the same binary: the `gcmd.get_int` relay
+> *defines* `CUT_CONT`, while `range(run_cont)`, the `M82` per-pass loop, the `range(ceil(...))`
+> division, and the `run_cnt=%d` report *consume* it — and they could have disagreed with the
+> "pass count" reading (a stride, a flag, a list length would each drive those sites differently).
+> They didn't; they all only make sense if the value is a scalar pass count. That convergence,
+> entirely within the decomp, is the second lane that promotes the meaning to CONFIRMED. The
+> 1-lane HYPOTHESIS grade was the correct snapshot of what had been *looked at* then; the lesson
+> is that "no second source" is itself a claim you must keep testing — count your lanes before
+> you conclude you have only one. (For the analogous reopening of a verdict that matched *neither*
+> rejected story, see PhD Ch.12 §7a.)
+
 An RE writeup with an empty Unknowns is making the §2 mistake at document scale: claiming
 total coverage it did not earn. A *non-empty* Unknowns with confidence verbs is the
 deliverable telling the truth about its own edges. The capstone exercise (§11) ends by
@@ -581,6 +606,15 @@ check each marked cell is (a) in an independent lane and (b) answering the claim
 question. R1 has six honest checks; R2 shows a bench value overruling a guess; R4 shows two
 checks that look like proof but answer the wrong question; R5 shows the honest single-cell
 HYPOTHESIS with its missing lane named.
+
+> **UPDATE (2026-05-29).** R5 is the correct snapshot of what had been *looked at* when this
+> matrix was drawn, so it stays as-is. But the parenthetical "no datasheet, no bench" double-checks
+> "only one lane" the wrong way: as §8's update shows, `CUT_CONT`'s **consumption sites** inside the
+> very same decomp (`range(run_cont)`, the `M82` per-pass loop, the `run_cnt=%d` report, the
+> `range(ceil(...))` division) are a *second* independent lane against its definition site — and
+> they converge on "scalar pass count," promoting the row to CONFIRMED. The matrix's own discipline
+> applies to itself: before writing "1 lane," audit whether a marked cell you already have answers
+> the question from a second, independent direction.
 
 ---
 
@@ -678,8 +712,10 @@ You have the deliverable, the evidence decomp, the protocol doc, and the workflo
    reading, settles the layout (the corrected layout is in `mainline_klipper/docs/cs1237_protocol.md:43-47`,
    walked through in Ch. 6 §5).
 4. **Close one Unknown.** Pick an item from `deliverables/prtouch_v3.md:410-471`
-   (`CUT_CONT` is a good one — currently HYPOTHESIS,
-   `deliverables/prtouch_v3.md:441-444`) and **propose the bench experiment** that would
+   (`CUT_CONT` is a good one — *filed* HYPOTHESIS here, since **RESOLVED** by the
+   consumption-site lane in the §8 update above; treat the version below as the
+   promotion-experiment design you'd have written *before* that read, and note that the
+   transcription lane closed it first) and **propose the bench experiment** that would
    promote it to CONFIRMED: what you'd command, what you'd instrument/observe, and what
    result would confirm vs refute the hypothesis. (For `CUT_CONT`: issue
    `AUTO_APAX RUN_TYPE=1 CUT_CONT=N` for a few `N`, capture the klippy.log per-iteration

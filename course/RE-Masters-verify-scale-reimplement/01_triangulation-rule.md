@@ -126,8 +126,10 @@ the finding, verbatim from `scratch/transcriptions/workflow_findings_2026-05-28.
   EQ comparisons (L1308/2640/5172/5262).
 - `CUT_CONT` (RESOLVED): `self.run_cont = gcmd.get_int('CUT_CONT', default=self.run_cont)`
   (L887/932/1053/1214). It reads-and-persists `self.run_cont`; the name + the
-  up/down candidate reporting (`down_cnt = len(run_cont) - 1`, L27054) indicate
-  it bounds how many continue/cut iterations the bisection runs.
+  up/down candidate reporting (`down_cnt = len(local_110) - 1` — at L27054 the decomp is
+  `PyLong_FromSsize_t(local_110[2] + -1)`, and `local_110[2]` is the list object's
+  ob_size, i.e. its length — operating on a candidate-PA list, NOT on `run_cont`, which is
+  a scalar) indicate it bounds how many continue/cut iterations the bisection runs.
 - Baseline capture (CONFIRMED): `self.sys_pavl = extruder.extruder_stepper.pressure_advance`
   (L3748); `self.sys_limt` snapshots max_accel / requested_accel_to_decel /
   max_velocity / square_corner_velocity (L4042/4197/4284/4435) for restore.
@@ -283,6 +285,32 @@ semantic is promoted out of HYPOTHESIS.
 > either. Always ask **which classes are even in play for this claim** before you grade
 > it. `CUT_CONT` has only one class available, so its ceiling is HYPOTHESIS no matter
 > how good the reading.
+
+> **UPDATE (2026-05-29): the ceiling was wrong — count your lanes, not your
+> precedents.** `CUT_CONT`'s semantic was later **RESOLVED**: `CUT_CONT` → `self.run_cont`
+> (`gcmd.get_int('CUT_CONT', default=self.run_cont)`, read L932 / stored L1214; the `cdef`
+> attr from `FUN_00019410` L320; config default key `apax_run_cont`) is a **scalar integer
+> = the number of extrusion/measurement passes** — not a "priming cut per PA candidate."
+> It is consumed as `range(self.run_cont)` (`FUN_0011a248` L18913→L18955), whose loop body
+> issues the extruder `M82` (`DAT_0015ee50`) + a wait + delay per pass; also
+> `range(ceil(run_cont / k))` (L14060/L14096); and reported as `run_cnt=%d` (L9301/L27035).
+>
+> Read the §5 argument above against this, because the *grade at the time was honest and
+> the reasoning was not*. The promotion did **not** require the missing v1/v2 precedent the
+> section correctly flagged as empty. It came from a **second independent lane that was
+> sitting inside the decomp the whole time** — the value's **consumption sites** (the
+> `range()` loop, the `M82`-extrude body, the `run_cnt=%d` count report, the division).
+> A value's *consumption* site is an independent triangulation lane from its *definition*
+> site (the `gcmd.get_int` relay §3 read), **even when both live in the same binary.** The
+> §5 ceiling conflated two different "second sources": *no external precedent* (real — the
+> v1/v2 class genuinely was empty) with *no second lane at all* (false — the consumption
+> lane existed and was promotable; it had simply not been read yet). **"No second source"
+> is itself a claim you must keep testing** — count your lanes before you declare a ceiling.
+> The §5 grading stays above as an honest snapshot of where the evidence stood *then*; the
+> lesson is that a HYPOTHESIS ceiling is provisional with respect to the reads you have
+> actually performed, not a property of the claim. (Full transcription: deliverable §10.1
+> + §10 item-7 trailer; findings §1 + Unknown #4. The same "honest endpoint reopens" arc,
+> for `high_low_temp_leveling`, is the canonical home at **PhD Ch. 12 §7a**.)
 
 ---
 
@@ -490,6 +518,25 @@ Use only files in this repo; cite line numbers as you go.
    `high_low_temp_leveling` refute→infer arc in the same file (lines 322–462) — note how
    *that* claim went single-source-HYPOTHESIS → bench-disproven → role UNDETERMINED, and
    what your `CUT_CONT` test borrows from it.
+
+> **UPDATE (2026-05-29): both endpoints in this exercise have since reopened — and the
+> *way* they reopened is the deeper lesson.** Neither closed on the runtime A/B this
+> exercise asks you to design. `CUT_CONT` resolved to a **scalar pass count** (`range(run_cont)`
+> driving the `M82` loop, `run_cnt=%d`; see the §5 UPDATE) via a *second decomp lane* (its
+> consumption sites), not the bench. `high_low_temp_leveling` resolved to a **probe-traversal-ORDER
+> toggle** (`FUN_000ddc1c`): when the flag is true it reads `self.heater_bed.target_temp` and
+> tests `target_temp < 80` (`Py_LT` against `DAT_0015dbe0 = PyLong_FromLong(0x50)`,
+> `FUN_0001e2cc:161`), and only then transposes the serpentine to X-major; on a hot bed
+> (`≥ 80`) it `goto`s the identical false-arm code (`LAB_000e29a8`). Its true role matched
+> **neither** rejected story — *that* is why the bench saw nothing: a serpentine and its
+> transpose visit the same (x, y) set, so the only thing the flag changes is probe VISIT
+> ORDER, which a mesh-point comparison can never expose. The takeaway for designing a
+> promotion experiment: a terminal verdict (HYPOTHESIS, UNDETERMINED) is provisional **with
+> respect to method** — it states what your exhausted channels cannot show, not that the
+> answer is unknowable; and refusing to guess is what kept the slot open for the true
+> answer to land in. The cross-link for the full `high_low` mechanism and the "honest
+> endpoint reopens" lesson is **PhD Ch. 12 §7a** (do not duplicate its excerpt here);
+> deliverable §10 item 7 holds the transcription.
 
 > **Checkpoint:** you can now take any RE claim, decompose it into atoms, enumerate which
 > independent evidence classes touch each atom (and which are *empty*), and assign

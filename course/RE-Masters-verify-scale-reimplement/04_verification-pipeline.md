@@ -281,6 +281,25 @@ Every design choice here encodes a lesson from the earlier volumes. Walk the fie
   slot for any agent whose region touched it. Note the description's escape hatch: *"if
   CUT_CONT appears in this region, what it controls; **else empty**."* The schema lets an
   agent honestly say "not in my slice" instead of fabricating relevance.
+
+  > **UPDATE (2026-05-29):** `CUT_CONT`'s semantics are now **RESOLVED** (the "standing
+  > HYPOTHESIS" framing above is the honest snapshot of where things stood *when this run was
+  > designed* — leave it). `CUT_CONT` → `self.run_cont` is a **scalar integer = the number of
+  > extrusion/measurement passes**, consumed as `range(self.run_cont)` driving an `M82`-extrude
+  > loop (`FUN_0011a248` L18913→L18955) and reported as `run_cnt=%d`. (Full mechanism: PhD
+  > Ch. 12 §7; deliverable `prtouch_v3.md` §10.1.) The instructive part for *this* chapter is
+  > **how** it resolved — and it is a lesson about the very `cut_cont_role` slot above. The
+  > promotion did **not** wait on an external v1/v2 precedent (the channel the endpoint had
+  > flagged as missing). It came from a *second lane inside the same binary*: the value's
+  > **consumption sites** — the `range()` loop, the `%d` count report, the division
+  > `range(ceil(run_cont/k))` — which are an **independent triangulation lane** from its
+  > **definition site** (the `gcmd.get_int('CUT_CONT', ...)` relay). That is precisely the
+  > distinction this schema's two fields draw: an agent's `cut_cont_role` is filled from where
+  > the value is *used*, while a bare relay read only sees where it is *defined*. The lesson:
+  > **"no second source" is itself a claim you must keep testing** — do not conflate "no
+  > external precedent" with "only one lane." A definition site and a consumption site are two
+  > lanes even when both live in one decomp, and a pipeline that reads the consumption regions
+  > (this one does) can close a HYPOTHESIS the bounding read left open.
 - **`unknowns`** — the mandatory honesty channel. The LEGEND said "say so in 'unknowns' —
   do NOT invent"; this is where it goes. An empty `unknowns` from an agent reading a
   5,600-line blind chunk is itself a yellow flag.

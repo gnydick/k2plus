@@ -478,6 +478,35 @@ counted as **1** source (HYPOTHESIS), refuted by a higher-authority source (drop
 rebuilt to **2** independent sources for a bounded FACT, with the device oracle pinning
 the residual.
 
+> **UPDATE (2026-05-29) — the residual closed, and why that *strengthens* the lesson.**
+> Landmark E left an honest remaining open: the device, asked under a *cold standalone
+> cal*, said "inert," and the arc closed at a residual the channel could not expose. That
+> residual is now **RESOLVED** — by the one channel the arc had not yet exhausted: a
+> line-by-line read of *both arms* of the branch in `cmd_BED_MESH_CALIBRATE`
+> (`FUN_000ddc1c`), not the mesh log. `high_low_temp_leveling` is a **probe-traversal-ORDER
+> toggle**: it does not gate leveling and does not change *which* points are probed. The
+> false arm (`LAB_000e29a8`) is a Y-major serpentine; the true arm reads
+> `heater_bed.target_temp` and, only when `target_temp < 80` (the compare is `Py_LT`
+> against `DAT_0015dbe0 = PyLong_FromLong(0x50) = 80`, set at `FUN_0001e2cc:161`), runs the
+> *transposed* X-major serpentine — and on a hot bed (`>= 80`) it jumps straight back into
+> the **identical false-arm code** (`L15141`). This is exactly why every bench A/B in
+> Landmark E saw nothing: a serpentine and its transpose visit the **same (x,y) set**, so
+> the grid and the regional snap are invariant to the flag, and the hot legs literally run
+> the false code — the only thing the flag changes is probe *visit order*, an effect
+> `klippy.log`'s point-set never exposed.
+>
+> Read this against §6's own framing, because it sharpens it rather than breaking it. An
+> `UNDETERMINED`/HYPOTHESIS endpoint is provisional **with respect to method** — it states
+> what *the channels you exhausted* could not show, not that the truth is unknowable. The
+> residual closed the moment we paid for a read we had skipped, not because the earlier
+> verdict was sloppy. And the refusal to guess is what *earned* this: the true role —
+> probe order — matched **neither** rejected story (the two-temperature double-mesh of
+> Landmark B, nor the region/leveling-gate hypothesis of Landmark D), so any confident
+> guess would have been a **third** fabrication. The honest residual was the empty slot
+> that kept the real answer reachable. Full mechanism and the "honest endpoint reopens"
+> treatment live in **RE PhD Ch. 12 §7a** (which holds the verified decomp excerpt — cited
+> there, not duplicated here); see also deliverable `prtouch_v3.md` §10 item 7.
+
 ---
 
 ## 9. Recreate-anywhere recipe

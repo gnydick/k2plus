@@ -300,6 +300,29 @@ The finding this slice produced is `workflow_findings_2026-05-28.md:20-23`: `sel
 gcmd.get_int('CUT_CONT', default=self.run_cont)` at L887/932/1053/1214 — exactly the relay
 baton the focus promised, line-cited.
 
+> **UPDATE (2026-05-29): the focus question is now fully answered — and the answer came
+> from a slice this one handed its baton to.** Section 1 returned only the *definition* site:
+> the `gcmd.get_int('CUT_CONT', default=self.run_cont)` relay (store L1214; the cdef instance
+> attribute lives at `FUN_00019410` L320; config default key `apax_run_cont`). What that
+> defines was settled only later, in the slices downstream: `CUT_CONT` → `self.run_cont` is a
+> **scalar integer = the number of extrusion/measurement passes**. It is consumed as
+> `range(self.run_cont)` (L18913 → L18955) whose loop body issues `run_script_from_command`
+> plus the extruder `M82` (`DAT_0015ee50`) plus `wait_moves`/delay once per pass
+> (L18955–19600), also as `range(ceil(self.run_cont / k))` (L14060/L14096), and is reported as
+> `run_cnt=%d` (L9301/L27035). (Full transcription: PhD Ch.12 §7a's sibling update; deliverable
+> `prtouch_v3.md` §10.1.)
+>
+> The methodological point belongs to *this* chapter, because it is the relay baton paying off
+> across a slice boundary. Section 1's read of `run_cont` was a **definition** site; the value's
+> **consumption** sites — the `range()` loop, the `M82` per-pass body, the `run_cnt=%d` report,
+> the division — live in slices [2/5]/[5/5] downstream, and they are an *independent
+> triangulation lane*. The earlier endpoint had marked `CUT_CONT`'s semantics a `HYPOTHESIS`
+> because there was no v1/v2 precedent to cross-check; the lesson is that **"no second source"
+> is itself a claim you keep testing.** A definition site and a consumption site are two lanes
+> even when both live in the same binary — so the baton Section 1 hands forward ("keep
+> `run_cont`") is not just continuity, it is the second source that promotes the hypothesis to
+> CONFIRMED. Carry the baton; then read where it lands.
+
 ### Landmark B — `[2/5]`'s bisection midpoint: `(a+b)/2 + oft_rest`
 
 Section 2's focus asks *"How is each PA candidate generated?"* and points at

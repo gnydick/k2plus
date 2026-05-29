@@ -300,6 +300,27 @@ The gate verdict on §10: **pass.** Non-empty, every entry graded, every grade m
 the cited evidence, and the one genuinely uncertain semantic held honestly at HYPOTHESIS
 with its missing class named.
 
+> **UPDATE (2026-05-29):** `CUT_CONT` was later **RESOLVED** — and, read correctly, this
+> *vindicates* the re-grade discipline above rather than overturning it. The semantics are
+> now CONFIRMED: `CUT_CONT` → `self.run_cont` (`gcmd.get_int('CUT_CONT', default=self.run_cont)`)
+> is a **scalar integer = the number of extrusion/measurement passes**, consumed as
+> `range(self.run_cont)` (`FUN_0011a248` L18913→L18955) whose loop body issues an `M82`
+> extrude (`DAT_0015ee50`) + settle + capture per pass, also `range(ceil(run_cont/k))`
+> (L14096) and reported as `run_cnt=%d` (L9301/L27035). What promoted it was *new
+> independent evidence*, exactly as the discipline demands — so the rule "the grade moves
+> only on evidence, not familiarity" held without exception. The catch is **where** that
+> evidence was: not the missing v1/v2 precedent the entry named, but a **second lane inside
+> the same binary** — the value's *consumption sites* (the `range()` loop, the `run_cnt=%d`
+> report, the division), as opposed to its *definition site* (the `gcmd.get_int` relay) that
+> the earlier pass had read. The lesson the gate should take from this: **"no second source"
+> is itself a claim you must keep testing.** A value's consumption site is an independent
+> triangulation lane from its definition site even when both live in one binary; do not
+> conflate "no external precedent" with "only one lane." The "status unchanged" pass above
+> was the correct *historical* grade — it honestly recorded that the lanes then read could
+> not lift the meaning — and refusing to round it up is precisely what kept the slot open for
+> the real answer. (Full transcription: deliverable §10.1 and §10 item 1; findings §1 /
+> Unknown #4.)
+
 ---
 
 ## 5. Worked audit C — does every numeric claim trace to an evidence file?
@@ -613,7 +634,11 @@ the Chapter 1 lattice, asked one last time over the whole artifact.
   to "(none)" without a new evidence class arriving for each promoted item. *Fix:* a
   grade moves only on *new independent evidence*, never on familiarity — see `CUT_CONT`
   held at PARTIALLY RESOLVED across a second review pass because "no v1/v2 precedent to
-  triangulate against" was still true (§4).
+  triangulate against" was still true (§4). *(Coda, 2026-05-29: `CUT_CONT` was later
+  RESOLVED — and the rule held exactly: the promotion rode in on **new independent
+  evidence**, the value's consumption sites (`range(run_cont)`, the `run_cnt=%d` report),
+  a lane distinct from the `gcmd.get_int` definition site the earlier passes had read. The
+  discipline didn't bend; the lane count had simply been undercounted — see the §4 UPDATE.)*
 - **Confusing code-complete with validated.** A finished port *looks* done. *Symptom:* a
   banner or commit message that says "complete" when no hardware ever ran it. *Fix:*
   partition status into RE-complete / port-code-complete / bench-validated and state all
@@ -679,6 +704,19 @@ Use only files in this repo; cite line numbers as you go.
    send it toward UNDETERMINED, the way `high_low_temp_leveling` went (refute→infer→
    undetermined, `workflow_findings_2026-05-28.md:455-462`). Which verdict change does
    *each* outcome trigger in the gate?
+   > **Note (2026-05-29):** both anchors of this exercise have since *resolved*, and the
+   > resolutions are the lesson, not a footnote. `CUT_CONT` graduated to RESOLVED (a scalar
+   > pass count) on new independent evidence — its **consumption sites**, a second lane in the
+   > same binary — see the §4 UPDATE. And `high_low_temp_leveling` did **not** stay
+   > UNDETERMINED: a later exhaustive line-by-line read of both branch arms recovered its true
+   > role (a probe-traversal-**order** toggle, gated on `target_temp < 80`), a role that
+   > matched *neither* rejected story — so the honest refusal to guess was what kept the slot
+   > open for the real answer. A terminal verdict is provisional *with respect to method*: it
+   > states what the channels you exhausted cannot show, not that the truth is unknowable.
+   > Cross-link to the canonical writeup — **PhD Ch.12 §7a** ("when an honest endpoint
+   > reopens", full mechanism) and deliverable `prtouch_v3.md` §10 item 7 — rather than
+   > re-deriving it here. The exercise still stands as a design drill; just know its endpoints
+   > both moved, each on a *new* lane of evidence.
 
 > **Checkpoint:** you can now run the full self-review gate over a complete subsystem —
 > walking the anti-fabrication rules and the §8 checklist across the banner, the Unknowns

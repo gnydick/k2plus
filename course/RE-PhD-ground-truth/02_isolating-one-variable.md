@@ -329,6 +329,34 @@ of identical coordinates** in both files. The timestamps differ (18:31 vs 18:50)
 `z`/`z_compensation` numbers jitter — but the *coordinates* and their *order* are
 line-for-line the same. That is **Outcome 2** from §6, observed.
 
+> **UPDATE (2026-05-29): the cold A/B's null read-out was correct — and we now know *why*
+> it had to be null.** An exhaustive line-by-line read of *both arms* of the branch in
+> `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`) later resolved `high_low_temp_leveling`: it is
+> a **probe-traversal-ORDER toggle**, nothing more. The false arm (`LAB_000e29a8`) runs a
+> Y-major serpentine; the true arm reads `self.heater_bed.target_temp` and, *only* when
+> `target_temp < 80` (`DAT_0015dbe0 = PyLong_FromLong(0x50) = 80`, `Py_LT`), runs the
+> X-major serpentine with the axes transposed — otherwise it jumps straight back into the
+> identical false-arm code. A serpentine and its transpose visit the **same** set of (X,Y)
+> points, so the flag changes only the *order* probes are taken, never the set. That is
+> exactly the column this experiment proved byte-identical (§7.1) and exactly the dimension
+> a point-set comparison can never expose — the bench was blind to this flag *by
+> construction*, not because the stimulus was too cold. Full mechanism and the verified
+> decomp excerpt: cross-link **PhD Ch. 12 §7a**; deliverable `prtouch_v3.md` §10 item 7.
+>
+> **What this vindicates about the method.** Two threads of this chapter pay off here.
+> First, the **pre-registration discipline** of §6: the read-out landed on Outcome 2 and we
+> reported it as Outcome 2 — *not* "the flag is dead." That honesty was right twice over,
+> because the eventual true role (probe order) matched **neither** the story Claim S
+> suggested (region/row gating) nor any other guess on the table; a confident
+> after-the-fact rationalization would have been a fresh fabrication. Second, the
+> read-out's null result was a genuine answer about the *dependent variable we chose*: the
+> probe (X,Y) set and order in `klippy.log` truly do not move. The lesson is to read a null
+> as **scoped to your channel** — "the (X,Y) set is invariant" was always true; "the flag
+> does nothing" never followed from it. The order *did* change; our chosen read-out, which
+> reduced order to a positional comparison of an identical sequence, simply could not
+> separate it from the set. Revisit a null when you gain a channel you skipped (here: the
+> static read of both branch arms), exactly as Ch. 12 §7a narrates.
+
 ---
 
 ## 8. The landmark walkthrough — reading the captured dependent variable
@@ -451,6 +479,12 @@ gated two separated runs, both captured the same dependent-variable lines, and t
 read-out landed on the pre-registered **Outcome 2** — *not* a failure, but a directive to
 escalate the stimulus (which Chapter 1 then narrates: hot cal, then a real print, ending in
 the `UNDETERMINED` verdict).
+
+> **UPDATE (2026-05-29):** that `UNDETERMINED` was later **RESOLVED** by a method this A/B
+> never used — a line-by-line static read of both branch arms — not by any further bench
+> escalation. The flag is a probe-*order* toggle, invisible to a point-set read-out by
+> construction (see the §7.1 update). The endpoint was provisional with respect to method,
+> not a claim of unknowability; cross-link **PhD Ch. 12 §7a**.
 
 ---
 
