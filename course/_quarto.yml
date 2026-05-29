@@ -116,9 +116,11 @@ format:
         \usepackage{fvextra}
         % Wrap long code lines everywhere (decomp excerpts can be >1500 chars). breakanywhere
         % is required because deeply-indented Ghidra output has no spaces to break at.
-        \fvset{breaklines=true,breakanywhere=true,fontsize=\small}
+        % NOTE: do NOT add fontsize=\small here — combined with breakanywhere it makes fvextra
+        % re-apply \@setfontsize at every break point and overflows TeX's input stack.
+        \fvset{breaklines=true,breakanywhere=true}
         \usepackage{xcolor}
-        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,fontsize=\small,commandchars=\\\{\}}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
   epub:
     css: _assets/threads.css
 
