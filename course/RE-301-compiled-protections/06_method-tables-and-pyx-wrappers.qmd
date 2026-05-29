@@ -69,7 +69,7 @@ your decompile set, named, and readable.
 > walked the wrapper `FUN_00041f84` line by line and pointed at line 55:
 > `uVar2 = func_0x0003ac20(iStack_20,iStack_1c);` — "a *computed* call to an address
 > Ghidra never turned into a function … the **real implementation body** at `0x0003ac20`."
-> (`course/RE-301-compiled-protections/03_name-recovery.md:131-134`.) That body —
+> (`course/RE-301-compiled-protections/03_name-recovery.qmd:131-134`.) That body —
 > `PrtouchApax._handle_resault`, 5,595 lines, 193 KB — is reachable by no other technique
 > in this volume. This chapter is how it got decompiled.
 

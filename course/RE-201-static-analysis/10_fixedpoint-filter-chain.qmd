@@ -149,7 +149,7 @@ it back to `ned_hftr` and move on. The next three sub-sections read each stage i
 The whole stage is the block at `:45-64`. Read it as four moves:
 
 **(a) Shift the high-pass window.** `buf_hftr[ch]` is a `[21]` array (chapter 3's struct
-rebuild: "`buf_hftr[ch]` is `[21]`", `course/RE-201-static-analysis/03_reading-decomp-struct-offsets.md:438`).
+rebuild: "`buf_hftr[ch]` is `[21]`", `course/RE-201-static-analysis/03_reading-decomp-struct-offsets.qmd:438`).
 The `do { … } while` at `:49-54` slides every element down one slot, the same FIFO-shift
 idiom chapter 3 named — the loop ends when the cursor reaches `buf_hftr[ch] + 0x14` (index
 20, the last of 21). The new sample enters at the top: `:56` copies
@@ -354,7 +354,7 @@ Two conditions must both hold for the EMA to run:
 - **`iVar7 != 0` — the coefficient is above a dead-zone.** Read it inside-out. `fVar3` is
   the EMA coefficient `k` (the field `ned_lftr`). `__aeabi_f2d(ABS(ned_lftr))` widens
   `|k|` from `float` to `double` (chapter 2: `f2d` = float→double, returned in the
-  register *pair* `r0:r1`, `course/RE-201-static-analysis/02_isa-and-calling-convention.md:419-423`).
+  register *pair* `r0:r1`, `course/RE-201-static-analysis/02_isa-and-calling-convention.qmd:419-423`).
   The decompiler exposes that pair as the 64-bit `uVar18`, and then splits it back into low
   and high words for the compare: `(int)uVar18` is the low word, `(int)(uVar18 >> 0x20)` is
   the high word (`0x20` = 32 bits). `__aeabi_dcmpgt(lo, hi, 0xd2f1a9fc, 0x3f50624d)` is the

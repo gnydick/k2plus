@@ -79,7 +79,7 @@ to look.
 
 ## 2. The toolchain-to-table map
 
-Here is the map, stated as the recipe step it came from (`course/RE-301-compiled-protections/03_name-recovery.md:374-380`, verbatim):
+Here is the map, stated as the recipe step it came from (`course/RE-301-compiled-protections/03_name-recovery.qmd:374-380`, verbatim):
 
 ```text
 2. **Ask: what name-bearing table must this runtime keep?** Examples:
@@ -173,7 +173,7 @@ function names to print stack traces (`panic`, `runtime.Caller`). That table is 
 **`pclntab`** (program-counter-to-line table), reachable two ways: as a section named
 `.gopclntab` (older/ELF layouts), or via the `runtime.firstmoduledata` structure
 (`moduledata`) that the runtime walks at start-up. The map names both
-(`course/RE-301-compiled-protections/03_name-recovery.md:376`, verbatim):
+(`course/RE-301-compiled-protections/03_name-recovery.qmd:376`, verbatim):
 
 ```text
    - **Go** (stripped) → the `pclntab` / moduledata holds function names; `.gopclntab`.
@@ -191,7 +191,7 @@ is the *same* shape of work as the Cython relocation triad, with a different "fi
 
 A stripped C++ binary with RTTI enabled keeps the demangleable class names because the
 runtime needs them for `typeid`, `dynamic_cast`, and exception matching. The map
-(`course/RE-301-compiled-protections/03_name-recovery.md:377`, verbatim):
+(`course/RE-301-compiled-protections/03_name-recovery.qmd:377`, verbatim):
 
 ```text
    - **C++** → RTTI (`type_info` names) and vtables recover class names.
@@ -209,7 +209,7 @@ move — recover layout, read structurally, re-attach — is unchanged.
 
 A .NET assembly is the *easiest* of all: it is barely "compiled" in the binary-RE sense.
 The CLR keeps **complete** identifier tables because reflection (`Type.GetMethods()`)
-demands them. The map (`course/RE-301-compiled-protections/03_name-recovery.md:378`,
+demands them. The map (`course/RE-301-compiled-protections/03_name-recovery.qmd:378`,
 verbatim):
 
 ```text
@@ -228,7 +228,7 @@ it by hand when a tool refuses an obfuscated assembly.
 
 A Mach-O from Swift or ObjC keeps name-bearing sections because the ObjC/Swift runtime
 needs them for message dispatch (`objc_msgSend` selectors) and Swift reflection/metadata.
-The map (`course/RE-301-compiled-protections/03_name-recovery.md:379`, verbatim):
+The map (`course/RE-301-compiled-protections/03_name-recovery.qmd:379`, verbatim):
 
 ```text
    - **Swift/ObjC** → `__swift5_*` / `__objc_*` sections carry demangleable names.
@@ -247,7 +247,7 @@ you Swift type descriptors whose names are *mangled* (`$s…`) and demangle with
 The move is constant; the table is variable; and there is a *third* axis — the **machine
 shape** of the target — that changes the arithmetic inside your reader, independent of
 which table you read. Chapter 3 stated all three deltas in one sentence
-(`course/RE-301-compiled-protections/03_name-recovery.md:392-395`, verbatim):
+(`course/RE-301-compiled-protections/03_name-recovery.qmd:392-395`, verbatim):
 
 ```text
 What changes off-target: 64-bit doubles the pointer fields (records at `+0,+8,+16`);

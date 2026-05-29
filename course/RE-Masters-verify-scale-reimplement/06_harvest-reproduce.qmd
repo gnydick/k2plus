@@ -139,7 +139,7 @@ walking `.rel.dyn` relocations and applying a three-field triad test (§3 of tha
 
 That table is not a *reading* — it is a *computation*. And a computation can be checked the
 strongest way there is. Here is the standard, verbatim, from
-`course/RE-301-compiled-protections/03_name-recovery.md:353-363` — the §8 that closed the
+`course/RE-301-compiled-protections/03_name-recovery.qmd:353-363` — the §8 that closed the
 extractor:
 
 ```text

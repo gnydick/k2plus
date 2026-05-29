@@ -12,7 +12,7 @@ object keeps **one color** as it changes shape across files — a stripped globa
 all the same color, so you can *follow an object, not a name*, through every
 transformation.
 
-Start with the **[Curriculum & authoring standard](CURRICULUM.md)** for the six-volume
+Start with the **[Curriculum & authoring standard](CURRICULUM.qmd)** for the six-volume
 structure (RE 101 → PhD), then read in order.
 
 > **Status.** Under active construction. The pipeline (Quarto + the thread-highlight

@@ -336,7 +336,7 @@ enable_not_linear_comp
 ```
 
 and `pres_cfg_regs` itself is a recovered name literal in the same module — RE-301 ch3's
-name-recovery table (`RE-301-compiled-protections/03_name-recovery.md:305`) emits the row
+name-recovery table (`RE-301-compiled-protections/03_name-recovery.qmd:305`) emits the row
 `0x0015cc80  0x0014cc80  0x0012fd4d  14  pres_cfg_regs`, i.e. the 14-char key interned in
 the `.so`. The lesson: **the strings dump is the
 union of all config keys the module knows about**, while `printer.cfg` is the subset that

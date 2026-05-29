@@ -115,5 +115,5 @@ e-books. <a name="publishing"></a>
 ---
 
 **Status:** architecture set; depth standard defined. The exemplar
-(`RE-301-compiled-protections/03_name-recovery.md`) is rebuilt to the full standard
+(`RE-301-compiled-protections/03_name-recovery.qmd`) is rebuilt to the full standard
 as the reference bar. Remaining chapters are rewritten to match, volume by volume.

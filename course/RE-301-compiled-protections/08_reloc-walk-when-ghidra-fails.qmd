@@ -407,7 +407,7 @@ whole chapter.
 ## 5. The successful run — the same table the tool couldn't produce
 
 Run the structural parser on the identical binary. From Chapter 3's recorded run
-(`course/RE-301-compiled-protections/03_name-recovery.md:292-308`, verbatim):
+(`course/RE-301-compiled-protections/03_name-recovery.qmd:292-308`, verbatim):
 
 ```text
 $ py -3 scripts/extract_strtab_relocs.py binaries/prtouch_v3_wrapper.cpython-39.so out.tsv

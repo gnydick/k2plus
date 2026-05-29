@@ -14,10 +14,10 @@ VOLS = [
     ("RE-PhD-ground-truth",                 "RE PhD — Ground Truth & the Limits"),
 ]
 
-lines = ["    - index.md", "    - CURRICULUM.md"]
+lines = ["    - index.qmd", "    - CURRICULUM.qmd"]
 total = 0
 for d, title in VOLS:
-    files = sorted(glob.glob(os.path.join(ROOT, d, "*.md")))
+    files = sorted(glob.glob(os.path.join(ROOT, d, "*.qmd")))
     if not files:
         continue
     lines.append('    - part: "%s"' % title)

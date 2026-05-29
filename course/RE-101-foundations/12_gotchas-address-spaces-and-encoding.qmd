@@ -189,7 +189,7 @@ The MCU `.o` shows space 4 (pre-link offsets). The host `.so` shows spaces 2↔3
 Ghidra rebase) — the same gotcha RE 301 spends a whole section on. You don't need the full
 name-recovery machinery to *understand* it; you need to see the two-line rule and the
 two-column habit it forces. Verbatim from
-`course/RE-301-compiled-protections/03_name-recovery.md:336-349` — the §7 pitfall, with the
+`course/RE-301-compiled-protections/03_name-recovery.qmd:336-349` — the §7 pitfall, with the
 non-ASCII rule that closes it (which is §5–7 of *this* chapter):
 
 ```text

@@ -78,7 +78,7 @@ compiled v3 module.
 > **Where this sits in the arc.** Chapter 1 gave you the evidence rule: a claim needs two
 > independent sources. The host Python is **feeder class ③** in that scheme — "the
 > host-side calling pattern (how the Python that talks to the chip uses it)"
-> (`course/RE-101-foundations/01_why-re-and-the-evidence-rule.md:59`). This chapter is
+> (`course/RE-101-foundations/01_why-re-and-the-evidence-rule.qmd:59`). This chapter is
 > about *mining* class ③ for everything it freely gives, so that when you finally open the
 > binary (Volumes 201/301/401) you arrive with the map already drawn — and with a second
 > independent source ready to corroborate or refute what the decompiler shows you.
@@ -350,7 +350,7 @@ mapping from a command a user types (`NOZZLE_CLEAR`) to the method that runs it
 (`cmd_NOZZLE_CLEAR`). That mapping is the subject of the next chapter (finding the public
 surface); note for now that `NOZZLE_CLEAR` survives verbatim into the v3 `.so` — RE 301's
 name-recovery chapter pulls `PRTouchEndstopWrapper.cmd_NOZZLE_CLEAR` straight out of the
-stripped binary's string table (`course/RE-301-compiled-protections/03_name-recovery.md:304`).
+stripped binary's string table (`course/RE-301-compiled-protections/03_name-recovery.qmd:304`).
 The readable layer told you the name first; the binary later confirmed it. Two independent
 sources — that is the evidence rule from Chapter 1 doing its job.
 
@@ -388,7 +388,7 @@ Walk the landmarks:
 2. **`mesh_min` / `mesh_max` are the geometry source.**
    `self.obj.bed_mesh.bmc.mesh_min` and `.mesh_max` are the bed-mesh corner coordinates.
    *(`mesh_min` is, incidentally, one of the very identifiers RE 301 recovers from the v3
-   `.so`'s string table — `course/RE-301-compiled-protections/03_name-recovery.md:152-156`
+   `.so`'s string table — `course/RE-301-compiled-protections/03_name-recovery.qmd:152-156`
    walks `DAT_0015e42c → mesh_min`. Again: readable layer first, binary confirms.)*
 3. **`rdy_pos` = the four corners, at probe-ready height.** Four `[x, y, z]` triples at
    `(min,min)`, `(min,max)`, `(max,max)`, `(max,min)` — i.e. the bed corners — each with
@@ -666,7 +666,7 @@ open a disassembler.** This is a pure readable-layer drill.
    keys you expect to survive into the compiled v3 `.so` as string literals. (You can later
    check yourself against RE 301: `cmd_NOZZLE_CLEAR`, `pres_cfg_regs`,
    `high_low_temp_leveling`, and `mesh_min` are all recovered there —
-   `course/RE-301-compiled-protections/03_name-recovery.md:304-306,152-156`.)
+   `course/RE-301-compiled-protections/03_name-recovery.qmd:304-306,152-156`.)
 
 > **Checkpoint.** You can now take an unfamiliar subsystem and, *before* touching a
 > disassembler, extract from its readable layer (1) the full config/data dictionary, (2)

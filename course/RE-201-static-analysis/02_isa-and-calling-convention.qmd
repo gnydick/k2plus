@@ -76,7 +76,7 @@ DWARF producers: [GNU C11 9.2.1 20191025 (release) …
 ```
 
 *(verbatim, `evidence/2026-05-27_ghidra_prtouch_v3.log:65`, decoded from UTF-16; quoted in
-`course/RE-201-static-analysis/01_elf-anatomy.md:546-549`)*
+`course/RE-201-static-analysis/01_elf-anatomy.qmd:546-549`)*
 
 So: a **GD32F303** is an **ARM Cortex-M4** core, and the code is **Thumb-2** (`-mthumb`,
 and the Thumb bit chapter 1 saw in every function's `Value` field). That fixes the ISA;

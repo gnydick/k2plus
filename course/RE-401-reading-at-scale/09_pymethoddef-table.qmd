@@ -109,7 +109,7 @@ table ourselves.
 > The 56-line function the name-recovery chapter dissected — `FUN_00041f84`, ending in
 > `func_0x0003ac20(iStack_20, iStack_1c)` and the qualname literal
 > `"extras.prtouch_v3_wrapper.PrtouchApax._handle_resault"` — **is** the `__pyx_pw_`
-> wrapper for `_handle_resault` (`course/RE-301-compiled-protections/03_name-recovery.md:37-97`).
+> wrapper for `_handle_resault` (`course/RE-301-compiled-protections/03_name-recovery.qmd:37-97`).
 > Back then we noted the tail call to `0x0003ac20` as "the real implementation body …
 > the subject of Volume 401." This is that chapter. The question RE 301 left open —
 > *how did anyone find `FUN_00041f84` in the first place, when no string points at it?*

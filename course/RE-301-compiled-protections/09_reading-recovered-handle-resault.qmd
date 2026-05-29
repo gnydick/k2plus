@@ -67,7 +67,7 @@ The worked target continues the exemplar (Ch. 3). That chapter showed the *wrapp
 ## 2. Where we left off — the wrapper, recovered (Ch. 3 recap)
 
 Chapter 3's worked function was the `__pyx_pw_` wrapper at `FUN_00041f84`. Here is the
-exact decompile it recovered, verbatim (`course/RE-301-compiled-protections/03_name-recovery.md:36-97`):
+exact decompile it recovered, verbatim (`course/RE-301-compiled-protections/03_name-recovery.qmd:36-97`):
 
 ```c
 undefined4 FUN_00041f84(undefined4 param_1,int param_2,int param_3)

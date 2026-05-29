@@ -12,7 +12,7 @@
 > not confidence grades: the book's six grades are CONFIRMED / INFERRED / HYPOTHESIS /
 > CORRECTED / RESOLVED / DEFERRED; **UNDETERMINED** is the PhD volume's terminal state for a
 > claim whose *structure* is CONFIRMED but whose *behavior* no reachable experiment could
-> observe — see `RE-PhD-ground-truth/01_authority-ladder.md`.)
+> observe — see `RE-PhD-ground-truth/01_authority-ladder.qmd`.)
 
 ---
 
@@ -185,7 +185,7 @@ The line `if declared_len != len(s) and declared_len != len(s) + 1: continue` **
 self-consistency invariant. A candidate that survives the two section checks but whose
 declared length doesn't match the bytes is rejected — it was a coincidental relocation
 pair, not a string-tab entry. The author of Chapter 3 states the verification value of this
-explicitly (`course/RE-301-compiled-protections/03_name-recovery.md:357-359`, verbatim):
+explicitly (`course/RE-301-compiled-protections/03_name-recovery.qmd:357-359`, verbatim):
 
 ```text
 - **Self-consistency**: every emitted row required `strlen(bytes@s) == n`. Garbage pairs
@@ -219,7 +219,7 @@ pass `strlen == n` and are all shifted by a constant. The check for *that* is a 
 
 The K2 Plus project did exactly this, and the result is the strongest static evidence in
 the whole name-recovery effort. The Chapter 3 verification section states it
-(`course/RE-301-compiled-protections/03_name-recovery.md:360-363`, verbatim, with the
+(`course/RE-301-compiled-protections/03_name-recovery.qmd:360-363`, verbatim, with the
 self-consistency bullet kept as lead-in so you see both halves of §8 together):
 
 ```text
@@ -261,7 +261,7 @@ Ghidra slot, the ELF slot, the string address, the length, *and* the recovered b
 diff being empty is the proof.
 
 The run output you are diffing against is the verbatim transcript from Chapter 3
-(`course/RE-301-compiled-protections/03_name-recovery.md:292-298`, the exact stdout of the
+(`course/RE-301-compiled-protections/03_name-recovery.qmd:292-298`, the exact stdout of the
 Python extractor):
 
 ```text
@@ -496,7 +496,7 @@ rather than asserted; the residual role is written `UNDETERMINED`, not invented.
 was corrected to match what was *known* (`regional_bed_mesh.py` gates on
 `regional_prtouch_switch` only) and the fictional module was reduced to a documented no-op
 (`workflow_findings_2026-05-28.md:461-462`). This is the limit of static recovery stated
-honestly — and the PhD volume (`RE-PhD-ground-truth/01_authority-ladder.md`) takes exactly
+honestly — and the PhD volume (`RE-PhD-ground-truth/01_authority-ladder.qmd`) takes exactly
 this arc as its spine: the binary is supreme on *structure* ("a branch exists") and lowest
 on *behavior* ("the branch fires and is observable").
 
@@ -513,7 +513,7 @@ on *behavior* ("the branch fires and is observable").
 > reports for bed meshing* — are invariant to the flag. That is exactly **why every bench A/B
 > in §6.2 came back inert:** the only thing the flag changes is the *order* probes are visited,
 > and a point-set comparison can never reveal an ordering. (Full mechanism + the verified
-> excerpt: cross-link to **PhD Ch. 12 §7a** `RE-PhD-ground-truth/12_honest-endpoints.md`;
+> excerpt: cross-link to **PhD Ch. 12 §7a** `RE-PhD-ground-truth/12_honest-endpoints.qmd`;
 > deliverable `prtouch_v3.md` §10 item 7. Cite from there — it is *not* duplicated here.)
 >
 > **What this does to the chapter's verdict — it sharpens it, it does not refute it.** The
@@ -730,7 +730,7 @@ You have `binaries/prtouch_v3_wrapper.cpython-39.so` and both extractors
 > the two honest non-closures (DEFERRED when the data was never logged; UNDETERMINED when
 > every reachable experiment is inert) and write them down as results instead of guessing.
 > This is the verification discipline that the Masters volume scales with adversarial
-> multi-agent runs (`RE-Masters-verify-scale-reimplement/01_triangulation-rule.md`) and the
+> multi-agent runs (`RE-Masters-verify-scale-reimplement/01_triangulation-rule.qmd`) and the
 > PhD volume hardens into an authority ladder
-> (`RE-PhD-ground-truth/01_authority-ladder.md`), where the binary wins the *existence*
+> (`RE-PhD-ground-truth/01_authority-ladder.qmd`), where the binary wins the *existence*
 > question and loses the *behavior* question to the bench.
