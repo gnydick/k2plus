@@ -114,13 +114,14 @@ format:
     include-in-header:
       text: |
         \usepackage{fvextra}
-        % Wrap long code lines everywhere (decomp excerpts can be >1500 chars). breakanywhere
-        % is required because deeply-indented Ghidra output has no spaces to break at.
-        % NOTE: do NOT add fontsize=\small here — combined with breakanywhere it makes fvextra
-        % re-apply \@setfontsize at every break point and overflows TeX's input stack.
-        \fvset{breaklines=true,breakanywhere=true}
+        % Wrap long code lines (decomp excerpts can be >1500 chars). breaklines handles the
+        % leading indentation (spaces); breakafter adds break points at decomp punctuation
+        % so long no-space call chains wrap too.
+        % NOTE: do NOT use breakanywhere here — Quarto's template loads microtype, and
+        % breakanywhere×microtype makes \@setfontsize recurse and overflows TeX's input stack.
+        \fvset{breaklines=true,breakafter={,()/;:}}
         \usepackage{xcolor}
-        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,commandchars=\\\{\}}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakafter={,()/;:},commandchars=\\\{\}}
   epub:
     css: _assets/threads.css
 
