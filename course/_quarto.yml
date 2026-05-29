@@ -45,10 +45,30 @@ book:
     - part: "RE 301 — Defeating Compiled Protections"
       chapters:
         - RE-301-compiled-protections/01_compiled-python-triage.md
+        - RE-301-compiled-protections/02_headless-ghidra.md
         - RE-301-compiled-protections/03_name-recovery.md
+        - RE-301-compiled-protections/04_plt-thunks-and-dynsym.md
+        - RE-301-compiled-protections/05_cython-helpers-vs-source.md
+        - RE-301-compiled-protections/06_method-tables-and-pyx-wrappers.md
+        - RE-301-compiled-protections/07_annotation-pipeline.md
+        - RE-301-compiled-protections/08_reloc-walk-when-ghidra-fails.md
+        - RE-301-compiled-protections/09_reading-recovered-handle-resault.md
+        - RE-301-compiled-protections/10_verifying-the-recovered-map.md
+        - RE-301-compiled-protections/11_transfer-other-toolchains.md
     - part: "RE 401 — Reading Real Code at Scale"
       chapters:
         - RE-401-reading-at-scale/01_orienting-in-a-giant.md
+        - RE-401-reading-at-scale/02_strings-as-table-of-contents.md
+        - RE-401-reading-at-scale/03_ordered-call-graph.md
+        - RE-401-reading-at-scale/04_boxed-arithmetic-idiom.md
+        - RE-401-reading-at-scale/05_attribute-and-item-idioms.md
+        - RE-401-reading-at-scale/06_branch-and-guard-idioms.md
+        - RE-401-reading-at-scale/07_loops-and-epilogues.md
+        - RE-401-reading-at-scale/08_in-place-mutation.md
+        - RE-401-reading-at-scale/09_pymethoddef-table.md
+        - RE-401-reading-at-scale/10_pyx-pw-wrapper.md
+        - RE-401-reading-at-scale/11_reading-the-hidden-impl.md
+        - RE-401-reading-at-scale/12_spec-vs-port-divergence.md
     - part: "RE Masters — Verify, Scale, Re-implement"
       chapters:
         - RE-Masters-verify-scale-reimplement/01_triangulation-rule.md

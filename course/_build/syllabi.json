@@ -805,7 +805,7 @@
      "threads": [
       "impl_body"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 4,
@@ -830,7 +830,7 @@
      "diagram": "Linkage chain: call site `FUN_x(...)` -> PLT stub -> GOT[slot] (loader-filled at load) -> external symbol in libpython3.9; overlaid with the two distinct layers (raw PLT thunk table at 0x18xxx+0x15fxxx vs Cython-helper layer at 0x2xxxx) and which one the decomp actually calls into.",
      "exercise": "On a stripped .dynsym-bearing Linux library, dump exported+imported names with `readelf --dyn-syms`, then in Ghidra list its thunks and match each to a .dynsym entry; argue which names were 'free' (linkage tables) and which still require chapter-3-style table reading (the internal statics).",
      "threads": [],
-     "authored": false
+     "authored": true
     },
     {
      "num": 5,
@@ -856,7 +856,7 @@
      "diagram": "Helper-ID loop: pick FUN_ -> decompile body (Phase 2) -> match shape to CPython 3.9.12 source -> {match: CONFIRMED, record body_evidence + call count} | {no match: reject, try next candidate}; with three worked fingerprints (Py_INCREF no-branch, Py_DECREF dealloc-on-zero, __Pyx_GetAttrStr tp_getattro@+0x48).",
      "exercise": "Decompile three unnamed sub-20-line helpers from a stripped Cython .so, write your hypothesis name for each from the body shape, then open the matching function in your interpreter's C source and confirm or reject; record which you'd have mislabeled from call-pattern alone.",
      "threads": [],
-     "authored": false
+     "authored": true
     },
     {
      "num": 6,
@@ -889,7 +889,7 @@
       "self",
       "params"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 7,
@@ -919,7 +919,7 @@
       "params",
       "impl_body"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 8,
@@ -945,7 +945,7 @@
      "diagram": "Two paths to the same table side by side: (A) Ghidra getDefinedData -> getReferencesTo -> slot=ref-4 ==> 0 entries (strings never defined as data); (B) raw ELF: section headers -> .rel.dyn types 23/2 -> adjacent-reloc triad + strlen==n ==> 1,335 entries; arrow showing both target the identical __pyx_string_tab.",
      "exercise": "On any stripped PIE where your disassembler's auto-analysis leaves a metadata table undefined, write a 30-line raw-container parser that recovers it from relocations/section boundaries alone, and compare its row count to whatever the tool's reference-based extractor produced — explain the gap.",
      "threads": [],
-     "authored": false
+     "authored": true
     },
     {
      "num": 9,
@@ -980,7 +980,7 @@
       "espd_stream",
       "qualname"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 10,
@@ -1008,7 +1008,7 @@
      "threads": [
       "impl_body"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 11,
@@ -1033,7 +1033,7 @@
      "diagram": "Toolchain->table mapping fan-out: target --file/triage--> {Cython:__pyx_string_tab+PyMethodDef | Go:.gopclntab | C++:RTTI+vtables | .NET:#Strings/#US | Swift/ObjC:__swift5_/__objc_ | any-dynlib:.dynsym}; each table -> 'recover layout -> read structurally -> re-attach -> verify' loop; sidebar with bitness/endianness/PIE deltas to the reader code.",
      "exercise": "Pick a toolchain you have NOT studied (Go or .NET), download a stripped sample binary, identify its name-bearing table from the map in this chapter, and recover at least ten symbol names from it — then write the one structural difference that made its reader code unlike the Cython relocation-walker.",
      "threads": [],
-     "authored": false
+     "authored": true
     }
    ]
   },
@@ -1105,7 +1105,7 @@
       "probe_outlier_check",
       "DAT_0015d604"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 3,
@@ -1136,7 +1136,7 @@
       "__Pyx_GetAttrStr",
       "FUN_00026ad8"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 4,
@@ -1166,7 +1166,7 @@
       "PyNumber_Multiply",
       "PyNumber_Power"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 5,
@@ -1201,7 +1201,7 @@
       "sys_pavl",
       "DAT_0015ed84"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 6,
@@ -1234,7 +1234,7 @@
       "Py_IS_TYPE",
       "FUN_00027688"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 7,
@@ -1269,7 +1269,7 @@
       "_handle_resault",
       "extras.prtouch_v3_wrapper.PrtouchApax._handle_resault"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 8,
@@ -1296,7 +1296,7 @@
       "get_bst_time",
       "DAT_0015db1c"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 9,
@@ -1327,7 +1327,7 @@
       "PyMethodDef",
       "FUN_0002d54c"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 10,
@@ -1366,7 +1366,7 @@
       "iVar3",
       "_PyDict_GetItem_KnownHash"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 11,
@@ -1404,7 +1404,7 @@
       "apax_espd",
       "apax_espd[ch]"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 12,
@@ -1434,7 +1434,7 @@
       "bed_mesh_fall_comp_diagonal",
       "DAT_0015d070"
      ],
-     "authored": false
+     "authored": true
     }
    ]
   },

@@ -95,3 +95,16 @@ threads:
   hx711s:                     # the HX711 fallback ADC driver family
     color:  "#AA4488"
     forms:  ["config_hx711s", "add_hx711s", "query_hx711s", "result_hx711s", "hx711s"]
+
+  # ── added from wave-3 authoring agents' threads_proposed (curated) ──
+  string_tab:                 # the Cython interned-string table = the name-recovery target
+    color:  "#228866"
+    forms:  ["__pyx_string_tab"]
+
+  unzip_data:                 # the host stream-decompressor (the _handle_resault spine)
+    color:  "#BB6633"
+    forms:  ["unzip_data"]
+
+  pymethoddef:                # the method-table indirection (PyMethodDef -> ml_meth -> pf)
+    color:  "#4466AA"
+    forms:  ["PyMethodDef", "ml_meth"]
