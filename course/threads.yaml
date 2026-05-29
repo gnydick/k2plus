@@ -108,3 +108,21 @@ threads:
   pymethoddef:                # the method-table indirection (PyMethodDef -> ml_meth -> pf)
     color:  "#4466AA"
     forms:  ["PyMethodDef", "ml_meth"]
+
+  # ── added from wave-4 (Masters/PhD) authoring agents' threads_proposed (curated) ──
+  high_low:                   # the refute->infer->refute->undetermined cautionary flag
+    color:  "#DD3333"
+    forms:  ["high_low_temp_leveling"]
+
+  regional_feature:           # model-bounded meshing, decomp -> port, end to end
+    color:  "#88AA00"
+    forms:  ["get_regional_cal_data", "FUN_000570c0", "regional_bed_mesh",
+             "REGIONAL_BED_MESH_CALIBRATE", "regional_prtouch_switch"]
+
+  outlier_fn:                 # the mesh outlier-reprobe routine
+    color:  "#AA3377"
+    forms:  ["probe_outlier_check", "FUN_000c26f0"]
+
+  g28_precise:                # the precise-Z homing routine
+    color:  "#3388AA"
+    forms:  ["prec_get_zeor_z", "FUN_000854f8"]

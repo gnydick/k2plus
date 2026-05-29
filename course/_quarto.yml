@@ -72,9 +72,31 @@ book:
     - part: "RE Masters — Verify, Scale, Re-implement"
       chapters:
         - RE-Masters-verify-scale-reimplement/01_triangulation-rule.md
+        - RE-Masters-verify-scale-reimplement/02_evidence-grades.md
+        - RE-Masters-verify-scale-reimplement/03_adversarial-verification.md
+        - RE-Masters-verify-scale-reimplement/04_verification-pipeline.md
+        - RE-Masters-verify-scale-reimplement/05_megafunction-work-units.md
+        - RE-Masters-verify-scale-reimplement/06_harvest-reproduce.md
+        - RE-Masters-verify-scale-reimplement/07_mirror-upstream.md
+        - RE-Masters-verify-scale-reimplement/08_encoding-the-algorithm.md
+        - RE-Masters-verify-scale-reimplement/09_documenting-divergence.md
+        - RE-Masters-verify-scale-reimplement/10_orchestrator-order.md
+        - RE-Masters-verify-scale-reimplement/11_refute-infer-build-bench.md
+        - RE-Masters-verify-scale-reimplement/12_self-review-standard.md
     - part: "RE PhD — Ground Truth & the Limits"
       chapters:
         - RE-PhD-ground-truth/01_authority-ladder.md
+        - RE-PhD-ground-truth/02_isolating-one-variable.md
+        - RE-PhD-ground-truth/03_reading-the-dependent-variable.md
+        - RE-PhD-ground-truth/04_refuting-your-own-story.md
+        - RE-PhD-ground-truth/05_bounding-after-refutation.md
+        - RE-PhD-ground-truth/06_escalating-the-stimulus.md
+        - RE-PhD-ground-truth/07_correlation-is-not-a-gate.md
+        - RE-PhD-ground-truth/08_one-field-overturns-an-algorithm.md
+        - RE-PhD-ground-truth/09_numeric-reproduction-limit.md
+        - RE-PhD-ground-truth/10_second-source-closure.md
+        - RE-PhD-ground-truth/11_taxonomy-of-unknown.md
+        - RE-PhD-ground-truth/12_honest-endpoints.md
 
 filters:
   - _filters/threads.lua
