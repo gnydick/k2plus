@@ -1,0 +1,84 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Semantic thread highlighting — proof of concept</title>
+<style>
+  body{font:15px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;max-width:900px;
+       margin:2rem auto;padding:0 1rem;color:#1a1a1a;background:#fafafa}
+  h1{font-size:1.4rem} h2{font-size:1.05rem;margin-top:1.6rem;color:#333}
+  pre{background:#fff;border:1px solid #ddd;border-radius:6px;padding:14px 16px;
+      overflow:auto;font:13px/1.55 "JetBrains Mono",Consolas,monospace}
+  .legend{display:flex;flex-wrap:wrap;gap:.4rem 1rem;margin:.6rem 0 1rem}
+  .chip{display:inline-flex;align-items:center;gap:.35rem;font-size:13px}
+  .sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+  /* one class per THREAD — color defined ONCE, reused everywhere (this is the
+     CSS the build would generate from threads.yaml) */
+  .t-self{color:#0072B2;font-weight:600}
+  .t-params{color:#D55E00;font-weight:600}
+  .t-argcount{color:#009E73;font-weight:600}
+  .t-impl{color:#9467BD;font-weight:600}
+  .t-tick{color:#CC79A7;font-weight:600}
+  .t-data{color:#E69F00;font-weight:600}
+  .t-espd{color:#56B4E9;font-weight:600}
+  .t-qn{color:#117733;font-weight:600}
+  .muted{color:#888}
+  footer{margin-top:2rem;font-size:13px;color:#555;border-top:1px solid #ddd;padding-top:1rem}
+</style>
+
+<h1>Semantic thread highlighting — proof of concept</h1>
+<p>Each <em>logical object</em> keeps <strong>one color</strong> as it changes shape
+across files. Follow a color, not a name.</p>
+
+<div class="legend">
+  <span class="chip"><span class="sw" style="background:#0072B2"></span><span class="t-self">self</span> — the instance</span>
+  <span class="chip"><span class="sw" style="background:#D55E00"></span><span class="t-params">params</span> — the MCU-response object</span>
+  <span class="chip"><span class="sw" style="background:#009E73"></span><span class="t-argcount">len(args)</span></span>
+  <span class="chip"><span class="sw" style="background:#9467BD"></span><span class="t-impl">impl body @0x3ac20</span></span>
+  <span class="chip"><span class="sw" style="background:#CC79A7"></span><span class="t-tick">tick stream</span></span>
+  <span class="chip"><span class="sw" style="background:#E69F00"></span><span class="t-data">data stream</span></span>
+  <span class="chip"><span class="sw" style="background:#56B4E9"></span><span class="t-espd">espd stream</span></span>
+  <span class="chip"><span class="sw" style="background:#117733"></span><span class="t-qn">qualname</span></span>
+</div>
+
+<h2>A. Stripped decompiler output (Ghidra) — <code>FUN_00041f84</code></h2>
+<pre>  <span class="t-argcount">iVar3</span> = *(int *)(param_2 + 8);            <span class="muted">// = len(args): tuple ob_size</span>
+  if (param_3 == 0) { ... }
+  <span class="muted">// keyword path — fetch each arg from the kwargs dict by interned key:</span>
+  iStack_20 = _PyDict_GetItem_KnownHash(param_3, <span class="t-self">DAT_0015d314</span>, ...);  <span class="muted">// args[0]</span>
+  iStack_1c = _PyDict_GetItem_KnownHash(param_3, <span class="t-params">DAT_0015d348</span>, ...);  <span class="muted">// args[1]</span>
+  ...
+  uVar2 = <span class="t-impl">func_0x0003ac20</span>(iStack_20, iStack_1c);     <span class="muted">// tail-call the real body</span>
+  FUN_00028ae4("<span class="t-qn">extras.prtouch_v3_wrapper.PrtouchApax._handle_resault</span>", uVar2, 0x1a9, ...);</pre>
+
+<h2>B. After name recovery (this chapter) — the SAME objects, new clothes</h2>
+<pre>  <span class="t-self">DAT_0015d314</span> → <span class="t-self">"self"</span>      <span class="muted">(strtab)</span>
+  <span class="t-params">DAT_0015d348</span> → <span class="t-params">"params"</span>  <span class="muted">(strtab)</span>
+  <span class="t-impl">func_0x0003ac20</span> → <span class="t-impl">PrtouchApax._handle_resault (impl)</span>
+
+  <span class="muted"># reads back as:</span>
+  def <span class="t-qn">_handle_resault</span>(<span class="t-self">self</span>, <span class="t-params">params</span>):        <span class="muted"># the __pyx_pw wrapper, py L425</span>
+      return <span class="t-impl">_impl</span>(<span class="t-self">self</span>, <span class="t-params">params</span>)</pre>
+
+<h2>C. The three data streams, tracked from MCU wire → host attribute → list</h2>
+<pre>  <span class="muted"># MCU firmware data dictionary (the wire format):</span>
+  resault_prtouch_apax oid=%c ch=%c len=%c <span class="t-tick">ticks</span>=%.*s <span class="t-data">datas</span>=%.*s <span class="t-espd">espds</span>=%.*s
+
+  <span class="muted"># host handler PrtouchApax._handle_resault (impl @0x3ac20), recovered:</span>
+  times = <span class="t-self">self</span>.unzip_data(<span class="t-params">params</span>[<span class="t-tick">'ticks'</span>])
+  datas = <span class="t-self">self</span>.unzip_data(<span class="t-params">params</span>[<span class="t-data">'datas'</span>])
+  espds = <span class="t-self">self</span>.unzip_data(<span class="t-params">params</span>[<span class="t-espd">'espds'</span>])
+  <span class="t-self">self</span>.<span class="t-tick">apax_time</span>[ch].extend(times)
+  <span class="t-self">self</span>.<span class="t-data">apax_data</span>[ch].extend(datas)
+  <span class="t-self">self</span>.<span class="t-espd">apax_espd</span>[ch].extend(espds)</pre>
+
+<p>Notice you can <em>follow the rose thread</em> (tick stream) from the MCU's
+<span class="t-tick">ticks</span> wire field, into <span class="t-params">params</span><span class="t-tick">['ticks']</span>, into the
+host accumulator <span class="t-tick">apax_time</span> — three files, three names, one color.</p>
+
+<footer>
+  <strong>How this is produced in the real book (not by hand):</strong> a single
+  <code>threads.yaml</code> (object → color → forms) drives a build filter that wraps
+  every registered form in <code>&lt;span class="t-…"&gt;</code> across all prose and
+  code blocks; the colors live once in CSS (above). Change a color in one place, the
+  whole book updates. Reused decompiler temporaries (<code>iVar3</code>, <code>local_3c</code>)
+  are scoped per-excerpt so they don't mis-color elsewhere.
+</footer>

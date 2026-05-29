@@ -1,0 +1,62 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Reverse Engineering, 101 → PhD"
+  subtitle: "A field manual built on a real firmware target"
+  author: "Gabe E. Nydick"
+  search: true
+  reader-mode: true
+  # Chapters are added here as the authoring waves complete (see _build/syllabi.json
+  # for the full 71-chapter plan and per-chapter authored status).
+  chapters:
+    - index.md
+    - CURRICULUM.md
+    - part: "RE 101 — Foundations & First Contact"
+      chapters:
+        - RE-101-foundations/01_why-re-and-the-evidence-rule.md
+    - part: "RE 201 — Static Analysis & Interfaces"
+      chapters:
+        - RE-201-static-analysis/01_elf-anatomy.md
+    - part: "RE 301 — Defeating Compiled Protections"
+      chapters:
+        - RE-301-compiled-protections/01_compiled-python-triage.md
+        - RE-301-compiled-protections/03_name-recovery.md
+    - part: "RE 401 — Reading Real Code at Scale"
+      chapters:
+        - RE-401-reading-at-scale/01_orienting-in-a-giant.md
+    - part: "RE Masters — Verify, Scale, Re-implement"
+      chapters:
+        - RE-Masters-verify-scale-reimplement/01_triangulation-rule.md
+    - part: "RE PhD — Ground Truth & the Limits"
+      chapters:
+        - RE-PhD-ground-truth/01_authority-ladder.md
+
+# Semantic-thread highlighting: one color per tracked object, everywhere.
+filters:
+  - _filters/threads.lua
+
+format:
+  html:
+    theme: cosmo
+    css: _assets/threads.css
+    toc: true
+    code-overflow: wrap
+    code-copy: true
+  pdf:
+    documentclass: scrbook
+    keep-tex: true
+    include-in-header:
+      text: |
+        \usepackage{fvextra}
+        \usepackage{xcolor}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+  epub:
+    css: _assets/threads.css
+
+# Mermaid diagrams render natively (HTML via mermaid.js, PDF/EPUB rasterized).
+# Color diagram nodes with the same palette using the classDefs in
+# _assets/threads.mmd (paste into a diagram, then `class <node> <thread>`).
+mermaid:
+  theme: neutral

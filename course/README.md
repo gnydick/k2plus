@@ -1,5 +1,14 @@
 # Reverse-Engineering a Printer's Firmware Subsystem — Zero to Hero
 
+> **▶ Read [`CURRICULUM.md`](CURRICULUM.md) first.** The book is being rebuilt from a
+> casual flat draft into a rigorous **leveled textbook** — six volumes (RE 101 → PhD)
+> with a strict depth contract (real decompiled excerpts, exact tool output, diagrams,
+> and a *recreate-it-on-any-target* recipe per chapter; no hand-waving). The exemplar
+> at the new bar is
+> [`RE-301-compiled-protections/03_name-recovery.md`](RE-301-compiled-protections/03_name-recovery.md).
+> The numbered chapters `00`–`13` below are the original draft, now serving as **source
+> notes** being rewritten into the volumes.
+
 A hands-on course built from a real project: reverse-engineering the Creality
 K2 Plus's **prtouch_v3** load-cell bed-probe subsystem, and re-implementing it on
 stock open-source Klipper. Every technique here was used for real; every script

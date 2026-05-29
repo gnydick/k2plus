@@ -1,0 +1,80 @@
+# ── Semantic thread registry ────────────────────────────────────────────────
+# Each "thread" is ONE logical object/entity in the story. It gets ONE color,
+# and the build colors EVERY listed representation of it — across prose and code,
+# across files — so the reader can follow the same object through every
+# transformation (stripped DAT_ -> recovered name -> Python form -> MCU wire field).
+#
+# Reliability note: stable identifiers (recovered names, DAT_/FUN_ addresses, MCU
+# command params, attributes) auto-color cleanly because they're globally unique.
+# Decompiler SCRATCH temporaries (local_3c, iVar3, uVar2) are REUSED for different
+# things, so they are NOT registered globally — color them with an explicit inline
+# span and a `scope:` (per-file / per-excerpt) when it actually aids the narrative.
+#
+# Colors chosen for distinctness on light & dark backgrounds (Okabe-Ito-ish).
+
+threads:
+
+  self:                       # the PrtouchApax instance
+    color:  "#0072B2"         # blue
+    forms:  ["self", "param_1", "DAT_0015d314"]
+
+  params:                     # the MCU-response / kwargs object passed to the handler
+    color:  "#D55E00"         # vermillion
+    forms:  ["params", "param_3", "DAT_0015d348", "kwargs"]
+
+  argcount:                   # len(args) = tuple ob_size at +8
+    color:  "#009E73"         # green
+    forms:  ["iVar3"]
+    scope:  ["RE-301-compiled-protections/03_name-recovery.md#fn-00041f84"]
+
+  impl_body:                  # the real __pyx_pf implementation, reached by tail-call
+    color:  "#9467BD"         # purple
+    forms:  ["impl", "func_0x0003ac20", "FUN_0003ac20", "0x0003ac20", "0x3ac20",
+             "_handle_resault impl"]
+
+  tick_stream:                # the MCU 'ticks' stream -> host print-time list
+    color:  "#CC79A7"         # rose
+    forms:  ["ticks", "apax_time", "apax_time[ch]"]
+
+  data_stream:                # the MCU 'datas' load-cell samples -> apax_data
+    color:  "#E69F00"         # amber
+    forms:  ["datas", "apax_data", "apax_data[ch]"]
+
+  espd_stream:                # the MCU 'espds' extruder speeds -> apax_espd
+    color:  "#56B4E9"         # sky
+    forms:  ["espds", "apax_espd", "apax_espd[ch]"]
+
+  qualname:                   # the function's own identity (free inline literals)
+    color:  "#117733"         # dark green
+    forms:  ["_handle_resault",
+             "extras.prtouch_v3_wrapper.PrtouchApax._handle_resault"]
+
+  # ── added from wave-1 authoring agents' threads_proposed (curated) ──
+  calibrate_fn:               # the bed-mesh-calibrate orchestrator, all its names
+    color:  "#882255"
+    forms:  ["cmd_BED_MESH_CALIBRATE", "FUN_000ddc1c",
+             "PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE"]
+
+  apax_fn:                    # the pressure-advance tuner
+    color:  "#332288"
+    forms:  ["cmd_AUTO_APAX", "FUN_0011a248", "PrtouchApax.cmd_AUTO_APAX"]
+
+  gcmd:                       # the gcode command object threaded through handlers
+    color:  "#44AA99"
+    forms:  ["gcmd"]
+
+  zcomp:                      # the per-probe Z refinement, end to end
+    color:  "#AA4499"
+    forms:  ["z_compensation", "bst_zoft", "bst_pose", "tri_pose"]
+
+  cfg_regs:                   # the CS1237 config-register byte
+    color:  "#999933"
+    forms:  ["cfg_regs", "pres_cfg_regs"]
+
+  cut_cont:                   # the AUTO_APAX CUT_CONT arg / attribute
+    color:  "#BB5500"
+    forms:  ["CUT_CONT", "cut_cont"]
+
+  pr_pres:                    # the per-channel CS1237 load-cell state global (MCU)
+    color:  "#007766"
+    forms:  ["pr_pres"]
