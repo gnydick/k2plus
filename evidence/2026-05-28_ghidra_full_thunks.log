@@ -1,0 +1,141 @@
+﻿[start] 2026-05-28 11:30:16
+projectDir: I:\eclipse-workspace\K2Plus\ghidra_proj
+projectName: prtouch_v3_full
+import: I:\eclipse-workspace\K2Plus\binaries\prtouch_v3_wrapper.cpython-39.so
+retry order (helpers first, 000ddc1c last): 00026bb0 00027a8c 00026ad8 00027104 00027688 000265b0 00026af0 000299c8 0002d990 00030164 00026a6c 00030290 000269c4 000ddc1c
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (976 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (2654 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 58 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Creating temporary project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  Creating project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (DefaultProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Using Loader: Executable and Linking Format (ELF) (AutoImporter)  
+INFO  Using Language/Compiler: ARM:LE:32:v8:default (AutoImporter)  
+INFO  Using Library Search Path: [., C:\WINDOWS\SysWOW64, C:\Program Files\Eclipse Adoptium\jdk-21.0.8.9-hotspot\bin, C:\WINDOWS\Sun\Java\bin, C:\WINDOWS\system32, C:\WINDOWS, C:\WINDOWS\System32\Wbem, C:\WINDOWS\System32\WindowsPowerShell\v1.0\, C:\WINDOWS\System32\OpenSSH\, C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common, C:\Program Files\Git\cmd, C:\Program Files\dotnet\, C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR, C:\Program Files\Microsoft SQL Server\150\Tools\Binn\, D:\Program Files\CMake\bin, C:\Program Files\Microsoft SQL Server\170\Tools\Binn\, d:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin, d:\Program Files\cursor\resources\app\bin, C:\Program Files\nodejs\, C:\Users\Gabe E. Nydick\AppData\Local\Microsoft\WindowsApps, C:\Users\Gabe E. Nydick\.local\bin, C:\Users\Gabe E. Nydick\AppData\Local\PowerToys\DSCModules\, d:\Program Files\JetBrains\IntelliJ IDEA 2026.1.2\bin, C:\Users\Gabe E. Nydick\AppData\Local\cursor-agent, C:\Users\Gabe E. Nydick\AppData\Roaming\npm] (AutoImporter)  
+INFO  Additional info:
+Loading file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so?MD5=d020e2a1db363c46f4ace6a9aa8c82b5...
+Setting block .init_array to read-only
+Setting block .fini_array to read-only
+Setting block .dynamic to read-only
+------------------------------------------------
+
+Linking the External Programs of 'prtouch_v3_wrapper.cpython-39.so' to imported libraries...
+  [librt.so.1] -> not found in project
+  [libpthread.so.0] -> not found in project
+  [libpython3.9.so.1.0] -> not found in project
+  [libc.so.6] -> not found in project
+------------------------------------------------
+
+Resolving External Symbols of [/prtouch_v3_wrapper.cpython-39.so] - 145 unresolved symbols, no external libraries configured - skipping
+ (AutoImporter)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            9.313 secs
+    ARM Symbol                                 0.001 secs
+    ASCII Strings                              0.463 secs
+    Apply Data Archives                        0.429 secs
+    Call Convention ID                         0.003 secs
+    Call-Fixup Installer                       0.004 secs
+    Create Address Tables                      0.157 secs
+    Create Address Tables - One Time           0.034 secs
+    Create Function                            0.349 secs
+    Data Reference                             0.080 secs
+    Decompiler Switch Analysis                12.180 secs
+    Demangler GNU                              0.042 secs
+    Disassemble                                4.280 secs
+    Disassemble Entry Points                   0.056 secs
+    Embedded Media                             0.021 secs
+    External Entry References                  0.000 secs
+    Function Start Pre Search                  0.012 secs
+    Function Start Search                      0.277 secs
+    Function Start Search After Code           0.076 secs
+    Function Start Search After Data           0.069 secs
+    Function Start Search delayed - One Time   0.119 secs
+    GCC Exception Handlers                     0.014 secs
+    Non-Returning Functions - Discovered       0.197 secs
+    Non-Returning Functions - Known            0.004 secs
+    Reference                                  0.197 secs
+    Shared Return Calls                        0.124 secs
+    Stack                                      7.164 secs
+    Subroutine References                      0.139 secs
+-----------------------------------------------------
+     Total Time   35 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\DumpThunksAndRetryDecomp.java (HeadlessAnalyzer)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 1: scanned 557 functions, 284 thunks, 0 externals, 285 emitted -> I:\eclipse-workspace\K2Plus\evidence\2026-05-28_ghidra_full_thunks\plt_imports_full.tsv (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00026bb0 @ 00026bb0 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (15 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00027a8c @ 00027a8c (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (8 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00026ad8 @ 00026ad8 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (17 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00027104 @ 00027104 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (11 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00027688 @ 00027688 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (7 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_000265b0 @ 000265b0 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (17 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00026af0 @ 00026af0 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (13 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_000299c8 @ 000299c8 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (55 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_0002d990 @ 0002d990 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (80 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00030164 @ 00030164 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (46 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00026a6c @ 00026a6c (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (20 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_00030290 @ 00030290 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (34 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_000269c4 @ 000269c4 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (28 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_000ddc1c @ 000ddc1c (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> FAILED after 859s: Exception while decompiling 000ddc1c: Response buffer size exceeded for: prtouch_v3_wrapper.cpython-39.so
+ (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> DumpThunksAndRetryDecomp: done. (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Save succeeded for: /prtouch_v3_wrapper.cpython-39.so (prtouch_v3_full:/prtouch_v3_wrapper.cpython-39.so) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  
+[end] 2026-05-28 11:45:19

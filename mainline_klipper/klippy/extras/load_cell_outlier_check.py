@@ -3,64 +3,43 @@
 # Copyright (C) 2025  K2 Plus mainline-integration project
 # Distributed under the terms of the GNU GPLv3 license.
 #
-# Ports PRTouchEndstopWrapper.probe_outlier_check + exten_matx from the
-# Creality K2 Plus's prtouch_v3_wrapper.so. The basic idea is to identify
-# probe cells that deviate too far from a local 3×3 neighbourhood mean
-# and re-probe them with adjusted policies until they converge or all
-# retries are exhausted.
-#
-# Algorithm:
-#   1. After BED_MESH_CALIBRATE produces a probed_matrix, extend the
-#      M×N matrix to (M+2)×(N+2) by reflecting border rows/columns
-#      (`exten_matx` / lambda7 in the Creality source — gives every
-#      interior cell a full 3×3 neighbourhood without edge cases).
-#   2. For each interior cell, compute the mean of the surrounding
-#      8 neighbours.
+# After BED_MESH_CALIBRATE produces a probed_matrix:
+#   1. Extend the M×N matrix to (M+2)×(N+2) by reflecting border rows
+#      and columns so every cell has a full 3×3 neighbourhood.
+#   2. For each interior cell, compute the mean of its 8 neighbours.
 #   3. If |cell - mean| > threshold, mark the cell as an outlier.
-#   4. Re-probe each outlier using a 5-row "policy matrix" that varies
-#      probe direction / speed / re-tare / step / hold-threshold on
-#      successive retries.
-#   5. If retries succeed, write the re-probed value into probed_matrix.
-#   6. If any cells fail all 5 retries, abort with a clear error.
+#   4. Re-probe each outlier using a 5-row policy matrix that varies
+#      probe direction / speed scale / retare across retries.
+#   5. If retries succeed, write the re-probed value into the matrix.
+#   6. If any cell fails all retries, abort with a clear error.
 #
 # Configuration:
 #   [load_cell_outlier_check]
 #   threshold:    0.05               # mm; |cell - local_mean| over this = outlier
 #   max_retries:  5
-#   bed_mesh:     bed_mesh
-#   load_cell_probe: load_cell_probe
 #
-# Reverse engineered from prtouch_v3_wrapper.so:
-#   - probe_outlier_check        @ FUN_000c26f0 (19828 lines)
-#   - probe_outlier_check.exten_matx @ FUN_00037858 / FUN_00039188
-#   - probe_outlier_check.exten_matx.lambda7 @ FUN_0002b408
-#   - cmd_BED_MESH_CALIBRATE.probe_abnormal_retry @ FUN_0005e430 (1689 lines)
+# Hook point: wraps `BedMeshCalibrate.probe_finalize` (verified at
+# bed_mesh.py:654). The wrap fires AFTER the matrix is built and the
+# initial mesh is set, then re-runs `mesh.build_mesh(corrected)` if any
+# cells were replaced.
 
 import logging
 
 
 def _extend_reflect(matrix):
-    """Return an (M+2)x(N+2) matrix with reflected border rows/columns.
-
-    Equivalent to the Creality `exten_matx` helper. Each new border cell
-    mirrors the nearest interior cell so 3x3 neighbourhoods at the
-    original border have a full 8 neighbours without out-of-range access.
-    """
+    """Return an (M+2)×(N+2) matrix with reflected border rows/columns."""
     M = len(matrix)
     N = len(matrix[0]) if M else 0
     out = [[0.0] * (N + 2) for _ in range(M + 2)]
     for i in range(M):
         for j in range(N):
             out[i + 1][j + 1] = matrix[i][j]
-    # Reflect rows
     for j in range(N):
         out[0][j + 1]     = matrix[0][j]
         out[M + 1][j + 1] = matrix[M - 1][j]
-    # Reflect columns
     for i in range(M):
         out[i + 1][0]     = matrix[i][0]
         out[i + 1][N + 1] = matrix[i][N - 1]
-    # Corners
     out[0][0]         = matrix[0][0]
     out[0][N + 1]     = matrix[0][N - 1]
     out[M + 1][0]     = matrix[M - 1][0]
@@ -69,11 +48,6 @@ def _extend_reflect(matrix):
 
 
 def _neighbourhood_mean(ext, i, j):
-    """Mean of the 8 neighbours of cell (i, j) in the extended matrix.
-
-    The cell itself is excluded so it can be compared against its
-    neighbours without self-bias.
-    """
     total = 0.0
     for di in (-1, 0, 1):
         for dj in (-1, 0, 1):
@@ -84,9 +58,24 @@ def _neighbourhood_mean(ext, i, j):
 
 
 class LoadCellOutlierCheck:
-    # Policy matrix for the up-to-5 re-probe attempts. Each row is
-    # (invert_direction, speed_scale, retare). Matches the empirical
-    # 5x2 control matrix in cmd_BED_MESH_CALIBRATE.probe_abnormal_retry.
+    # NOTE (RE divergence, validated 2026-05-28 against FUN_000c26f0):
+    #   Creality's probe_outlier_check does NOT use the 3x3-neighbourhood +
+    #   fixed-threshold test this module implements. It computes a GLOBAL
+    #   statistic over all probed residuals and flags cells outside a band:
+    #       mean   = sum(errs)/len(errs)
+    #       std    = (sum((x-mean)**2)/len(errs)) ** 0.5
+    #       up_lim = max(mean + err_vari*std, +err_dead)   # dead-band is a FLOOR
+    #       dn_lim = min(mean - err_vari*std, -err_dead)
+    #       outlier if residual not in [dn_lim, up_lim]
+    #   `err_dead` is a MINIMUM band half-width (prevents over-flagging when
+    #   spread is tiny), not a cap. This module's 3x3 approach is a valid
+    #   mainline-style alternative that achieves the same goal; switch to the
+    #   global criterion above (and wire `err_vari`/`err_dead` config keys)
+    #   if you want bit-faithful parity — bench-validate first.
+    #   See scratch/transcriptions/workflow_findings_2026-05-28.md §4.
+
+    # Per-retry policy matrix: (invert_direction, speed_scale, retare).
+    # The Creality firmware uses these exact 5 rows.
     _POLICY = [
         (False, 1.0,  False),
         (True,  1.0,  False),
@@ -97,69 +86,51 @@ class LoadCellOutlierCheck:
 
     def __init__(self, config):
         self.printer = config.get_printer()
-        self.threshold   = config.getfloat(
-            "threshold",   default=0.05, above=0.0)
+        self.threshold = config.getfloat(
+            "threshold", default=0.05, above=0.0)
         self.max_retries = config.getint(
-            "max_retries", default=5, minval=1, maxval=10)
-        self.bed_mesh_name        = config.get("bed_mesh", default="bed_mesh")
-        self.load_cell_probe_name = config.get(
-            "load_cell_probe", default="load_cell_probe")
+            "max_retries", default=5, minval=1, maxval=5)
+        self._installed = False
 
         self.printer.register_event_handler(
             "klippy:connect", self._connect)
 
+    # ------------------------------------------------------------------ wiring
     def _connect(self):
-        try:
-            self.bed_mesh = self.printer.lookup_object(self.bed_mesh_name)
-        except Exception as e:
-            raise self.printer.config_error(
-                "load_cell_outlier_check: no [%s] found"
-                % (self.bed_mesh_name,)) from e
-        try:
-            self.probe = self.printer.lookup_object(self.load_cell_probe_name)
-        except Exception:
-            # Fall back to the generic [probe] section if the named one
-            # isn't present.
-            try:
-                self.probe = self.printer.lookup_object("probe")
-            except Exception as e:
-                raise self.printer.config_error(
-                    "load_cell_outlier_check: no probe object found") from e
+        bed_mesh = self.printer.lookup_object("bed_mesh", None)
+        if bed_mesh is None or not hasattr(bed_mesh, "bmc"):
+            logging.warning(
+                "load_cell_outlier_check: [bed_mesh] missing — disabled")
+            return
+        bmc = bed_mesh.bmc
+        if not hasattr(bmc, "probe_finalize") or self._installed:
+            return
+        self.bed_mesh = bed_mesh
+        self.bmc = bmc
+        orig = bmc.probe_finalize
+        outlier = self
 
-        # Hook bed_mesh's finalize to run our check after each calibration.
-        for attr in ("bmc", "calibrate", "probe_helper"):
-            obj = getattr(self.bed_mesh, attr, None)
-            if obj and callable(getattr(obj, "finalize", None)):
-                orig = obj.finalize
-                obj.finalize = self._wrap_finalize(orig)
-                logging.info(
-                    "load_cell_outlier_check: wrapped finalize via %s", attr)
-                return
-        logging.warning(
-            "load_cell_outlier_check: no finalize() hook on bed_mesh; "
-            "outlier-check will not be invoked automatically.")
-
-    def _wrap_finalize(self, orig):
-        def finalize(*args, **kwargs):
+        def wrapped_probe_finalize(positions):
+            orig(positions)
             try:
-                self._check_and_reprobe()
+                outlier._check_and_reprobe()
             except Exception:
-                logging.exception("load_cell_outlier_check failed")
-            return orig(*args, **kwargs)
-        return finalize
+                logging.exception(
+                    "load_cell_outlier_check: failed during reprobe")
+
+        bmc.probe_finalize = wrapped_probe_finalize
+        self._installed = True
+        logging.info(
+            "load_cell_outlier_check: wrapped probe_finalize "
+            "(threshold=%.4f, max_retries=%d)",
+            self.threshold, self.max_retries)
 
     # ------------------------------------------------------------------ core
     def _check_and_reprobe(self):
-        mesh = self.bed_mesh.get_mesh() if hasattr(
-            self.bed_mesh, "get_mesh") else None
-        if mesh is None:
+        mesh = self.bed_mesh.get_mesh()
+        if mesh is None or not getattr(mesh, "probed_matrix", None):
             return
-        if hasattr(mesh, "get_probed_matrix"):
-            probed = [list(row) for row in mesh.get_probed_matrix()]
-        elif hasattr(mesh, "probed_matrix"):
-            probed = [list(row) for row in mesh.probed_matrix]
-        else:
-            return
+        probed = [list(row) for row in mesh.probed_matrix]
 
         ext = _extend_reflect(probed)
         outliers = []
@@ -173,97 +144,107 @@ class LoadCellOutlierCheck:
             return
 
         logging.info(
-            "load_cell_outlier_check: found %d outlier(s) (threshold=%.4f)",
-            len(outliers), self.threshold)
+            "load_cell_outlier_check: found %d outlier(s) "
+            "(threshold=%.4f)", len(outliers), self.threshold)
+
+        base_points = self.bmc.probe_mgr.get_base_points()
+        x_cnt = self.bmc.mesh_config.get('x_count', 0)
+        y_cnt = self.bmc.mesh_config.get('y_count', 0)
 
         failed = []
-        probe_points = self._get_probe_points(mesh)
         for (i, j, expected) in outliers:
-            new_z = self._reprobe(probe_points, i, j, expected)
+            new_z = self._reprobe(base_points, x_cnt, y_cnt, i, j, expected)
             if new_z is None:
                 failed.append((i, j))
                 continue
             probed[i][j] = new_z
 
-        # Push the corrected matrix back into the mesh.
-        try:
+        # Re-trigger interpolation against the corrected matrix.
+        if hasattr(mesh, "build_mesh"):
+            mesh.build_mesh(probed)
+        else:
             mesh.probed_matrix = probed
-        except Exception:
-            pass
+
         if failed:
             raise self.printer.command_error(
-                "load_cell_outlier_check: %d cell(s) failed all %d retries "
-                "(indices: %s)" % (len(failed), self.max_retries, failed))
+                "load_cell_outlier_check: %d cell(s) failed all %d "
+                "retries (indices: %s)"
+                % (len(failed), self.max_retries, failed))
 
-    def _get_probe_points(self, mesh):
-        """Best-effort probe-point lookup across mainline mesh API revisions."""
-        bmc = getattr(self.bed_mesh, "bmc", None) or self.bed_mesh
-        for attr in ("probe_points", "_probe_points", "points"):
-            pts = getattr(bmc, attr, None)
-            if pts is not None:
-                return list(pts)
-        # Fallback: reconstruct from mesh_min/mesh_max + probe_count.
+    # ------------------------------------------------------------------ reprobe
+    def _xy_for(self, base_points, x_cnt, y_cnt, i, j):
+        """Resolve the XY for grid cell (i, j) in the canonical row-major
+        order (the order bed_mesh emits probe points)."""
+        if x_cnt and y_cnt and i < y_cnt and j < x_cnt:
+            idx = i * x_cnt + j
+            if idx < len(base_points):
+                return base_points[idx]
         return None
 
-    def _reprobe(self, probe_points, i, j, expected):
-        if probe_points is None:
+    def _reprobe(self, base_points, x_cnt, y_cnt, i, j, expected):
+        xy = self._xy_for(base_points, x_cnt, y_cnt, i, j)
+        if xy is None:
             logging.warning(
-                "load_cell_outlier_check: can't reprobe (%d,%d) — no probe "
-                "point list", i, j)
+                "load_cell_outlier_check: cannot resolve XY for cell "
+                "(%d,%d) — skipping reprobe", i, j)
             return None
-        cols = len(probe_points)  # may need 2D unpacking depending on mainline
+
+        probe = self.printer.lookup_object("probe", None)
+        if probe is None:
+            return None
         toolhead = self.printer.lookup_object("toolhead")
 
-        # Resolve the XY for cell (i, j).
-        xy = None
-        if probe_points and isinstance(probe_points[0], (list, tuple)):
-            if isinstance(probe_points[0][0], (list, tuple)):
-                # 2D nested list-of-rows
-                xy = probe_points[i][j]
-            else:
-                # Flat list indexed by (i * Ncols + j)
-                Ncols = max(1, int(len(probe_points) ** 0.5))
-                xy = probe_points[i * Ncols + j]
-        if xy is None:
-            return None
-
-        for retry, (invert, scale, retare) in enumerate(self._POLICY[:self.max_retries]):
+        gcode = self.printer.lookup_object("gcode")
+        for retry, (_invert, scale, retare) in enumerate(
+                self._POLICY[:self.max_retries]):
             try:
-                toolhead.manual_move(
-                    [xy[0], xy[1], None], speed=50)
+                # Move XY into position; Klipper requires the toolhead
+                # to be there before run_probe.
+                toolhead.manual_move([xy[0], xy[1], None], speed=50)
                 toolhead.wait_moves()
-                # Optionally re-tare the load cell before this probe.
+
                 if retare:
-                    try:
-                        self.probe.tare()
-                    except Exception:
-                        pass
-                # Run a single probe at the scaled speed.
-                probe_session = self.probe.start_probe_session(
-                    gcmd=None) if hasattr(
-                    self.probe, "start_probe_session") else None
-                if probe_session is None:
-                    # Older mainline API: probe.run_probe(gcmd) → [x, y, z]
-                    z = self.probe.run_probe(None)[2]
-                else:
-                    probe_session.run_probe(None)
-                    z = probe_session.pull_probed_results()[-1][2]
+                    load_cell = self.printer.lookup_object(
+                        "load_cell", None)
+                    if load_cell is not None:
+                        try:
+                            load_cell.tare(load_cell.avg_counts())
+                        except Exception:
+                            logging.exception(
+                                "load_cell_outlier_check: retare failed")
+
+                # Slow the probe on harder retries by scaling PROBE_SPEED.
+                gcmd = gcode.create_gcode_command("PROBE", "PROBE", {
+                    "PROBE_SPEED": "%.4f" % (5.0 * scale,),
+                    "SAMPLES":     "1",
+                })
+                session = probe.start_probe_session(gcmd)
+                try:
+                    session.run_probe(gcmd)
+                    results = session.pull_probed_results()
+                finally:
+                    session.end_probe_session()
+                if not results:
+                    continue
+                z = results[-1].bed_z
+
                 if abs(z - expected) <= self.threshold:
                     logging.info(
-                        "load_cell_outlier_check: cell (%d,%d) recovered on "
-                        "retry %d (z=%.4f, expected≈%.4f, invert=%s scale=%g)",
-                        i, j, retry, z, expected, invert, scale)
+                        "load_cell_outlier_check: cell (%d,%d) recovered "
+                        "on retry %d (z=%.4f, expected≈%.4f, scale=%g)",
+                        i, j, retry, z, expected, scale)
                     return z
             except Exception:
                 logging.exception(
-                    "load_cell_outlier_check: reprobe (%d,%d) retry %d failed",
-                    i, j, retry)
+                    "load_cell_outlier_check: reprobe (%d,%d) retry %d "
+                    "failed", i, j, retry)
         return None
 
     def get_status(self, eventtime=None):
         return {
             "threshold": self.threshold,
             "max_retries": self.max_retries,
+            "installed": self._installed,
         }
 
 

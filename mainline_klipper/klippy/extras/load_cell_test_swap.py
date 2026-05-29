@@ -3,20 +3,20 @@
 # Copyright (C) 2025  K2 Plus mainline-integration project
 # Distributed under the terms of the GNU GPLv3 license.
 #
-# Ports cmd_TEST_SWAP from PRTouchEndstopWrapper. Verifies that the
-# physical GPIO line wired between the nozzle MCU (output) and main MCU
-# (input) is actually present and correctly wired: drive HIGH from the
-# nozzle, sample on the main, then drive LOW and sample again. Both
-# samples should mirror the drive value.
+# Verifies that the physical GPIO line wired between the nozzle MCU
+# (output) and main MCU (input) is actually present and correctly
+# wired: drive HIGH from the nozzle, sample on the main, then drive LOW
+# and sample again. Both samples should mirror the drive value.
 #
-# This is a HARDWARE test, not a config-string compare — it catches:
-#   - broken / unsoldered wires
-#   - wrong pin assignments in printer.cfg
-#   - silently-floating GPIOs from a partial firmware reflash
+# This is a HARDWARE test, not a config-string compare — it catches
+# broken / unsoldered wires, wrong pin assignments, and silently-floating
+# GPIOs from a partial firmware reflash. Use during commissioning.
 #
-# Use during commissioning. Failure means the swap-pin hardware path
-# isn't usable; users can still probe via the standard trsync fallback
-# but won't get the sub-millisecond hardware latency.
+# NOTE on usage: this test sets up the `step_in_pin` as a button input.
+# That means you cannot ALSO assign the same pin as an endstop / probe
+# input — pick one. Most setups want the pin assigned to the load_cell
+# probe's trigger path for normal operation; in that case, remove the
+# `[load_cell_test_swap]` section before regular printing.
 #
 # Config:
 #   [load_cell_test_swap]
@@ -24,9 +24,7 @@
 #   step_in_pin:    !PC7                 # input we read on the main MCU
 #
 # Gcode:
-#   TEST_SWAP                            # runs the loopback test
-#
-# RE source: cmd_TEST_SWAP @ FUN_00031f50 (559 lines).
+#   TEST_SWAP
 
 import logging
 
@@ -35,29 +33,24 @@ class LoadCellTestSwap:
     def __init__(self, config):
         self.printer = config.get_printer()
         self.gcode = self.printer.lookup_object("gcode")
+        # Load [buttons] so we can use it to query the input pin state.
+        self.printer.load_object(config, "buttons")
 
         ppins = self.printer.lookup_object("pins")
 
-        pres_pin_name = config.get("pres_out_pin")
-        step_pin_name = config.get("step_in_pin")
-        self.pres_pin_name = pres_pin_name
-        self.step_pin_name = step_pin_name
+        self.pres_pin_name = config.get("pres_out_pin")
+        self.step_pin_name = config.get("step_in_pin")
 
-        # Output we drive.
-        out = ppins.setup_pin("digital_out", pres_pin_name)
+        # Output we drive. setup_start_value(start, shutdown).
+        out = ppins.setup_pin("digital_out", self.pres_pin_name)
         out.setup_max_duration(0.0)
-        out.setup_start_value(1, 1)        # idle HIGH (matches Creality init)
+        out.setup_start_value(1, 1)        # idle HIGH
         self.pres_out = out
 
-        # Input we read. Use a buttons-style probe so we get a digital
-        # state-query callback.
+        # Input we read — register via the [buttons] machinery so we get
+        # state callbacks. We don't reuse `register_button_push` because
+        # it ignores the release transition; we want both edges.
         self.step_in_state = None
-        in_params = ppins.lookup_pin(step_pin_name, can_invert=True,
-                                     can_pullup=True)
-        self.step_mcu = in_params["chip"]
-        self.step_mcu_pin = in_params["pin"]
-        self.step_invert = in_params.get("invert", 0)
-        self.step_pullup = in_params.get("pullup", 1)
 
         self.gcode.register_command(
             "TEST_SWAP", self._cmd_TEST_SWAP,
@@ -70,38 +63,29 @@ class LoadCellTestSwap:
             "klippy:connect", self._connect)
 
     def _connect(self):
-        # Set up a one-shot query command for the step-side GPIO. The
-        # standard endstop_query_state command works for any input pin
-        # already declared in printer.cfg, so we reuse it.
         self.toolhead = self.printer.lookup_object("toolhead")
-        # Try to find a Klipper "buttons" or "gpio" helper to query the
-        # input state — fall back to documenting "user must verify manually"
-        # if the necessary API isn't available.
-        self._query_state = self._build_query()
-
-    def _build_query(self):
-        # Mainline exposes gpio query via buttons.py / gpio_status. We use
-        # the simplest portable path: register the pin as a digital-input
-        # event and read its cached state on demand.
+        buttons = self.printer.lookup_object("buttons", None)
+        if buttons is None:
+            logging.warning(
+                "load_cell_test_swap: [buttons] module not present; "
+                "TEST_SWAP will report no input state.")
+            return
+        # Verified API: PrinterButtons.register_buttons(pins, callback).
+        # `pins` is a list of pin name strings (e.g. ['!PC7']).
         try:
-            from . import buttons
-            btns = self.printer.lookup_object("buttons")
-            btns.register_button(
+            buttons.register_buttons(
                 [self.step_pin_name], self._on_button_change)
-            return self._read_button_state
         except Exception:
-            return None
+            logging.exception(
+                "load_cell_test_swap: failed to register button on %s",
+                self.step_pin_name)
 
     def _on_button_change(self, eventtime, state):
-        # state is True when pin reads asserted (post-invert / pullup
-        # normalisation). Cache for the test routine.
+        # state is 1 when pin reads asserted (post-invert / pullup
+        # normalisation), 0 otherwise.
         self.step_in_state = bool(state)
 
-    def _read_button_state(self):
-        return self.step_in_state
-
     def _wait_settle(self, delay_s):
-        # Use the reactor to wait without blocking the event loop.
         reactor = self.printer.get_reactor()
         reactor.pause(reactor.monotonic() + delay_s)
 
@@ -113,9 +97,7 @@ class LoadCellTestSwap:
         toolhead.dwell(settle_s + 0.005)
         toolhead.wait_moves()
         self._wait_settle(settle_s)
-        if self._query_state is None:
-            return None
-        return self._query_state()
+        return self.step_in_state
 
     def _cmd_TEST_SWAP(self, gcmd):
         gcmd.respond_info("---TEST_SWAP starting---")
@@ -126,18 +108,18 @@ class LoadCellTestSwap:
         if result_high is None or result_low is None:
             gcmd.respond_info(
                 "!!!Swap Test ERROR!!! No input state available on %s — "
-                "wire it via [buttons] or a digital-input section to enable "
-                "the loopback test."
+                "the [buttons] registration may not have completed. "
+                "Check klippy.log for a register_buttons failure."
                 % (self.step_pin_name,))
             return
         if result_high is True and result_low is False:
             gcmd.respond_info(
-                "---Swap Test Success--- pres=%s ↔ step=%s read back correctly "
-                "for both HIGH and LOW phases."
+                "---Swap Test Success--- pres=%s drives step=%s "
+                "correctly for both HIGH and LOW phases."
                 % (self.pres_pin_name, self.step_pin_name))
         else:
             gcmd.respond_info(
-                "!!!Swap Test ERROR!!! pres_swap_pin=%s drove HIGH but step "
+                "!!!Swap Test ERROR!!! pres=%s drove HIGH but step "
                 "read=%s; drove LOW but step read=%s. Check the physical "
                 "trace between the two MCUs."
                 % (self.pres_pin_name, result_high, result_low))

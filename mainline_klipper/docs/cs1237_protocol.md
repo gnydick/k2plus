@@ -7,7 +7,7 @@ shared data line) to read samples and to write a one-byte configuration
 register. The 24-bit sample is signed and emitted MSB-first; the chip
 asserts DRDY by pulling the data line low when a conversion is ready.
 
-This document is what `src/cs1237.c` implements, with cross-references to
+This document is what `src/sensor_cs1237.c` implements, with cross-references to
 the RE evidence in `../../deliverables/prtouch_v3.md` so anyone reviewing
 the driver can verify each step against both the public datasheet and
 known-working production firmware.
@@ -32,17 +32,20 @@ Layout MSB → LSB:
 
 | Bit | Field | Values |
 |---|---|---|
-| 7 | REFO  | 0 = REFO pin tri-stated; 1 = chip drives REFO with internal reference |
-| 6–5 | SPEED | 00=10 Hz, 01=40 Hz, 10=640 Hz, 11=1280 Hz |
-| 4–3 | PGA  | 00=gain 1, 01=gain 2, 10=gain 64, 11=gain 128 |
-| 2–1 | CH    | 00=ChA (the only meaningful value on the single-channel CS1237) |
-| 0 | reserved | always 0 |
+| 6 | REFO  | 0 = REFO pin tri-stated; 1 = chip drives REFO with internal reference |
+| 5–4 | SPEED | 00=10 Hz, 01=40 Hz, 10=640 Hz, 11=1280 Hz |
+| 3–2 | PGA  | 00=gain 1, 01=gain 2, 10=gain 64, 11=gain 128 |
+| 1–0 | CH    | 00=ChA (the only meaningful value on the single-channel CS1237) |
 
 The K2 Plus runs `0x3C` = `0b00111100`:
-- REFO=0, SPEED=11 (1280 Hz), PGA=11 (128), CH=00, bit 0 = 0
+- REFO=0, SPEED=11 (1280 Hz), PGA=11 (128), CH=00
 
-This matches the Creality config value `pres_cfg_regs: 60` (decimal) and
-the inline comment in their printer.cfg
+Bit layout **verified against three live `pres_cfg_regs` values** (2026-05-28):
+`60`=1280/128, `44`=640/128, `56`=1280/64 — the only layout consistent with all
+three is SPEED at bits[5:4] and PGA at bits[3:2]. (An earlier draft placed them at
+[6:5]/[4:3], which would have encoded 1280/128 as `0x78` and mis-configured the
+chip; corrected in `klippy/extras/cs1237.py`.) This matches the Creality config
+value `pres_cfg_regs: 60` (decimal) and the inline comment in their printer.cfg
 ("60 (1280/128) 44 (640/128)") — confirmed against
 `deliverables/prtouch_v3.md` §4 and against the CS1237 datasheet's
 register-format table.
@@ -108,7 +111,7 @@ under the chip's max and well over the per-bit setup/hold minima.
 
 ## RE cross-reference
 
-Each protocol detail in `src/cs1237.c` was verified against the first-
+Each protocol detail in `src/sensor_cs1237.c` was verified against the first-
 party Ghidra decompilation of Creality's `prtouch_v3.o`. Relevant
 addresses in `evidence/2026-05-27_ghidra_prtouch_v3/`:
 

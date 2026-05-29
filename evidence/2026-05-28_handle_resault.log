@@ -1,0 +1,164 @@
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (651 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (1796 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 58 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Creating project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  Creating project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (DefaultProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Using Loader: Executable and Linking Format (ELF) (AutoImporter)  
+INFO  Using Language/Compiler: ARM:LE:32:v8:default (AutoImporter)  
+INFO  Using Library Search Path: [., C:\WINDOWS\SysWOW64, C:\Program Files\Eclipse Adoptium\jdk-21.0.8.9-hotspot\bin, C:\WINDOWS\Sun\Java\bin, C:\WINDOWS\system32, C:\WINDOWS, C:\WINDOWS\System32\Wbem, C:\WINDOWS\System32\WindowsPowerShell\v1.0\, C:\WINDOWS\System32\OpenSSH\, C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common, C:\Program Files\Git\cmd, C:\Program Files\dotnet\, C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR, C:\Program Files\Microsoft SQL Server\150\Tools\Binn\, D:\Program Files\CMake\bin, C:\Program Files\Microsoft SQL Server\170\Tools\Binn\, d:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin, d:\Program Files\cursor\resources\app\bin, C:\Program Files\nodejs\, C:\Users\Gabe E. Nydick\AppData\Local\Microsoft\WindowsApps, C:\Users\Gabe E. Nydick\.local\bin, C:\Users\Gabe E. Nydick\AppData\Local\PowerToys\DSCModules\, d:\Program Files\JetBrains\IntelliJ IDEA 2026.1.2\bin, C:\Users\Gabe E. Nydick\AppData\Local\cursor-agent, C:\Users\Gabe E. Nydick\AppData\Roaming\npm] (AutoImporter)  
+INFO  Additional info:
+Loading file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so?MD5=d020e2a1db363c46f4ace6a9aa8c82b5...
+Setting block .init_array to read-only
+Setting block .fini_array to read-only
+Setting block .dynamic to read-only
+------------------------------------------------
+
+Linking the External Programs of 'prtouch_v3_wrapper.cpython-39.so' to imported libraries...
+  [librt.so.1] -> not found in project
+  [libpthread.so.0] -> not found in project
+  [libpython3.9.so.1.0] -> not found in project
+  [libc.so.6] -> not found in project
+------------------------------------------------
+
+Resolving External Symbols of [/prtouch_v3_wrapper.cpython-39.so] - 145 unresolved symbols, no external libraries configured - skipping
+ (AutoImporter)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            6.175 secs
+    ARM Symbol                                 0.001 secs
+    ASCII Strings                              0.302 secs
+    Apply Data Archives                        0.273 secs
+    Call Convention ID                         0.002 secs
+    Call-Fixup Installer                       0.004 secs
+    Create Address Tables                      0.145 secs
+    Create Address Tables - One Time           0.026 secs
+    Create Function                            0.221 secs
+    Data Reference                             0.051 secs
+    Decompiler Switch Analysis                11.738 secs
+    Demangler GNU                              0.027 secs
+    Disassemble                                2.697 secs
+    Disassemble Entry Points                   0.042 secs
+    Embedded Media                             0.023 secs
+    External Entry References                  0.000 secs
+    Function Start Pre Search                  0.018 secs
+    Function Start Search                      0.190 secs
+    Function Start Search After Code           0.051 secs
+    Function Start Search After Data           0.053 secs
+    Function Start Search delayed - One Time   0.064 secs
+    GCC Exception Handlers                     0.008 secs
+    Non-Returning Functions - Discovered       0.113 secs
+    Non-Returning Functions - Known            0.003 secs
+    Reference                                  0.146 secs
+    Shared Return Calls                        0.068 secs
+    Stack                                      4.804 secs
+    Subroutine References                      0.109 secs
+-----------------------------------------------------
+     Total Time   27 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\DecompileMethodDefs.java (HeadlessAnalyzer)  
+INFO  DecompileMethodDefs.java> methoddef 1559f4 -> ml_meth ptr 0x41f84 -> fn @ 00041f84 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00041f84 @ 00041f84 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_Size @ 000189c8 (GhidraScript)  
+WARN  Decompiling 0015f01c, pcode error at 0015f01c: Unable to disassemble EXTERNAL block location: 0015f01c (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_Size @ 0015f01c (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_0002b674 @ 0002b674 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_Next @ 00018e84 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyUnicode_Compare @ 00018e48 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyErr_Occurred @ 00018d7c (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyErr_Format @ 00018f20 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000265c8 @ 000265c8 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00029378 @ 00029378 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote _PyDict_GetItem_KnownHash @ 00018d94 (GhidraScript)  
+WARN  Decompiling 0015f1a0, pcode error at 0015f1a0: Unable to disassemble EXTERNAL block location: 0015f1a0 (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote _PyDict_GetItem_KnownHash @ 0015f1a0 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00026680 @ 00026680 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00028ae4 @ 00028ae4 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote _PyThreadState_UncheckedGet @ 00018a28 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_0002744c @ 0002744c (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00027dcc @ 00027dcc (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00027598 @ 00027598 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000289b0 @ 000289b0 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyFrame_New @ 00018a4c (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyTraceBack_Here @ 00018c80 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00027104 @ 00027104 (GhidraScript)  
+INFO  DecompileMethodDefs.java> methoddef 1559e4 -> ml_meth ptr 0xaa7e4 -> fn @ 000aa7e4 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000aa7e4 @ 000aa7e4 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00026ad8 @ 00026ad8 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyObject_GetAttr @ 00018f80 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00026bb0 @ 00026bb0 (GhidraScript)  
+WARN  Decompiling 0015f08c, pcode error at 0015f08c: Unable to disassemble EXTERNAL block location: 0015f08c (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote _Py_Dealloc @ 0015f08c (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00027688 @ 00027688 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00027a8c @ 00027a8c (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00030164 @ 00030164 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_0002e684 @ 0002e684 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000260b8 @ 000260b8 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyType_IsSubtype @ 00018efc (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyTuple_New @ 00018d34 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000269c4 @ 000269c4 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000265b0 @ 000265b0 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyObject_SetAttr @ 00018d70 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00030290 @ 00030290 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_000285dc @ 000285dc (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00026924 @ 00026924 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyNumber_Multiply @ 00018b48 (GhidraScript)  
+WARN  Decompiling 0015f0ac, pcode error at 0015f0ac: Unable to disassemble EXTERNAL block location: 0015f0ac (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote PyNumber_Multiply @ 0015f0ac (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyUnicode_Format @ 00018f98 (GhidraScript)  
+WARN  Decompiling 0015f2a0, pcode error at 0015f2a0: Unable to disassemble EXTERNAL block location: 0015f2a0 (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote PyUnicode_Format @ 0015f2a0 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_New @ 00018e78 (GhidraScript)  
+WARN  Decompiling 0015f1fc, pcode error at 0015f1fc: Unable to disassemble EXTERNAL block location: 0015f1fc (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_New @ 0015f1fc (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_SetItem @ 00018ecc (GhidraScript)  
+WARN  Decompiling 0015f238, pcode error at 0015f238: Unable to disassemble EXTERNAL block location: 0015f238 (DecompileCallback)  
+INFO  DecompileMethodDefs.java>   wrote PyDict_SetItem @ 0015f238 (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_0004adcc @ 0004adcc (GhidraScript)  
+INFO  DecompileMethodDefs.java>   wrote FUN_00026414 @ 00026414 (GhidraScript)  
+INFO  DecompileMethodDefs.java> DecompileMethodDefs: done -> I:\eclipse-workspace\K2Plus\evidence\2026-05-28_handle_resault (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Save succeeded for: /prtouch_v3_wrapper.cpython-39.so (prtouch_v3_full:/prtouch_v3_wrapper.cpython-39.so) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  

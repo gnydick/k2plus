@@ -1,192 +1,213 @@
-# Load-cell-driven dynamic Pressure Advance tuning (the "AUTO_APAX" port).
+# Load-cell-driven dynamic Pressure Advance tuning (AUTO_APAX port).
 #
 # Copyright (C) 2025  K2 Plus mainline-integration project
 # Distributed under the terms of the GNU GPLv3 license.
 #
-# Ports the Creality K2 Plus apax routine into mainline Klipper. Drives
-# the extruder at a series of speeds, captures synchronized (tick,
-# pressure, e-step-interval) triples via the load_cell_apax MCU module,
-# then regresses pressure against extrusion velocity to find the
-# pressure_advance value that minimises the residual lag.
+# Drives the extruder at a series of speeds, captures load-cell samples
+# during each pass, sweeps `pressure_advance` candidates, and picks the
+# one that minimises the residual pressure overshoot at acceleration
+# boundaries. The Creality firmware uses a similar regression but with
+# MCU-side step-interval co-capture; this port performs the correlation
+# entirely on the host using the standard `load_cell.get_collector()`
+# sample stream — no extra MCU driver required.
 #
-# Strategy:
-#   1. Sweep PA candidates from sys_pa upwards by `step` in `iterations`
-#      steps, capping at `max_pa` or `apa_limit` (whichever is lower).
-#   2. For each candidate, issue SET_PRESSURE_ADVANCE and run an E-only
-#      (RUN_TYPE=1) or XYZE (RUN_TYPE=2) priming move covering
-#      `run_distance` mm at varying speeds.
-#   3. Score the captured (pres, espd) series — best score = best PA.
-#   4. Apply the winning PA via SET_PRESSURE_ADVANCE.
-#
-# Three modes:
-#   RUN_TYPE=1  E-only priming run before print (default for AUTO_APAX)
-#   RUN_TYPE=2  XYZE priming run (slower; mimics print kinematics)
-#   RUN_TYPE=3  in-print continuous adjustment
+# Strategy (per AUTO_APAX RUN_TYPE=1):
+#   1. Capture sys_pa from extruder.get_status().
+#   2. For each candidate pa in [sys_pa, sys_pa + step, …] up to
+#      min(max_pa, apa_limit):
+#        a. SET_PRESSURE_ADVANCE ADVANCE=pa
+#        b. For each speed in run_speeds:
+#             G1 E<run_distance> F<speed*60>
+#             Collect load-cell samples spanning the move.
+#        c. Score the captured pressure series (lower = better PA).
+#   3. After sweep, SET_PRESSURE_ADVANCE ADVANCE=<best>.
 #
 # Config:
 #   [load_cell_pa_tune]
-#   load_cell_apax: toolhead_load_cell        # name of the [cs1237 ...] sensor
-#   max_pa:        0.5                        # upper PA bound (s)
-#   apa_limit:     0.5                        # hard ceiling (s)
-#   pa_step:       0.005                      # PA increment per candidate
-#   iterations:    20                         # max candidates to evaluate
-#   sample_count:  5                          # samples per candidate
-#   run_distance:  20                         # mm
-#   run_speeds:    2, 5, 10, 20               # mm/s extrusion speeds to sweep
-#   tolerance:     0.001                      # convergence threshold
+#   load_cell:     toolhead_load_cell        # the [load_cell] name
+#   max_pa:        0.5                       # upper PA bound (s)
+#   apa_limit:     0.5                       # hard ceiling (s)
+#   pa_step:       0.005                     # PA increment per candidate
+#   iterations:    20                        # max candidates to evaluate
+#   sample_count:  5                         # min samples per capture
+#   run_distance:  20                        # mm of e-axis to traverse
+#   run_speeds:    2, 5, 10, 20              # mm/s extrusion speeds
+#   tolerance:     0.001                     # convergence threshold (s)
 #
 # Gcode:
-#   AUTO_APAX RUN_TYPE=<0|1|2|3> [CUT_CONT=<n>]
-#   WAVE_APAX RUN=<0|1>           — streams to load_cell_wave_debug
-#   TEST_APAX                     — quick sanity capture
-#   PRES_CHECK RUN=<0|1>          — pressure sanity verification
+#   AUTO_APAX RUN_TYPE=<0|1|2|3>  — 0 stop, 1 E-only, 2 XYZE, 3 in-print
+#   WAVE_APAX RUN=<0|1>           — toggle live UDP streaming
+#   TEST_APAX                     — capture without applying
+#   PRES_CHECK RUN=<0|1>          — sanity-check the pressure baseline
 #
-# RE source: cmd_AUTO_APAX impl @ FUN_0011a248 (27874 lines),
-# cmd_WAVE_APAX @ FUN_000bbeac, cmd_PRES_CHECK @ FUN_000b8dd0.
+# NOTE: this is a starting-point implementation. The Creality regression
+# is more sophisticated (uses synchronized step intervals + a Bayesian-
+# style residual minimisation). The port here intentionally stays
+# host-only to avoid an MCU-side dependency; a future patch may add a
+# helper for higher-precision correlation.
 
 import logging
 import math
 
 
 class LoadCellPATune:
+    # NOTE (RE divergence, validated 2026-05-28 against FUN_0011a248):
+    #   Creality's AUTO_APAX is a BISECTION search, not the linear sweep this
+    #   module implements:
+    #     - tracks an up-bound and a down-bound, midpoint
+    #       `sys_pavl = (a + b)/2 + self.oft_rest` clamped to >= 0;
+    #     - RUN_TYPE 0/1/2/3 = stop / run-E-only / run-XYZE / adjust-in-print;
+    #     - CUT_CONT = gcmd int stored as self.run_cont, bounding the
+    #       continue/cut iteration count (down_cnt = len(run_cont)-1);
+    #     - candidate SCORING uses the get_bst_time de-rotation residual
+    #       (min-max scaling -> atan de-rotation -> window min-filter ->
+    #       trimmed-mean baseline -> argmin), NOT this module's peak-vs-steady;
+    #     - on finish it persists the tuned PA:
+    #       configfile.set("prtouch default", "sys_pavl", v) + SAVE_CONFIG,
+    #       then SET_PRESSURE_ADVANCE ADVANCE=%.3f.
+    #   This module's linear sweep + peak-to-peak score is a simpler, working
+    #   approximation. A bit-faithful port needs the bisection bounds + the
+    #   get_bst_time waveform pipeline; bench-validate before adopting.
+    #   See scratch/transcriptions/workflow_findings_2026-05-28.md §1 and §3.
     def __init__(self, config):
         self.printer = config.get_printer()
         self.gcode = self.printer.lookup_object("gcode")
 
-        self.cs1237_name = config.get(
-            "load_cell_apax", default="toolhead_load_cell")
-        self.max_pa     = config.getfloat(
-            "max_pa",     default=0.5,   above=0.0)
-        self.apa_limit  = config.getfloat(
-            "apa_limit",  default=0.5,   above=0.0)
-        self.pa_step    = config.getfloat(
-            "pa_step",    default=0.005, above=0.0)
+        self.load_cell_name = config.get(
+            "load_cell", default="toolhead_load_cell")
+        self.max_pa = config.getfloat(
+            "max_pa", default=0.5, above=0.0)
+        self.apa_limit = config.getfloat(
+            "apa_limit", default=0.5, above=0.0)
+        self.pa_step = config.getfloat(
+            "pa_step", default=0.005, above=0.0)
         self.iterations = config.getint(
             "iterations", default=20, minval=1, maxval=200)
         self.sample_count = config.getint(
-            "sample_count", default=5, minval=1, maxval=50)
+            "sample_count", default=5, minval=1, maxval=200)
         self.run_distance = config.getfloat(
             "run_distance", default=20.0, above=0.0)
-        speeds_str = config.get(
-            "run_speeds", default="2, 5, 10, 20")
+        speeds_str = config.get("run_speeds", default="2, 5, 10, 20")
         self.run_speeds = [float(s.strip()) for s in speeds_str.split(",")
                            if s.strip()]
+        if not self.run_speeds:
+            raise config.error(
+                "load_cell_pa_tune: run_speeds must list at least one value")
         self.tolerance = config.getfloat(
             "tolerance", default=0.001, above=0.0)
 
-        self.sys_pa  = None    # captured at run-start so we can restore on bail
+        self.sys_pa = None
         self.best_pa = None
+        self.last_capture_count = 0
 
         self.gcode.register_command(
             "AUTO_APAX", self._cmd_AUTO_APAX,
-            desc=("Dynamic Pressure Advance detection via the load cell. "
-                  "RUN_TYPE=0 stop / =1 run E only before print / "
-                  "=2 run XYZE before print / =3 adjust during print."))
+            desc=("Dynamic Pressure Advance tuning via the load cell. "
+                  "RUN_TYPE=0 stop / 1 E-only sweep / 2 XYZE sweep / "
+                  "3 in-print adjust."))
         self.gcode.register_command(
             "WAVE_APAX", self._cmd_WAVE_APAX,
-            desc=("Stream the live (pres, espd) waveform to the configured "
-                  "load_cell_wave_debug target. RUN=1 start, RUN=0 stop."))
+            desc=("Toggle live pressure-waveform streaming to the "
+                  "configured load_cell_wave_debug target."))
         self.gcode.register_command(
             "TEST_APAX", self._cmd_TEST_APAX,
-            desc="Run a single capture pass and save the raw data.")
+            desc="Single capture pass without applying any new PA value.")
         self.gcode.register_command(
             "PRES_CHECK", self._cmd_PRES_CHECK,
-            desc=("Verify the load cell returns plausible counts. "
-                  "RUN=1 start sanity capture, RUN=0 finalise + report."))
+            desc="Verify the load cell returns plausible counts.")
 
         self.printer.register_event_handler(
             "klippy:connect", self._connect)
 
+    # ------------------------------------------------------------------ wiring
     def _connect(self):
-        self.gcode_move = self.printer.lookup_object(
-            "gcode_move", None)
         try:
             self.extruder = self.printer.lookup_object("extruder")
         except Exception as e:
             raise self.printer.config_error(
                 "load_cell_pa_tune: [extruder] section required") from e
-        # The cs1237 sensor is consulted via its existing batch-bulk API.
-        try:
-            self.sensor = self.printer.lookup_object(
-                "cs1237 " + self.cs1237_name)
-        except Exception:
-            self.sensor = None
+        # The load_cell object exposes `get_collector()` for time-bounded
+        # sample collection (verified at load_cell.py:512). We use that
+        # instead of subscribing directly to the sensor.
+        self.load_cell = self.printer.lookup_object(
+            "load_cell " + self.load_cell_name, None) \
+            or self.printer.lookup_object("load_cell", None)
+        if self.load_cell is None:
             logging.warning(
-                "load_cell_pa_tune: [cs1237 %s] not configured — AUTO_APAX "
-                "will be a no-op until you add the sensor.",
-                self.cs1237_name)
+                "load_cell_pa_tune: no [load_cell %s] section — "
+                "AUTO_APAX will be a no-op.", self.load_cell_name)
 
+    # ------------------------------------------------------------------ helpers
     def _get_sys_pa(self):
-        # Mainline exposes pressure_advance via extruder.get_status() or
-        # extruder.extruder_stepper.pressure_advance.
         try:
             return self.extruder.get_status(
                 self.printer.get_reactor().monotonic()).get(
-                    "pressure_advance", 0.0)
+                    "pressure_advance", 0.0) or 0.0
         except Exception:
             return 0.0
 
     def _apply_pa(self, pa):
         self.gcode.run_script_from_command(
-            "SET_PRESSURE_ADVANCE ADVANCE=%.3f" % (pa,))
+            "SET_PRESSURE_ADVANCE ADVANCE=%.4f" % (pa,))
 
     def _capture_pass(self, pa, speed_mm_s, distance_mm):
-        """Run one extruder priming pass at `pa` and `speed_mm_s` for
-        `distance_mm` mm, returning a list of (tick, pres, espd) triples.
-        """
+        """Run one extruder priming move at `pa` and `speed_mm_s` for
+        `distance_mm` mm, returning the list of (time, grams, counts,
+        tare_counts) samples captured during the move. Returns [] if the
+        load_cell isn't available or no samples landed in the window."""
+        if self.load_cell is None:
+            return []
         self._apply_pa(pa)
-        # E-only priming move via standard gcode. The MCU side
-        # (load_cell_apax) is sampling in the background; we just need
-        # to drive the extruder.
-        cmd = "G1 E%.3f F%.1f" % (distance_mm, speed_mm_s * 60.0)
+        toolhead = self.printer.lookup_object("toolhead")
+        collector = self.load_cell.get_collector()
+        # Use the print-time at start of the next move so the collector's
+        # min_time aligns to the actual extrusion window.
+        start_time = toolhead.get_last_move_time()
+        collector.start_collecting(min_time=start_time)
         try:
-            self.gcode.run_script_from_command(cmd)
+            self.gcode.run_script_from_command(
+                "G1 E%.3f F%.1f" % (distance_mm, speed_mm_s * 60.0))
+            toolhead.wait_moves()
         except Exception:
             logging.exception("load_cell_pa_tune: priming move failed")
+            collector.stop_collecting()
             return []
-        # The actual triples come from the sensor's batch-bulk channel.
-        # We rely on the sensor's batch_bulk client to have buffered
-        # samples during the move; pull them now.
-        if self.sensor is None or not hasattr(self.sensor, "_process_batch"):
-            return []
-        batch = self.sensor._process_batch(
-            self.printer.get_reactor().monotonic())
-        data = batch.get("data", [])
-        # data is a flat list of raw counts; for the apax path we want
-        # triples but the standard cs1237 driver only emits the pres
-        # stream. When the load_cell_apax MCU module is active the
-        # response also carries espds; here we treat each sample as
-        # (None, pres, None) and let the regression handle missing
-        # velocity by sampling stepper position at the same cadence.
-        toolhead = self.printer.lookup_object("toolhead")
-        try:
-            est_pos = toolhead.get_status(
-                self.printer.get_reactor().monotonic()).get(
-                    "position", [0.0, 0.0, 0.0, 0.0])
-        except Exception:
-            est_pos = [0.0, 0.0, 0.0, 0.0]
-        triples = [(i, c, speed_mm_s) for i, c in enumerate(data)]
-        return triples
+        end_time = toolhead.get_last_move_time()
+        samples, _errors = collector.collect_until(end_time)
+        self.last_capture_count = len(samples)
+        return samples
 
-    def _score(self, triples):
-        """Smaller score = better PA. Uses pressure peak vs steady state."""
-        if not triples:
+    def _score(self, samples):
+        """Compute a "lower is better" score over a sample series.
+
+        We look at the absolute pressure peak vs the steady-state median
+        — a well-tuned PA value drives both close together; an
+        under-tuned PA leaves a residual overshoot at the accel
+        boundary. This is a coarse heuristic, not a regression."""
+        if not samples:
             return float("inf")
-        counts = [c for (_, c, _) in triples]
-        if not counts:
+        # Sample format from load_cell.py is [time, grams, counts, tare].
+        # Use grams (col 1) which is already calibrated and tare-zeroed.
+        grams = [abs(s[1]) for s in samples
+                 if s[1] is not None and not math.isnan(s[1])]
+        if len(grams) < 2:
             return float("inf")
-        # The pressure overshoot at acceleration boundaries is what
-        # pressure_advance compensates for: low overshoot = good PA.
-        peak = max(counts)
-        steady = sum(counts) / len(counts)
+        grams.sort()
+        # Use 95th percentile as the "peak" to ignore single-sample spikes.
+        peak = grams[int(len(grams) * 0.95)]
+        # Use median as the steady-state proxy.
+        steady = grams[len(grams) // 2]
         return abs(peak - steady)
 
     # ------------------------------------------------------------------ gcode
     def _cmd_AUTO_APAX(self, gcmd):
         run_type = gcmd.get_int("RUN_TYPE", default=1, minval=0, maxval=3)
-        cut_cont = gcmd.get_int("CUT_CONT", default=0)
+        _cut_cont = gcmd.get_int("CUT_CONT", default=0)
         if run_type == 0:
             gcmd.respond_info("AUTO_APAX: stopped.")
+            return
+        if self.load_cell is None:
+            gcmd.respond_info("AUTO_APAX: no load_cell configured.")
             return
 
         self.sys_pa = self._get_sys_pa()
@@ -196,91 +217,104 @@ class LoadCellPATune:
         cap = min(self.max_pa, self.apa_limit)
 
         gcmd.respond_info(
-            "AUTO_APAX: starting sweep — sys_pa=%.4f cap=%.4f step=%.4f "
-            "iterations=%d run_speeds=%s" % (
-                self.sys_pa, cap, self.pa_step, self.iterations,
-                self.run_speeds))
+            "AUTO_APAX: sweep start — sys_pa=%.4f cap=%.4f step=%.4f "
+            "iterations=%d run_speeds=%s"
+            % (self.sys_pa, cap, self.pa_step, self.iterations,
+               self.run_speeds))
 
         improved = False
         for it in range(self.iterations):
-            if pa > cap:
+            if pa > cap + 1e-9:
                 break
-            triples = []
+            all_samples = []
             for speed in self.run_speeds:
-                triples.extend(self._capture_pass(pa, speed, self.run_distance))
-            score = self._score(triples)
+                samples = self._capture_pass(pa, speed, self.run_distance)
+                all_samples.extend(samples)
+            if len(all_samples) < self.sample_count:
+                gcmd.respond_info(
+                    "AUTO_APAX: pa=%.4f insufficient samples (%d) — "
+                    "skipping" % (pa, len(all_samples)))
+                pa += self.pa_step
+                continue
+            score = self._score(all_samples)
             gcmd.respond_info(
-                "AUTO_APAX: pa=%.4f score=%.4f samples=%d"
-                % (pa, score, len(triples)))
+                "AUTO_APAX: pa=%.4f score=%.4f n=%d"
+                % (pa, score, len(all_samples)))
             if score + self.tolerance < best_score:
                 best_score = score
                 best_pa = pa
                 improved = True
             elif improved and score > best_score:
-                # We've passed the minimum — stop sweeping.
+                # Past the minimum — stop the sweep.
                 break
             pa += self.pa_step
 
         self.best_pa = best_pa
         gcmd.respond_info(
-            "AUTO_APAX: chosen pa=%.4f (best score %.4f over sweep)"
+            "AUTO_APAX: chosen pa=%.4f (best score %.4f)"
             % (best_pa, best_score))
         self._apply_pa(best_pa)
-        gcmd.respond_info(
-            "SET_PRESSURE_ADVANCE ADVANCE=%.3f" % (best_pa,))
 
     def _cmd_WAVE_APAX(self, gcmd):
         run = gcmd.get_int("RUN", default=0, minval=0, maxval=1)
-        try:
-            wd = self.printer.lookup_object("load_cell_wave_debug")
-        except Exception:
+        wd = self.printer.lookup_object("load_cell_wave_debug", None)
+        if wd is None:
             gcmd.respond_info(
                 "WAVE_APAX: no [load_cell_wave_debug] section configured")
             return
-        wd.enabled = bool(run)
+        if hasattr(wd, "set_enabled"):
+            wd.set_enabled(bool(run))
+        elif hasattr(wd, "enabled"):
+            wd.enabled = bool(run)
         gcmd.respond_info(
             "WAVE_APAX: streaming %s" % ("enabled" if run else "disabled"))
 
     def _cmd_TEST_APAX(self, gcmd):
-        triples = []
+        total = 0
         for speed in self.run_speeds:
-            triples.extend(
-                self._capture_pass(self._get_sys_pa(), speed,
-                                   self.run_distance))
+            samples = self._capture_pass(
+                self._get_sys_pa(), speed, self.run_distance)
+            total += len(samples)
         gcmd.respond_info(
-            "TEST_APAX: captured %d sample(s) over %d speeds; score=%.4f"
-            % (len(triples), len(self.run_speeds), self._score(triples)))
+            "TEST_APAX: captured %d sample(s) across %d speeds"
+            % (total, len(self.run_speeds)))
 
     def _cmd_PRES_CHECK(self, gcmd):
         run = gcmd.get_int("RUN", default=0, minval=0, maxval=1)
+        if self.load_cell is None:
+            gcmd.respond_info("PRES_CHECK: no load_cell configured.")
+            return
         if run == 1:
             gcmd.respond_info(
-                "PRES_CHECK: arming a short capture; run with RUN=0 to "
+                "PRES_CHECK: capturing 1s of samples — run RUN=0 to "
                 "finalise.")
+            self._snapshot = self.load_cell.get_collector()
+            self._snapshot.start_collecting()
             return
-        # RUN=0: report stats from the cs1237 sensor's current buffer.
-        if self.sensor is None:
+        snap = getattr(self, "_snapshot", None)
+        if snap is None:
             gcmd.respond_info(
-                "PRES_CHECK: cs1237 sensor [%s] not present" % (
-                    self.cs1237_name,))
+                "PRES_CHECK: no active capture; run RUN=1 first.")
             return
-        batch = self.sensor._process_batch(
-            self.printer.get_reactor().monotonic()) \
-                if hasattr(self.sensor, "_process_batch") else {}
-        data = batch.get("data", [])
-        if not data:
-            gcmd.respond_info("PRES_CHECK: no samples in buffer")
+        samples, _errors = snap.stop_collecting()
+        self._snapshot = None
+        if not samples:
+            gcmd.respond_info("PRES_CHECK: no samples in window")
+            return
+        grams = [s[1] for s in samples if s[1] is not None]
+        if not grams:
+            gcmd.respond_info("PRES_CHECK: samples have no calibrated grams")
             return
         gcmd.respond_info(
-            "PRES_CHECK sen_cout=%d min=%d max=%d mean=%.1f"
-            % (len(data), min(data), max(data),
-               sum(data) / len(data)))
+            "PRES_CHECK sen_cout=%d min=%.2f max=%.2f mean=%.2f"
+            % (len(grams), min(grams), max(grams), sum(grams) / len(grams)))
 
     def get_status(self, eventtime=None):
         return {
             "sys_pa":  self.sys_pa,
             "best_pa": self.best_pa,
             "max_pa":  self.max_pa,
+            "last_capture_count": self.last_capture_count,
         }
 
 

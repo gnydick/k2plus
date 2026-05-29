@@ -8,7 +8,10 @@ fully transcribing every function is out of scope, but every method is now navig
 - `2026-05-27_ghidra_prtouch_v3_so_retry/` — 3 timeout victims re-run with 300s budget:
   - `FUN_0011a248` (cmd_AUTO_APAX impl) — **27,874 lines** ✓
   - `FUN_000c26f0` (**probe_outlier_check** impl) — 19,828 lines ✓
-  - `FUN_000ddc1c` — still timed out; deferred (low value, related helper).
+  - `FUN_000ddc1c` — IDENTIFIED 2026-05-28 as `cmd_BED_MESH_CALIBRATE` (impl), the
+    top-level mesh orchestrator (32,592 lines — largest fn in the binary). Earlier
+    "timeout" was a 50MB decompiler-buffer overflow; decompiled OK at 512MB payload.
+    See deliverables §10 item 5b. Annotated: `evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/`.
 - `2026-05-27_prtouch_v3_so_strtab.tsv` — **1,335-entry DAT→Python-identifier map**.
 - `2026-05-27_ghidra_prtouch_v3_so_annotated/` and `…_retry_annotated/` — same `.c` files
   with every `DAT_xxxxxxxx` inlined as `DAT_xxxxxxxx/*=<identifier>*/`.
@@ -97,8 +100,10 @@ The 27K-line function is too large to fully transcribe in this pass, but it is n
 *navigable* — any specific section can be read with all identifiers visible.
 
 ## Out-of-scope this round (next reads)
-- `PrtouchPres.get_bst_time` @ `0010d360` (10144 lines) — the host-side `calc_z` analog
-  (tick→Z interpolation). Annotated, ready to read.
+- `PrtouchPres.get_bst_time` @ `0010d360` (10144 lines) — EXTRACTED 2026-05-28: it is a
+  force-waveform **trigger-point extractor** (min-max scaling → atan de-rotation →
+  window min-filter → trimmed-mean baseline → argmin), NOT a tick→Z linear interp as
+  earlier guessed. See `scratch/transcriptions/workflow_findings_2026-05-28.md` §3.
 - `bed_mesh_fall_comp_diagonal/axis` (1564/964) — the matrix-rotation comp math.
 - `cmd_SET_TEMP_NOT_LINEAR` @ `0002e788` (995) — the thermal-comp polynomial.
 - `probe_outlier_check` impl @ `000c26f0` (19828) — the outlier-rejection matrix logic.

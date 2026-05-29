@@ -5,13 +5,23 @@
 # This file may be distributed under the terms of the GNU GPLv3 license.
 #
 # The CS1237 is a 24-bit single-channel load-cell ADC with selectable
-# sample rate (10/40/640/1280 SPS) and PGA gain (1/2/64/128). It uses the
-# same 2-wire bit-bang interface as the HX71x family (one host-driven
+# sample rate (10/40/640/1280 SPS) and PGA gain (1/2/64/128). It uses
+# the same 2-wire bit-bang interface as the HX71x family (one host-driven
 # clock + one bidirectional data line), so this driver mirrors the
 # `klippy/extras/hx71x.py` structure exactly — same `FixedFreqReader`
 # decoding, same `setup_trigger_analog` hook for `load_cell_probe`, same
 # add_client / get_range / get_samples_per_second API surface. The only
 # CS1237-specific bit is the config-register encoder below.
+#
+# Usage: in `printer.cfg`, declare the CS1237 inside a `[load_cell]`
+# (or `[load_cell_probe]`) section:
+#
+#     [load_cell toolhead_load_cell]
+#     sensor_type: cs1237
+#     sclk_pin:    nozzle_mcu:PB13
+#     sdo_pin:     nozzle_mcu:PB14
+#     sample_rate: 1280
+#     gain:        128
 #
 # To register the sensor with mainline `[load_cell]` and `[load_cell_probe]`,
 # apply the two-line patch in `cs1237_load_cell.patch` (in the same
@@ -24,19 +34,25 @@ from . import bulk_sensor
 # ---------------------------------------------------------------------------
 # CS1237 config-register layout (datasheet §"Configuration Register")
 # ---------------------------------------------------------------------------
-#   bit 7   : REFO    1 = enable internal reference output on REFO pin
-#   bit 6:5 : SPEED   00=10Hz  01=40Hz  10=640Hz  11=1280Hz
-#   bit 4:3 : PGA     00=1     01=2     10=64     11=128
-#   bit 2:1 : CH      00=ChA   (reserved on the single-channel CS1237)
-#   bit 0   : reserved (always 0)
+#   bit 6   : REFO    1 = enable internal reference output on REFO pin
+#   bit 5:4 : SPEED   00=10Hz  01=40Hz  10=640Hz  11=1280Hz
+#   bit 3:2 : PGA     00=1     01=2     10=64     11=128
+#   bit 1:0 : CH      00=ChA   (reserved on the single-channel CS1237)
 #
-# Verified against a known-working production driver: pres_cfg_regs=60
-# (decimal) → 0x3C = 0b00111100 → REFO=0, SPEED=01 (40 SPS)… that's the
-# default the K2 Plus ships with; many users prefer 0x7C (1280 SPS) which
-# is what we publish as default here.
+# VERIFIED against the live K2 Plus `pres_cfg_regs` values (2026-05-28):
+#   60 (0x3C)=1280/128, 44 (0x2C)=640/128, 56 (0x38)=1280/64. These pin SPEED
+#   to bits[5:4] and PGA to bits[3:2] (an earlier version of this file had them
+#   one bit too high, at [6:5]/[4:3], which produced 0x78 for 1280/128 and would
+#   have mis-configured the chip — corrected below).
 
-CS1237_SAMPLE_RATES = {10: 0, 40: 1, 640: 2, 1280: 3}
-CS1237_GAINS        = {1: 0, 2: 1, 64: 2, 128: 3}
+# `config.getchoice` returns the dict VALUE for the user-selected KEY,
+# so we map rate→rate / gain→gain here (the encoder below converts to
+# register bits). Same idiom as hx71x.py's sample_rate_options.
+CS1237_SAMPLE_RATE_CHOICES = {10: 10, 40: 40, 640: 640, 1280: 1280}
+CS1237_GAIN_CHOICES        = {1: 1, 2: 2, 64: 64, 128: 128}
+
+_RATE_BITS = {10: 0, 40: 1, 640: 2, 1280: 3}
+_GAIN_BITS = {1: 0,  2: 1, 64: 2, 128: 3}
 
 CS1237_DEFAULT_RATE = 1280
 CS1237_DEFAULT_GAIN = 128
@@ -50,18 +66,18 @@ SAMPLE_ERROR_CFG_MISMATCH = 0x40000000
 
 
 def _encode_cfg(sample_rate, gain, refo_enabled=False):
-    """Pack the CS1237 configuration register byte."""
-    speed_bits = CS1237_SAMPLE_RATES[sample_rate]
-    gain_bits  = CS1237_GAINS[gain]
-    cfg = (speed_bits << 5) | (gain_bits << 3)
+    """Pack the CS1237 configuration register byte. SPEED→bits[5:4],
+    PGA→bits[3:2], REFO→bit6, CH(=ChA)→bits[1:0]=00. Verified to reproduce
+    the K2 Plus's `pres_cfg_regs` 60/44/56."""
+    cfg = (_RATE_BITS[sample_rate] << 4) | (_GAIN_BITS[gain] << 2)
     if refo_enabled:
-        cfg |= 0x80
+        cfg |= 0x40
     return cfg
 
 
 class CS1237Base:
-    """Mirrors `hx71x.HX71xBase` so load_cell.py / load_cell_probe.py can
-    consume CS1237 samples through the standard sensor protocol.
+    """Mirrors `hx71x.HX71xBase` so load_cell.py / load_cell_probe.py
+    can consume CS1237 samples through the standard sensor protocol.
     """
 
     def __init__(self, config):
@@ -71,7 +87,7 @@ class CS1237Base:
         self.last_error_count = 0
         self.consecutive_fails = 0
 
-        # Chip options
+        # Chip pins
         sclk_pin_name = config.get('sclk_pin')
         sdo_pin_name  = config.get('sdo_pin')
         ppins = printer.lookup_object('pins')
@@ -85,27 +101,22 @@ class CS1237Base:
         self.sclk_pin = sclk_ppin['pin']
         self.sdo_pin  = sdo_ppin['pin']
 
-        # Sample rate / gain → cfg byte
+        # Sample rate / gain — user-facing values map directly through
+        # getchoice (key == value), then the encoder converts to bits.
         self.sps = config.getchoice(
-            'sample_rate', CS1237_SAMPLE_RATES, default=CS1237_DEFAULT_RATE)
+            'sample_rate', CS1237_SAMPLE_RATE_CHOICES,
+            default=CS1237_DEFAULT_RATE)
         self.gain = config.getchoice(
-            'gain', CS1237_GAINS, default=CS1237_DEFAULT_GAIN)
-        # CS1237_GAINS maps gain → register-bits, but getchoice() returns
-        # the register-bits value. Recover the actual gain for status/log.
-        gain_bits_to_gain = {v: k for (k, v) in CS1237_GAINS.items()}
-        rate_bits_to_rate = {v: k for (k, v) in CS1237_SAMPLE_RATES.items()}
-        self.gain_value = gain_bits_to_gain[self.gain]
-        self.sps_value  = rate_bits_to_rate[self.sps]
+            'gain', CS1237_GAIN_CHOICES, default=CS1237_DEFAULT_GAIN)
         self.refo = config.getboolean('internal_reference', default=False)
-        self.cfg_byte = _encode_cfg(
-            self.sps_value, self.gain_value, self.refo)
+        self.cfg_byte = _encode_cfg(self.sps, self.gain, self.refo)
 
         self.oid = mcu.create_oid()
 
         # FixedFreqReader: matches hx71x.py exactly. The MCU emits 4-byte
         # little-endian int32 samples through sensor_bulk_data, this layer
         # aligns them to MCU ticks via query_cs1237_status.
-        chip_smooth = self.sps_value * UPDATE_INTERVAL * 2
+        chip_smooth = self.sps * UPDATE_INTERVAL * 2
         self.ffreader = bulk_sensor.FixedFreqReader(mcu, chip_smooth, "<i")
 
         # Process messages in batches (same cadence as hx71x).
@@ -114,7 +125,7 @@ class CS1237Base:
             self._start_measurements, self._finish_measurements,
             UPDATE_INTERVAL)
 
-        # Command Configuration
+        # Command configuration
         self.query_cs1237_cmd = None
         mcu.add_config_cmd(
             "config_cs1237 oid=%d sclk_pin=%s sdo_pin=%s"
@@ -127,7 +138,7 @@ class CS1237Base:
         logging.info(
             "cs1237 %s: %d SPS / gain=%d / refo=%s / cfg=0x%02x / "
             "sclk=%s sdo=%s",
-            self.name, self.sps_value, self.gain_value, self.refo,
+            self.name, self.sps, self.gain, self.refo,
             self.cfg_byte, self.sclk_pin, self.sdo_pin)
 
     # ------------------------------------------------------------------ MCU
@@ -151,7 +162,7 @@ class CS1237Base:
         return self.mcu
 
     def get_samples_per_second(self):
-        return self.sps_value
+        return self.sps
 
     def get_range(self):
         # 24-bit signed sensor.
@@ -185,7 +196,7 @@ class CS1237Base:
     def _start_measurements(self):
         self.consecutive_fails = 0
         self.last_error_count = 0
-        rest_ticks = self.mcu.seconds_to_clock(1. / (10. * self.sps_value))
+        rest_ticks = self.mcu.seconds_to_clock(1. / (10. * self.sps))
         self.query_cs1237_cmd.send(
             [self.oid, rest_ticks, self.cfg_byte])
         logging.info("cs1237 %s: starting measurements", self.name)
@@ -234,12 +245,11 @@ def CS1237(config):
 
 # Public sensor-type registry for load_cell.py / load_cell_probe.py.
 # Mainline expects each sensor module to publish a `<NAME>_SENSOR_TYPES`
-# dict mapping `sensor_type` string → constructor callable.
+# dict mapping `sensor_type` string → constructor callable. The
+# constructor is invoked with the `[load_cell <name>]` section's config,
+# so all cs1237 options (sclk_pin / sdo_pin / sample_rate / gain) live
+# inside that same section — there is intentionally no separate
+# `[cs1237 …]` config section, matching the hx71x pattern.
 CS1237_SENSOR_TYPES = {
     "cs1237": CS1237,
 }
-
-
-def load_config_prefix(config):
-    """Entry point for `[cs1237 <name>]` sections in printer.cfg."""
-    return CS1237Base(config)

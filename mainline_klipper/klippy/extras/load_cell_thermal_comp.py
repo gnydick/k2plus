@@ -3,43 +3,44 @@
 # Copyright (C) 2025  K2 Plus mainline-integration project
 # Distributed under the terms of the GNU GPLv3 license.
 #
-# Ports the Creality K2 Plus prth_tmp_comp / temp_non_linaer machinery as a
-# generic Klipper extra. Two compensation curves are supported:
+# Adds a temperature-dependent Z offset to every probe result so that
+# the same nominal bed contact point yields the same reported Z across
+# a wide range of operating temperatures. This matters most on load-cell
+# probes because the bed substrate and the nozzle/extruder structure
+# expand on different curves — a mesh probed cold under-reports the
+# actual bed Z by ~1 mm vs the same bed at 100 °C.
+#
+# Two compensation curves are supported:
 #
 #  - LINEAR (per `prth_tmp_comp` 4-tuple [T0, Tmax, comp_at_T0, slope]):
 #        offset(T) = slope * clamp(T - T0, 0, Tmax - T0) + comp_at_T0
 #    Selected when `temp_non_linear: False`.
 #
-#  - NON-LINEAR (per `temp_non_linaer_a/b/c` quadratic):
+#  - NON-LINEAR (per `temp_non_linear_a/b/c` quadratic):
 #        offset(T) = a*T*T + b*T + c
 #    Selected when `temp_non_linear: True`.
 #
-# Cumulative-heating-time bucket selector: as the machine ages the thermal
-# coefficients drift. The Creality firmware reads `cumulative_heating_time`
-# from EEPROM and selects matching (a, b, c) tuples from parallel arrays
-# `temp_non_linaer_a/b/c_list` keyed by total heat-hours. This module
-# exposes:
+# Cumulative-heating-time bucket selector: as the machine ages the
+# thermal coefficients drift. Set parallel `cumulative_heating_time` +
+# `not_linear_{a,b,c}_list` arrays and switch buckets at runtime with:
+#
 #   SET_CUMULATIVE_HEATING_TIME HEATING_TIME=<hours>
-# to switch buckets at runtime, plus:
 #   SET_TEMP_NOT_LINEAR A=<a> B=<b> C=<c> STATE=<0|1>
-# to override coefficients live (STATE=0 = preview-only, STATE=1 = apply).
 #
 # Integration with load_cell_probe:
-#   On each successful probe, the host queries get_z_now_comp() and
-#   *adds* the result to the Z value the probe handler returns. This means
-#   downstream consumers (BED_MESH_CALIBRATE, G28 Z, …) all see the
-#   thermally-corrected Z without any further wiring.
-#
-# Reverse-engineered from prtouch_v3's PRTouchEndstopWrapper:
-#   - get_temp_compensate / get_temperature_compensate
-#   - get_z_now_comp  (the hot-path cache keyed on heater.target_temp)
-#   - cmd_SET_TEMP_NOT_LINEAR
-#   - cmd_SET_CUMULATIVE_HEATING_TIME
+#   Subscribes to the mainline `probe:update_results` event (verified at
+#   probe.py:366; this is the same hook `axis_twist_compensation` uses
+#   to apply its own per-probe corrections) and rewrites each
+#   ProbeResult to add the current thermal offset to `bed_z`. Both G28 Z
+#   and BED_MESH_CALIBRATE go through this hook, so both get the
+#   correction with one subscription.
 
 import logging
 
+from . import manual_probe   # ProbeResult namedtuple
 
-_FLOOR_DEFAULT = 0.0       # smallest comp magnitude; values below this are zeroed
+
+_FLOOR_DEFAULT  = 0.0           # floor on |comp|; magnitudes below = 0
 _DEFAULT_HEATER = "extruder"
 
 
@@ -48,43 +49,36 @@ def _parse_floats(s, name):
         return [float(p.strip()) for p in s.split(",") if p.strip()]
     except ValueError:
         raise ValueError(
-            "load_cell_thermal_comp: %s must be a comma-separated list of "
-            "floats; got %r" % (name, s))
+            "load_cell_thermal_comp: %s must be a comma-separated list "
+            "of floats; got %r" % (name, s))
 
 
 class LoadCellThermalComp:
     def __init__(self, config):
         self.printer = config.get_printer()
-        self.gcode = self.printer.lookup_object("gcode")
+        self.gcode   = self.printer.lookup_object("gcode")
 
-        # Which heater drives the compensation curve. Default = extruder.
         self.heater_name = config.get("heater", _DEFAULT_HEATER)
 
-        # Linear curve: 4 values "T0, Tmax, comp_at_T0, slope" (Creality
-        # prth_tmp_comp). Example "26, 300, 0, 0.0115" = no comp at 26°C,
-        # rising linearly to 0.0115·(300-26) = 3.15 mm at 300°C.
+        # Linear curve: 4 values "T0, Tmax, comp_at_T0, slope".
         linear_str = config.get("linear_comp", default="").strip()
         if linear_str:
             vals = _parse_floats(linear_str, "linear_comp")
             if len(vals) != 4:
                 raise config.error(
                     "load_cell_thermal_comp: linear_comp needs exactly 4 "
-                    "values (T0, Tmax, comp_at_T0, slope); got %d" % len(vals))
+                    "values (T0, Tmax, comp_at_T0, slope); got %d"
+                    % len(vals))
             self.linear = tuple(vals)
         else:
             self.linear = None
 
-        # Non-linear quadratic curve: a*T^2 + b*T + c (the temp_non_linaer
-        # family). Single point (current bucket); parallel arrays for
-        # cumulative-heating-time buckets are set separately below.
+        # Non-linear quadratic curve: a*T^2 + b*T + c.
         self.nl_a = config.getfloat("not_linear_a", default=0.0)
         self.nl_b = config.getfloat("not_linear_b", default=0.0)
         self.nl_c = config.getfloat("not_linear_c", default=0.0)
 
-        # Cumulative-heating-time buckets (parallel arrays). Each entry of
-        # cumulative_heating_time has matching coefficients in the
-        # not_linear_{a,b,c}_list. The active bucket is selected by
-        # SET_CUMULATIVE_HEATING_TIME HEATING_TIME=<value> at runtime.
+        # Cumulative-heating-time bucket arrays.
         cht_str = config.get("cumulative_heating_time", default="").strip()
         self.cht_list = _parse_floats(cht_str, "cumulative_heating_time") \
             if cht_str else []
@@ -100,48 +94,55 @@ class LoadCellThermalComp:
             config.get("not_linear_c_list", default=""),
             "not_linear_c_list") if config.get(
                 "not_linear_c_list", default="").strip() else []
-        if self.cht_list:
-            ok = all(len(x) == len(self.cht_list)
-                     for x in (self.nl_a_list, self.nl_b_list, self.nl_c_list))
-            if not ok:
-                raise config.error(
-                    "load_cell_thermal_comp: cumulative_heating_time and "
-                    "not_linear_{a,b,c}_list must all have the same length")
+        if self.cht_list and not all(
+                len(x) == len(self.cht_list)
+                for x in (self.nl_a_list, self.nl_b_list, self.nl_c_list)):
+            raise config.error(
+                "load_cell_thermal_comp: cumulative_heating_time and "
+                "not_linear_{a,b,c}_list must all have the same length")
 
-        # Use the non-linear curve when set; otherwise fall back to linear.
         self.use_non_linear = config.getboolean(
-            "temp_non_linear", default=bool(self.nl_a or self.nl_b or self.nl_c))
+            "temp_non_linear",
+            default=bool(self.nl_a or self.nl_b or self.nl_c))
+        self.comp_floor = config.getfloat(
+            "comp_floor", default=_FLOOR_DEFAULT)
 
-        # Z compensation floor — never report a value with magnitude below
-        # this (avoids dithering jitter into the toolhead position).
-        self.comp_floor = config.getfloat("comp_floor", default=_FLOOR_DEFAULT)
-
-        # Cached result of the last get_z_now_comp() call. Re-computed only
-        # when heater.target_temp changes.
         self._last_target = None
         self._cached_comp = 0.0
-        self._g28_temp = None         # target_temp captured at last G28 Z
+        self._g28_temp    = None   # heater target at last G28 Z
 
-        # Register gcode commands.
         self.gcode.register_command(
             "SET_TEMP_NOT_LINEAR", self._cmd_SET_TEMP_NOT_LINEAR,
             desc=("Set non-linear thermal-compensation coefficients live. "
                   "STATE=0 previews; STATE=1 applies."))
         self.gcode.register_command(
-            "SET_CUMULATIVE_HEATING_TIME", self._cmd_SET_CUMULATIVE_HEATING_TIME,
+            "SET_CUMULATIVE_HEATING_TIME",
+            self._cmd_SET_CUMULATIVE_HEATING_TIME,
             desc=("Select the (a,b,c) coefficient bucket matching the "
                   "given cumulative heating time in hours."))
 
-        # Wire ourselves into Klipper's get_status output.
+        # Mainline-canonical hook: each probe result list passes through
+        # this event so subscribers can mutate values in place. See
+        # axis_twist_compensation.py for the prior-art pattern.
+        self.printer.register_event_handler(
+            "probe:update_results", self._update_z_compensation_value)
         self.printer.register_event_handler(
             "homing:home_rails_end", self._on_home_rails_end)
 
-    # ------------------------------------------------------------------ public API
-    def get_temp_compensate(self, temp):
-        """Return the comp offset (mm) at temperature `temp` (°C).
+    # ------------------------------------------------------------------ probe hook
+    def _update_z_compensation_value(self, poslist):
+        comp = self.get_z_now_comp()
+        if comp == 0.0 or not poslist:
+            return
+        for i in range(len(poslist)):
+            pos = poslist[i]
+            poslist[i] = manual_probe.ProbeResult(
+                pos.bed_x, pos.bed_y, pos.bed_z + comp,
+                pos.test_x, pos.test_y, pos.test_z)
 
-        Used by load_cell_probe to add to the raw triggered Z.
-        """
+    # ------------------------------------------------------------------ math
+    def get_temp_compensate(self, temp):
+        """Return the comp offset (mm) at temperature `temp` (°C)."""
         if self.use_non_linear and (self.nl_a or self.nl_b or self.nl_c):
             return self.nl_a * temp * temp + self.nl_b * temp + self.nl_c
         if self.linear is not None:
@@ -151,11 +152,9 @@ class LoadCellThermalComp:
         return 0.0
 
     def get_z_now_comp(self):
-        """Cached compensation for the *current* heater target_temp.
-
-        Re-evaluated only when target_temp changes. Mirrors
-        PRTouchEndstopWrapper.get_z_now_comp from the RE.
-        """
+        """Cached compensation for the *current* heater target_temp,
+        relative to the temperature at last G28 Z. Re-evaluated only
+        when target_temp changes."""
         heater = self._lookup_heater()
         if heater is None:
             return 0.0
@@ -166,8 +165,6 @@ class LoadCellThermalComp:
         comp_t   = self.get_temp_compensate(target)
         comp_g28 = self.get_temp_compensate(g28_temp)
         comp = comp_t - comp_g28
-        # Floor: ignore tiny corrections, never go below 0 (matches Creality
-        # clamp where now_comp >= max(floor, 0)).
         if abs(comp) < self.comp_floor:
             comp = 0.0
         if comp < 0:
@@ -176,42 +173,40 @@ class LoadCellThermalComp:
         self._cached_comp = comp
         return comp
 
-    # ------------------------------------------------------------------ gcode handlers
+    # ------------------------------------------------------------------ gcode
     def _cmd_SET_TEMP_NOT_LINEAR(self, gcmd):
-        a     = gcmd.get_float("A",     default=self.nl_a)
-        b     = gcmd.get_float("B",     default=self.nl_b)
-        c     = gcmd.get_float("C",     default=self.nl_c)
-        state = gcmd.get_int("STATE",   default=1, minval=0, maxval=1)
+        a     = gcmd.get_float("A", default=self.nl_a)
+        b     = gcmd.get_float("B", default=self.nl_b)
+        c     = gcmd.get_float("C", default=self.nl_c)
+        state = gcmd.get_int("STATE", default=1, minval=0, maxval=1)
         gcmd.respond_info(
             "load_cell_thermal_comp: A=%.6f B=%.6f C=%.6f STATE=%d"
             % (a, b, c, state))
         if state != 1:
-            return  # preview only
+            return
         self.nl_a, self.nl_b, self.nl_c = a, b, c
         self.use_non_linear = True
-        # Invalidate cache so next get_z_now_comp() picks up the new curve.
-        self._last_target = None
+        self._last_target = None       # invalidate cache
 
     def _cmd_SET_CUMULATIVE_HEATING_TIME(self, gcmd):
         if not self.cht_list:
             gcmd.respond_info(
-                "load_cell_thermal_comp: no cumulative_heating_time list "
-                "configured")
+                "load_cell_thermal_comp: no cumulative_heating_time "
+                "list configured")
             return
         ht = gcmd.get_int("HEATING_TIME", default=None)
         if ht is None:
             gcmd.respond_info(
                 "load_cell_thermal_comp: HEATING_TIME parameter missing")
             return
-        # Match the bucket whose threshold equals HEATING_TIME (Creality
-        # uses equality, not the nearest-bucket interpretation).
-        if ht not in (int(x) for x in self.cht_list):
+        buckets = [int(x) for x in self.cht_list]
+        if ht not in buckets:
             gcmd.respond_info(
-                "load_cell_thermal_comp: no bucket matches HEATING_TIME=%d "
-                "(configured buckets: %s)"
-                % (ht, [int(x) for x in self.cht_list]))
+                "load_cell_thermal_comp: no bucket matches "
+                "HEATING_TIME=%d (configured buckets: %s)"
+                % (ht, buckets))
             return
-        idx = [int(x) for x in self.cht_list].index(ht)
+        idx = buckets.index(ht)
         self.nl_a = self.nl_a_list[idx]
         self.nl_b = self.nl_b_list[idx]
         self.nl_c = self.nl_c_list[idx]
@@ -223,8 +218,6 @@ class LoadCellThermalComp:
 
     # ------------------------------------------------------------------ hooks
     def _on_home_rails_end(self, homing_state, rails):
-        # Snapshot the heater target at the moment of Z homing — this is
-        # the "reference" the cached comp is relative to.
         heater = self._lookup_heater()
         if heater is None:
             return

@@ -3,22 +3,23 @@
 # Copyright (C) 2025  K2 Plus mainline-integration project
 # Distributed under the terms of the GNU GPLv3 license.
 #
-# Ports disturb_ctl from PRTouchEndstopWrapper. The toolhead fans on a
-# load-cell printer couple vibration into the strain gauge — visible as
-# a ~50-200g noise floor at full RPM that can mask the per-step
-# trigger threshold. This extra saves the controlled-fan speeds at the
-# start of each probe, forces them down to the configured min, then
-# restores them after the probe completes.
+# The toolhead fans on a load-cell printer couple vibration into the
+# strain gauge — visible as a ~50-200 g noise floor at full RPM that can
+# mask the per-step trigger threshold. This extra saves the controlled-
+# fan speeds at the start of each probe, forces them down to the
+# configured ceiling, then restores them at probe completion.
 #
 # Config:
 #   [load_cell_fan_disturb]
-#   fans:        fan, fan generic toolhead_fan
-#   min_fans:    0.6                # fraction (0..1)
-#   load_cell_probe: load_cell_probe
+#   fans:      fan, heater_fan toolhead_cooling_fan
+#   min_fans:  0.6                # ceiling fraction during probing (0..1)
 #
-# Reverse-engineered from disturb_ctl @ FUN_00036bcc (482 lines). Preserves
-# the Creality "DISTUURB_CTL" log tag (note the typo in the original) so
-# operators familiar with the prtouch logs see consistent messages.
+# Implementation:
+#   Verified against mainline `klippy/extras/fan.py:69` —
+#   `Fan.set_speed(self, value, print_time=None)`. The value is the FIRST
+#   arg, print_time the second. The Fan object lives directly under
+#   `[fan]` or as a member of a wrapper (e.g. `heater_fan.fan`,
+#   `controller_fan.fan`, `fan_generic.fan`); we look it up either way.
 
 import logging
 
@@ -37,69 +38,77 @@ class LoadCellFanDisturb:
             "min_fans", default=0.6, minval=0.0, maxval=1.0)
 
         self._saved_speeds = {}
-        self._is_active    = False
+        self._is_active = False
+        self.fans = []                 # resolved (name, fan_obj) pairs
 
         self.printer.register_event_handler(
             "klippy:connect", self._connect)
+        # The Creality stack disturb_ctl wraps the homing-move window.
+        # Mainline emits `homing:homing_move_begin` / `homing:homing_move_end`
+        # around every G28 / G29 / probe move, which covers our use case.
         self.printer.register_event_handler(
             "homing:homing_move_begin", self._on_begin)
         self.printer.register_event_handler(
             "homing:homing_move_end", self._on_end)
-        # Also hook bed_mesh's start/end so mesh runs get the same protection.
-        self.printer.register_event_handler(
-            "bed_mesh:probe_finalize", self._on_end)
 
+    # ------------------------------------------------------------------ setup
     def _connect(self):
         self.fans = []
         for name in self.fan_names:
             try:
-                self.fans.append(
-                    (name, self.printer.lookup_object(name)))
+                obj = self.printer.lookup_object(name)
             except Exception:
                 logging.warning(
-                    "load_cell_fan_disturb: fan %s not found — skipping", name)
+                    "load_cell_fan_disturb: %s not found — skipping", name)
+                continue
+            fan_obj = self._unwrap(obj)
+            if fan_obj is None:
+                logging.warning(
+                    "load_cell_fan_disturb: %s has no exposed Fan — skipping",
+                    name)
+                continue
+            self.fans.append((name, fan_obj))
 
+    def _unwrap(self, obj):
+        """Find the bare `fan.Fan` object given an arbitrary Klipper fan-
+        like wrapper. Handles [fan] (PrinterFan.fan), [heater_fan X]
+        (HeaterFan.fan), [controller_fan X] (ControllerFan.fan),
+        [fan_generic X] (PrinterFanGeneric.fan)."""
+        if hasattr(obj, "set_speed") and callable(obj.set_speed):
+            return obj
+        for attr in ("fan",):
+            inner = getattr(obj, attr, None)
+            if inner is not None and hasattr(inner, "set_speed"):
+                return inner
+        return None
+
+    # ------------------------------------------------------------------ control
     def _set_speed(self, fan_obj, value):
-        # Klipper fan objects expose set_speed(print_time, value) or
-        # set_speed_from_command(...). Use whichever is available.
-        toolhead = self.printer.lookup_object("toolhead")
-        print_time = toolhead.get_last_move_time()
-        if hasattr(fan_obj, "set_speed"):
-            try:
-                fan_obj.set_speed(print_time, value)
-                return True
-            except TypeError:
-                pass
-        if hasattr(fan_obj, "fan") and hasattr(fan_obj.fan, "set_speed"):
-            try:
-                fan_obj.fan.set_speed(print_time, value)
-                return True
-            except TypeError:
-                pass
-        if hasattr(fan_obj, "set_speed_from_command"):
-            fan_obj.set_speed_from_command(value)
-            return True
-        return False
+        # set_speed(value, print_time=None) — confirmed in mainline fan.py.
+        # print_time=None makes the call schedule against the next planned
+        # toolhead move which is what we want for a probing-window pulse.
+        try:
+            fan_obj.set_speed(value)
+        except Exception:
+            logging.exception("load_cell_fan_disturb: set_speed failed")
 
     def _get_speed(self, fan_obj):
-        # Try common ways to read current fan speed.
-        for attr in ("get_status", "fan"):
-            obj = getattr(fan_obj, attr, None)
-            if obj is None:
-                continue
+        # Fan exposes get_status({...}) → {"speed": ..., "rpm": ...}.
         try:
-            return fan_obj.get_status(
-                self.printer.get_reactor().monotonic()).get("speed", 0.0)
+            eventtime = self.printer.get_reactor().monotonic()
+            return float(fan_obj.get_status(eventtime).get("speed", 0.0) or 0)
         except Exception:
-            return 0.0
+            # Fall back to the cached `last_req_value` field.
+            return float(getattr(fan_obj, "last_req_value", 0.0) or 0.0)
 
     def _on_begin(self, *args):
         if self._is_active:
             return
         self._saved_speeds = {}
-        for name, obj in self.fans:
-            self._saved_speeds[name] = self._get_speed(obj)
-            self._set_speed(obj, min(self._saved_speeds[name], self.min_fans))
+        for name, fan_obj in self.fans:
+            current = self._get_speed(fan_obj)
+            self._saved_speeds[name] = current
+            self._set_speed(fan_obj, min(current, self.min_fans))
         self._is_active = True
         logging.info(
             "[DISTUURB_CTL] SET_FANS<=%.2f, saved=%s",
@@ -108,9 +117,9 @@ class LoadCellFanDisturb:
     def _on_end(self, *args):
         if not self._is_active:
             return
-        for name, obj in self.fans:
+        for name, fan_obj in self.fans:
             saved = self._saved_speeds.get(name, 0.0)
-            self._set_speed(obj, saved)
+            self._set_speed(fan_obj, saved)
         logging.info(
             "[DISTUURB_CTL] restored fans=%s", self._saved_speeds)
         self._saved_speeds = {}

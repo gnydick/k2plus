@@ -1,6 +1,15 @@
 # prtouch_v3 — Creality K2 Plus load-cell bed probe (subsystem writeup)
 
-Date: 2026-05-27. Target spec: `TARGETS.md`. Method: `CLAUDE.md`.
+Date: 2026-05-27 (algorithm-extraction + port-fix pass 2026-05-28). Target spec:
+`TARGETS.md`. Method: `CLAUDE.md`.
+
+> **Validation status / next step:** RE is complete; the mainline port
+> (`mainline_klipper/`) is code-complete and `bed_mesh_fall_comp.py` was corrected
+> this round. The remaining work is **bench-validation against the physical K2 Plus**
+> — see `deliverables/bench_validation_plan.md`. The cheapest first step (zero
+> flashing) is the Tier 0 fall_comp closed-loop: run stock `BED_MESH_CALIBRATE`,
+> capture the `[BED_MESH_FALL_COMP]` klippy.log block, and confirm the fixed
+> `_apply_diagonal`/`_apply_axis` reproduce it. Read-only SSH to `k2plus` is authorized.
 
 **Evidence key** (files under `evidence/` unless noted):
 - `[GH]` first-party Ghidra decomp of `binaries/prtouch_v3.o` →
@@ -132,7 +141,10 @@ The full command set is compiled into BOTH GD32 firmwares (`[NOZ]` ≈ `[MCU]`),
 - **pres → nozzle MCU** (`gd32f303xb`, CLOCK_FREQ 120 MHz, `[NOZ]`): `[CFG]` pins are
   `nozzle_mcu:*`. The CS1237 is on the nozzle board.
 - **step → main MCU** (`gd32f303xe`, 120 MHz, `[MCU]`): `[CFG] step_swap_pin: !PC7` (no prefix).
-- **apax → ?** binds `oid_estp` (extruder stepper). HYPOTHESIS: nozzle MCU (extruder is toolhead-side).
+- **apax → nozzle MCU** CONFIRMED — apax shares the CS1237 hardware on `nozzle_mcu` (active
+  printer.cfg `[prtouch_v3] pres_cs0_pin: nozzle_mcu:PB13, nozzle_mcu:PB14`; no separate
+  `apax_*_pin` config keys exist). `oid_estp` is the extruder stepper's OID, not a separate
+  apax-MCU pointer.
 
 ## 4. Load-cell ADC — CS1237 (HX711 is a build-time fallback)
 
@@ -398,9 +410,40 @@ running the firmware lineage covered by this RE.
 ## 10. Unknowns
 
 1. **apax semantics** — RESOLVED (see §6b): load-cell dynamic Pressure-Advance calibration.
-   Residual: the host PA-search math (`_handle_resault`/`get_bst_time`) is in the stripped
-   `.so`; `CUT_CONT` arg, and `apa_limt`/`apax_sys_pavl` units, undetermined; which MCU runs
-   apax not pinned (HYP nozzle, via `oid_estp`).
+   - **`apa_limt` / `apax_sys_pavl`** — RESOLVED. Both are wrapper instance *attributes*,
+     not `[prtouch_v3]` config keys. Verified by exhaustive grep across **every** K2-family
+     printer.cfg in `rootfs/usr/share/klipper/config/` (F008, F008_CR0CN240319C13,
+     F008_CR0CN240319C13_1, F012_CR0CN200400C10, F021_CR0CN200400C10, F025_CR0CN200400C10,
+     F037_CR5NN251101C10, F038_CR4SNF038C01, GS_01_CR4CU220812S12, GS_03_CR0CN240319C13,
+     GS_04_CR0CN200400C10, K1C_CR4CU220812S12, K1_CR4CU220812S{10,11,12}, K1_MAX_CR0CN240110C10,
+     K1_MAX_CR4CU220812S{11,12}, K1_MAX_SE_CR4CU220812S12, PF027_CR0CN250701C10) — *none*
+     declare `apa_limt`, `apax_sys_pavl`, `apax_*_pin`, or `AUTO_APAX` config keys. apax is
+     gcode-only with no user-tunable config surface. Access pattern in the annotated decomp is
+     `FUN_00026ad8(self, name)` (= `PyObject_GetAttrString`) for reads and
+     `FUN_000265b0(self, name, value)` (= `PyObject_SetAttrString`) for writes —
+     `evidence/2026-05-27_ghidra_prtouch_v3_so_retry_annotated/FUN_0011a248@0011a248.c`
+     L3748-9002 (`sys_pavl`), L11342-17685 (`apa_limt`). **Units: seconds**
+     (Klipper's `pressure_advance` is a duration). Roles:
+       - `apax_sys_pavl` = baseline PA value captured at sweep start (the "system PA"
+         to restore on abort).
+       - `apa_limt`      = sweep upper bound / hard ceiling.
+   - **apax MCU placement** — RESOLVED (was HYPOTHESIS). Active K2 Plus `[prtouch_v3]`
+     has `pres_cs0_pin: nozzle_mcu:PB13, nozzle_mcu:PB14` and **no** separate
+     `apax_*_pin` / `oid_estp` config keys. apax reuses the same CS1237 hardware on
+     **nozzle MCU**; the `oid_estp` is the extruder stepper's OID, not a separate apax
+     OID.
+   - **`CUT_CONT` arg** — PARTIALLY RESOLVED. Format string
+     `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d` `[STR]` confirms it's an integer gcode arg
+     to `AUTO_APAX`. Decomp anchor points
+     (`FUN_0011a248@0011a248.c` L1003/1053/1108/1158) show `CUT_CONT`'s string value
+     written into the result-buffer offsets `local_48[iVar9+3]` and `local_34[0]`
+     (the array+3 offset means it's stored alongside `pas` and `i` per `FUN_00019410@00019410.c:320`
+     — `(cut_cont, pas, i)` triples are the per-iteration record). HYPOTHESIS:
+     `CUT_CONT` = number of extrusion "cuts" (priming passes) to perform per PA
+     candidate; default 0 → single pass. v1 prtouch.py has no apax precedent to
+     cross-check against.
+   Residual: the host PA-search math (`_handle_resault`/`get_bst_time`) line-by-line —
+   annotated decomp is the source of truth at the giant-function scale.
 2. **F008 == K2 Plus** — RESOLVED (see §1): `/etc/init.d/klipper:copy_config()` maps
    `model=F008` to the K2 Plus printer-config directories. The active runtime
    profile on board `CR0CN240110C10` is `F008_CR0CN240319C13` (not plain `F008`);
@@ -408,7 +451,84 @@ running the firmware lineage covered by this RE.
    is unaffected.
 3. **`cfg_regs=60` bit fields** — RESOLVED (see §4 + `mainline_klipper/docs/cs1237_protocol.md`):
    `0x3C` = REFO=0, SPEED=11 (1280 SPS), PGA=11 (gain 128), CH=00, bit 0=0.
-4. **Host `.so` is stripped** — RESOLVED structurally (math navigable, not transcribed):
+4. **Host `.so` is stripped** — RESOLVED structurally (math navigable, not transcribed).
+   **2026-05-28 update**: PLT-thunk → CPython API name mapping added, raising the
+   decomp's named-call coverage from ~2% (Ghidra's auto-resolution alone, ~41 names)
+   to **90% on cmd_AUTO_APAX** (1,757 of 1,943 call sites annotated). Mapping verified
+   against the CPython 3.9.12 source tree at `reference/Python-3.9.12/` (Include/ headers
+   give the actual function signatures); see `evidence/2026-05-28_plt_thunks.tsv` for
+   the 13-entry table (8 HIGH confidence Py* APIs, 4 MEDIUM confidence Cython runtime
+   helpers, 1 LOW). Annotator: `scripts/annotate_thunks.ps1`. Annotated output:
+   `evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/` (171 files, 8,511 call
+   sites named — across the full decomp dir) and
+   `evidence/2026-05-28_ghidra_prtouch_v3_so_thunks_annotated/` (the 2 retry-budget
+   functions: `cmd_AUTO_APAX`, `probe_outlier_check`). Top thunks:
+   - `FUN_00026bb0` → `Py_DECREF` (731x in cmd_AUTO_APAX)
+   - `FUN_00027a8c` → `Py_INCREF` (257x; observed `Py_INCREF(&_Py_NoneStruct)`)
+   - `FUN_00026ad8` → `PyObject_GetAttrString` (205x)
+   - `FUN_00027104` → `Py_XDECREF` (153x)
+   - `FUN_00027688` → `PyObject_IsInstance` (135x; observed with `&PyList_Type`, `&PyTuple_Type`)
+   - `FUN_000265b0` → `PyObject_SetAttrString`
+   - `FUN_00026af0` → `PyImport_ImportModule` (`datetime`)
+   - `FUN_000299c8` → `PyErr_ExceptionMatches` (iterator-end check via `PyExc_StopIteration`)
+   - `FUN_0002d990` → `__Pyx_GetItemInt` (Cython compiled `seq[i]`)
+   - `FUN_00030164` → `__Pyx_SetItemInt`
+   - `FUN_00026a6c` → `PyObject_Length`
+   - `FUN_00030290` → `__Pyx_PyObject_Call`
+   This makes the annotated decomp readable enough to track the apax algorithm in real
+   Python-ish form (e.g. `FUN_000265b0/*=PyObject_SetAttrString*/(self,
+   DAT_0015ed84/*=sys_pavl*/, puVar18)` reads cleanly as `self.sys_pavl = puVar18`,
+   confirming on the spot that `sys_pavl` is the baseline-PA restore target in apax's
+   abort path).
+   **2026-05-28 (later) — authoritative thunk table + layer correction.** A Ghidra
+   re-import (`ghidra_scripts/DumpThunksAndRetryDecomp.java` via
+   `scripts/ghidra_headless.bat`) dumped the program's full external-symbol table:
+   **284 resolved PLT thunk entries** (≈142 unique CPython APIs, each appearing twice —
+   the binary has two thunk regions, `.plt` at `0x18xxx` and `.plt.got` at `0x15fxxx`,
+   the normal ELF lazy/eager split). Saved as
+   `evidence/2026-05-28_ghidra_full_thunks/plt_imports_full.tsv`. This corrects the
+   *layer* of the hand-built mapping above: the addresses I annotated (`0x26bb0`,
+   `0x27a8c`, …) are **not** PLT thunks — they sit in the `0x2xxxx` Cython-helper range
+   (cmd_AUTO_APAX makes 1,793 of its calls there, 0 to the raw thunk table). They are
+   Cython-emitted wrapper/inline helpers that forward to (or inline) the real APIs.
+   Notably `Py_INCREF`/`Py_DECREF` do **not** appear in the thunk table at all (they're
+   CPython macros, not exported symbols — only their underlying `_Py_NewReference` /
+   `_Py_Dealloc` are thunked), which positively confirms `FUN_00026bb0` (731 calls, one
+   pointer arg) is the compiled inline of the `Py_DECREF` macro. So the functional
+   annotations are correct; the precise helper→thunk forwarding is being captured by
+   decompiling the 13 helper bodies (`evidence/2026-05-28_ghidra_full_thunks/RETRY_*.c`).
+   **Helper bodies decompiled (ground truth) — 5 of 13 hand-IDs corrected:**
+   `00026bb0`=`Py_DECREF`✓, `00027a8c`=`Py_INCREF`✓, `00026ad8`=`__Pyx_GetAttrStr`✓,
+   `00027104`=`Py_XDECREF`✓, `000265b0`=`__Pyx_SetAttrStr`✓,
+   `00027688`=`Py_IS_TYPE` (was IsInstance — body is bare `a==b`),
+   `00026af0`=`__Pyx_GetModuleGlobalName` (was ImportModule — getattr-on-globals +
+   NameError), `000299c8`=`PyErr_GivenExceptionMatches`,
+   `0002d990`=`__Pyx_GetItemInt`✓, `00030164`=`__Pyx_PyObject_Call2Args` (was SetItemInt
+   — builds a 2-tuple and calls), `00026a6c`=`__Pyx_PyObject_IsTrue` (was Length —
+   True/False/None fast-path then `PyObject_IsTrue`), `00030290`=`__Pyx_PyObject_CallOneArg`,
+   `000269c4`=`__Pyx_PyObject_Call`. Verified names + body evidence in
+   `evidence/2026-05-28_plt_thunks.tsv`. Re-annotated decomp:
+   `evidence/2026-05-28_ghidra_prtouch_v3_so_thunks_annotated/` (cmd_AUTO_APAX now 90%
+   named, 1757/1943 call sites, with ground-truth names).
+
+5b. **`FUN_000ddc1c` identified** (2026-05-28, supersedes the earlier "low-value helper,
+   timed out" note). It is **`PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE` (impl)** — the
+   top-level bed-mesh-calibration orchestrator, and the single main method that was absent
+   from the address map (its nested locals `get_regional_cal_data` @ `000570c0`,
+   `probe_abnormal_retry` @ `0005e430`, `cal_bst_probe_z`, and the
+   `probe_abnormal_retry.<lambda>` *were* mapped). Identification is definitive: the
+   `__pyx_pw_` arg-parse wrapper `FUN_001025e4` parses `self`+`gcmd`, emits the literal
+   `"cmd_BED_MESH_CALIBRATE"` arg-count error string (via `FUN_00026680`), then tail-calls
+   `FUN_000ddc1c(self, gcmd)`. The decompile is *not* timeout-bound — it fails with
+   "Response buffer size exceeded" after ~859s at Ghidra's default 50 MB decompiler payload,
+   i.e. the function's body is larger than `cmd_AUTO_APAX` (27,874 lines, which decompiles
+   fine). Re-running with `DecompileOptions.setMaxPayloadMBytes(512)`
+   (`ghidra_scripts/DumpThunksAndRetryDecomp.java`). Significance: this is the orchestrator
+   that sequences G28 → tare → probe-grid → `probe_outlier_check` → `bed_mesh_fall_comp_*`
+   → regional/high-low-temp — i.e. the control flow my mainline port reproduces as
+   independent opt-in extras. Its probe-order is the reference the integration's
+   `BED_MESH_CALIBRATE` hook chain must match.
+
    - 557 functions decompiled by Ghidra (60s budget) + 2 big impls re-run at 300s
      (`cmd_AUTO_APAX` 27874 lines, `probe_outlier_check` 19828 lines).
    - **1335-entry DAT→Python-identifier map** recovered by walking `.rel.dyn` relocations
@@ -437,7 +557,14 @@ running the firmware lineage covered by this RE.
    bodies) — annotated decomp is the source of truth at that scale.
 5. **Step-side swap watch** — RESOLVED (see §6c): `prtouch_step_task@00011280` samples on
    `swp_pin==0` and halts; `command_config_prtouch_step@00011014` sets swap as input pull-up.
-   Residual: host-side tick→Z interpolation / `get_bst_zoft` math is in the stripped `.so`.
+   `get_bst_zoft` math — **RESOLVED + runtime-validated 2026-05-28**: `bst_zoft =
+   bst_pose − tri_pose`, the per-probe Z refinement. Confirmed on the live printer:
+   the logged per-probe `z_compensation` field equals `bst_zoft` in **169/169 probes
+   (100%)**, and the mesh point stores the refined `tri_pose` (= raw `bst_pose` −
+   `bst_zoft`). `tri_time` is a literal `0` (204/204 probes). See
+   `deliverables/bench_validation_plan.md`. (Full get_bst_time waveform pipeline —
+   SRC→FTR→atan-derotate→argmin producing `best_indx` — is nontrivial and captured
+   per-probe for a future end-to-end reproduction; `best_indx` is not a plain argmin.)
 6. **`command_start_prtouch_pres` arg order** — RESOLVED (first-party `[GH]`
    `command_start_prtouch_pres@0001087c`). Definitive arg-index → field map:
 
@@ -464,3 +591,188 @@ running the firmware lineage covered by this RE.
 7. **Absolute flash addresses** — all addresses here are `.o`-relative (pre-link); map to flash
    by analysing the linked `noz0` image if absolute addresses are needed. Not on the critical
    path for the mainline integration.
+
+8. **Source-level prior available** (added 2026-05-28). The rootfs ships *readable Python*
+   source for the bed-probe / nozzle-clean / sampling ancestors of every v3 algorithm:
+   - `rootfs/usr/share/klipper/klippy/extras/prtouch.py` — **818 lines, 46.6 KB** of v1
+     algorithm in plain Python. Notable functions and their v3 counterparts:
+     - `_get_linear2(p1, p2, po, is_base_x)` (line 185) — 6-line 2-point linear-
+       interpolation primitive. Solves `po[2] = a·po[x|y] + b` where `(a, b)` is the
+       line through `(p1, p2)`. **This is the primitive `get_bst_time` (v3) and
+       `get_best_rdy_z` (v1) both build on** — bilinear interpolation in the spatial
+       case (v1), temporal in the apax case (v3).
+     - `get_best_rdy_z(rdy_x, rdy_y, base_pos)` (line 314) — 11-line **bilinear-Z**
+       interpolation: 3 `_get_linear2` calls (left edge / right edge / mid-X).
+       Same naming pattern as v3's `get_bst_time` but different domain (spatial vs
+       temporal); the 10,144-line v3 decomp is mostly Cython boilerplate around a
+       similar small amount of real arithmetic.
+     - `_check_trigger(arg_index, fit_vals, unfit_vals, min_hold, max_hold)` (line 199)
+       — ancestor of v3's MCU-side `pres_tri_check` algorithm.
+     - `probe_by_step(rdy_pos, speed_mm, min_dis_mm, min_hold, max_hold, up_after)`
+       (line 619) — ancestor of v3's step-side hardware-sync capture.
+     - `clear_nozzle(hot_min_temp, hot_max_temp, bed_max_temp, min_hold, max_hold)`
+       (line 353) — direct ancestor of v3's `cmd_NOZZLE_CLEAR`.
+     - `measure_gap(zero_z)` (line 382), `_cal_min_z(start_z, hx711_vals)` (line 583).
+   - `prtouch_v2.py` (26 lines) and `prtouch_v3.py` (18 lines) are thin loader shims
+     — all v2/v3 logic lives in their `.so` wrappers, which were Cython-compiled from
+     similarly-shaped Python source that Creality did NOT ship.
+   - `prtouch.pyc` / `prtouch_v2.pyc` / `prtouch_v3.pyc` are bytecode duplicates of
+     their `.py` companions (sizes ~match); no extra information would come from
+     decompiling them with `decompyle3`.
+   - **No apax/AUTO_APAX precedent in v1** — apax was added in v3 only. The .so wrapper
+     is the only source for it.
+   **Build context** (from opkg manifests): `Python 3.9.12` (`libpython3-3.9.control`,
+   `python3-base.control`), OpenWrt SDK `kl_C4408_V2`,
+   `Architecture: arm_cortex-a7_neon`.
+   **Recommendation**: use `prtouch.py` (v1) as the source-level prior when refining the
+   v3 decomp for any bed-probe / nozzle-clean / `pres_tri_check` algorithm. Cython
+   preserves function names + control flow, so the v3 `.so` is essentially v1's `.py`
+   with K2-Plus-specific extensions (apax, hardware swap-pin, axis_twist_compensation
+   integration).
+
+9. **Giant-function algorithms extracted + adversarially verified** (2026-05-28).
+   A multi-agent extraction pass (run `wf_21d6d647-19d`) read the ground-truth-annotated
+   decomp of the largest functions, each extraction independently re-checked by an
+   adversarial verifier. The verifier caught **6 major first-pass errors** (inverted
+   operators, a swapped sin/cos, a mislabelled argument). Full corrected writeup in
+   `scratch/transcriptions/workflow_findings_2026-05-28.md`; raw payloads in
+   `scratch/apax_harvest.json`. Net resolutions (corrections folded in):
+
+   - **cmd_AUTO_APAX is a BISECTION search**, not a linear sweep. Midpoint
+     `sys_pavl = (a+b)/2 + self.oft_rest`, clamp `<0→0` (L8851-8922); tracks both
+     up (UPAS) and down (DPAS) candidates — supersedes the earlier "upward only" note.
+     `RUN_TYPE` 0/1/2/3 = stop / E-only / XYZE / in-print (CONFIRMED, help string).
+     Final: `SET_PRESSURE_ADVANCE ADVANCE=%.3f % sys_pavl` then (flag-gated)
+     `configfile.set("prtouch default", "sys_pavl", v)` + `SAVE_CONFIG` — **apax
+     persists the tuned PA to config.** Candidate scoring reuses the get_bst_time
+     de-rotation residual.
+   - **`CUT_CONT` — RESOLVED**: `self.run_cont = gcmd.get_int('CUT_CONT', default=self.run_cont)`
+     (L887/1214); a read-and-persist integer bounding the bisection's continue/cut
+     iterations (`down_cnt = len(run_cont)-1`).
+   - **`get_bst_time` is NOT a tick→Z linear interpolation** (corrects §10.5's
+     residual and the earlier `_get_linear2` analogy). It is a force-waveform
+     **trigger-point extractor**: min-max feature scaling → atan **de-rotation**
+     (`val = round(mean,0)*sin(-θ) + round(p,0)*cos(-θ)`, sin/cos verifier-corrected)
+     → sliding-window **min-filter** (`pd[i]=min(pd[i:i+cal_fter[0]])`) → **trimmed-mean
+     baseline** (`sum(sorted(pd)[n//3:2n//3])/len`) → **argmin** to pick the contact
+     index/time. `tri_time` is a literal `0` (not `pres_time[-1]`). `cal_fter` =
+     filter config (`[0]`=window, `[2]`=gain). It is the v3 analog of v1's
+     `_cal_min_z`/`_check_trigger`, host-side.
+   - **`bed_mesh_fall_comp_axis` is per-column, NOT a 3×3 grid** (verifier
+     grep-confirmed zero floor/reshape/rotate). Real signature
+     `(self, matrix, comp_value)`: `z = np.array(matrix)`; `z[:,j] += fit(comp_value)[j]`.
+     The 9 config floats are `comp_value`, fit per-column. **→ my mainline
+     `bed_mesh_fall_comp._apply_axis` (3×3 quantised) likely diverges; see port-divergence
+     table in the findings doc.**
+   - **probe_outlier_check** uses a GLOBAL `mean ± err_vari·std` criterion with
+     `err_dead` as a band-half-width **floor** (`up_lim=max(mean+k·std, +err_dead)`,
+     `dn_lim=min(mean-k·std, -err_dead)`) — not the 3×3 fixed-threshold my port uses.
+   - **prec_get_zeor_z**: outlier filter `[x for x in deltas if x < max_chps]`
+     (`max_chps`=`prth_max_chps`, default 8); central value
+     median/mean/fallback-mean by valid-count; convergence `abs(median Z) <= g28_prec`
+     (not a spread test).
+   - **cmd_SET_TEMP_NOT_LINEAR**: gate is `STATE == 0 → preview` (Py_EQ, helper
+     FUN_00029ee4) — my port's STATE=0/1 matches. `now_comp` clamped to `[0, ~0.1]`
+     (upper 0.1 INFERRED from IEEE low word).
+   - **PrtouchPres._handle_resault** (FUN_00045720) is the **PRES amplitude** path
+     (`cmd_TEST_PRES_AMPLITUDE`), 2 streams only — NOT the apax 3-stream handler.
+     Amplitude `= max(window) - min(window)` (peak-to-peak); pass-count
+     `+= 1 if diff < threshold`.
+   - **PrtouchApax._handle_resault** (impl `FUN_0003ac20`, decompiled 2026-05-28 via
+     PyMethodDef `0x1559f4` → `pw` `FUN_00041f84` → computed-call `pf` body) is the
+     **apax 3-stream ingest**: unzip `ticks`/`datas`/`espds`, tick→print-time, and
+     per-channel `apax_{time,data,espd}[ch].extend(...)`. Pure accumulation; the PA
+     bisection that consumes the buffers is in `cmd_AUTO_APAX`. Matches the nozzle-MCU
+     dict cmd `resault_prtouch_apax … ticks=%.*s datas=%.*s espds=%.*s`
+     (`evidence/2026-05-28_noz_mcu_F008.dict.json`). See findings doc §"Unknown #2".
+
+   **Port-divergence consequences** (full table + cmd_BED_MESH_CALIBRATE
+   orchestration sequence in the findings doc):
+   - **`bed_mesh_fall_comp` — FIXED 2026-05-28.** Both curves were wrong and are
+     now corrected against the decompiled functions: `_apply_axis` 3×3-grid →
+     per-column resize-to-N (`z[:,j]+=fit[j]`, FUN_00054250); `_apply_diagonal`
+     `(i+j)%n` modulo-band → rot90 + per-column resize-to-N + rot90-back
+     (FUN_000516f0). The comp vector is pad-0/truncated to the matrix dimension.
+     (Rotate-back direction + per-column index are validated-pending-bench.)
+   - apax (bisection vs sweep), the outlier criterion (global mean±k·std + dead-band
+     floor vs 3×3 fixed-threshold), and precise-G28 convergence (`abs(median)≤g28_prec`
+     + `delta<max_chps` filter) diverge algorithmically; the ports remain behaviorally
+     serviceable and each now carries an evidence-citing `NOTE` block pointing to the
+     verified Creality algorithm and flagged for bench validation before adoption
+     (`load_cell_pa_tune.py`, `load_cell_outlier_check.py`, `load_cell_g28_precise.py`).
+   - **Orchestration order CONFIRMED to match**: Creality's cmd_BED_MESH_CALIBRATE runs
+     probe-grid → `probe_outlier_check` → `bed_mesh_fall_comp_diagonal` → `_axis` →
+     final mesh install; my integration's hook chain (`load_cell_outlier_check` on
+     `bmc.probe_finalize`, then `bed_mesh_fall_comp` on `BedMesh.set_mesh`) preserves
+     outlier→fall-comp and diagonal→axis ordering.
+   - `fall_comp_diagonal` rotation approach, the STATE gate, and the PRES amplitude
+     sign all CONFIRMED to match.
+
+6. **`get_regional_cal_data` + `cmd_NOZZLE_CLEAR` — RESOLVED (transcribed 2026-05-28).**
+   - **`get_regional_cal_data`** (`FUN_000570c0`, nested local of cmd_BED_MESH_CALIBRATE):
+     regional model-bounded meshing. Opens the active print's gcode file, parses the
+     slicer header comments `; MINX/MINY/MAXX/MAXY =` (`startswith`+`removeprefix`→float,
+     L740–1362), clamps to `bed_mesh.mesh_min/max`, recomputes the probe grid, and
+     re-issues `BED_MESH_CALIBRATE` restricted to that region (L4029–4035, gated by
+     `check_reise`; `PR_ERR_CODE_REGION_G29` on failure). Config:
+     `regional_prtouch_switch`/`_percentage`, `need_steady_regional`. **NOW PORTED
+     (2026-05-28):** `mainline_klipper/klippy/extras/regional_bed_mesh.py` —
+     `REGIONAL_BED_MESH_CALIBRATE` parses the `; MINX/MAXX` headers and re-dispatches the
+     stock `BED_MESH_CALIBRATE MESH_MIN/MESH_MAX/PROBE_COUNT`, reusing mainline's tested
+     calibrate. **PRINT-CONTEXT VALIDATED 2026-05-28 (read-only, live print):** the
+     firmware logged `[MINX..MAXY]=[222.88,135.03,240.38,152.53]` →
+     `[START_X,START_Y,END_X,END_Y]=[5,3,6,4]` (grid INDICES) and probed the standard grid
+     points 217.5/260 × 132.5/175. This **caught + fixed a port bug**: Creality SNAPS the
+     box to the enclosing cells of the configured grid (probes a subset of the standard
+     points) — it does NOT build a fresh grid like mainline `ADAPTIVE=1`. The port was
+     rewritten to grid-snap; a self-test reproduces `[5,3,6,4]` and the exact coords.
+     Forced divergence: mainline needs PROBE_COUNT≥3, so Creality's 2×2 snap → 3×3.
+     (Separately, the live print-leveling also does a center Z-reference + far-corner
+     reference probes — the "front-left corner" sweep — to anchor the small patch to the
+     bed plane; that anchoring is part of the broader orchestration, not the ported
+     regional region-selection. HYPOTHESIS, not transcribed.)
+   - **`cmd_NOZZLE_CLEAR`** (`FUN_00065888`, wrapper `FUN_00072fa0`, py L1569): nozzle/
+     probe-tip clean — `HOT_MIN_TEMP`/`HOT_MAX_TEMP` gcode args, M104/M109 heat bracket,
+     requires homed XYZ (`PR_ERR_CODE_NEED_RESET_XYZ`), `random.uniform`-jittered brush
+     passes via a `BOX_NOZZLE_CLEAN` macro, accel boost (`SET_VELOCITY_LIMIT
+     ACCEL=5000`)+restore, integrated probe/mesh. Port `load_cell_nozzle_clean.py` now
+     carries an evidence-citing NOTE for the 3 divergences (random-anchor serpentine vs
+     per-pass jitter; inlined motion vs macro; no accel boost). Findings doc §5a/§5b.
+
+7. **`high_low_temp_leveling` — port model REFUTED (2026-05-28).** The port
+   `high_low_temp_leveling.py` implemented a two-temperature double-mesh + delta. The
+   decomp does NOT support it: `high_low_temp_leveling` has one consumer,
+   `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`), read once as a boolean at decomp L13010 /
+   py L1857; that function does **no** bed-temp-setting (no M190/M140/SET_HEATER/
+   TEMPERATURE_WAIT, no `heater.set_temp`) and **no** second mesh pass — it only reads
+   `heater_bed.target_temp` for the fall_comp gate. Bounded via decomp + shipped config:
+   it's a boolean MODE flag (default True, set True on K2 Plus
+   `config/F008_CR0CN240319C13:350`, in the fall_comp/regional cluster); the conditional
+   (py source 1857→1864→1866) operates on mesh Y-bounds (`start_y`/`end_y`) and a modulo
+   (`x % CONST`, probe-row/region selection) — i.e. a single-pass probe-region selector,
+   NOT a two-temperature mesh. Port header flags HYPOTHESIS-grade.
+   **BENCH A/B (2026-05-28, read-only): the flag is INERT in a cold standalone
+   `BED_MESH_CALIBRATE`.** True vs False (config verified, `FIRMWARE_RESTART` between)
+   gave an identical 81-point grid, identical center-out probe order, statistically
+   identical compensation (mean 0.01863 vs 0.01817 mm = 0.46 um, per-point direction
+   balanced 29:32 = run-to-run noise), and identical log structure (no `high_low`/region
+   marker). So the branch gates on a condition absent in a cold standalone cal
+   (print-temp bed/chamber and/or `regional_prtouch_switch`, commented out here).
+   **HEATED A/B (2026-05-28): still inert at high bed temp.** Run C (~100 °C, False) vs
+   Run D (110 °C, True): identical 81-pt grid AND identical probe order; the only comp
+   difference (+1.7 µm) was a uniform shift with NO spatial clustering = the 10 °C bed
+   delta + noise, not a region effect. So `high_low_temp_leveling` has no detectable
+   effect on standalone `BED_MESH_CALIBRATE` cold OR hot; the lone untested gate is
+   `regional_prtouch_switch:True`. Port consequence (confirmed cold+hot):
+   `high_low_temp_leveling.py` no longer runs the refuted two-temp routine — **rewritten
+   to a documented no-op shim** that records the RE story and points at the real feature.
+   I inferred it was the **enable gate** for the region-aware path (decomp L13010:
+   False→calls a start_y/end_y mesh routine, True→skips). **Bench-DISPROVEN (Run F,
+   2026-05-28):** a print with `high_low_temp_leveling:False` (switch left default-True)
+   STILL regional-restricted identically (`[5,3,6,4]`), so high_low does NOT gate
+   regional — `regional_prtouch_switch` is the driver. Net across standalone (cold/hot)
+   + print (True/False): high_low has **no observable effect on bed meshing**; role
+   UNDETERMINED. The real region-aware feature is in `regional_bed_mesh.py` (§10.6),
+   gated on `regional_prtouch_switch` only. Findings doc §5a/§5c.
+   **`CUT_CONT`** remains PARTIALLY RESOLVED (confirmed cdef attr; priming-pass semantics
+   still HYPOTHESIS — §5/§10.1).

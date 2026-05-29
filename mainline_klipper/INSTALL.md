@@ -2,41 +2,54 @@
 
 End-to-end procedure for replacing Creality's `prtouch_v3` stack with a
 pure upstream-Klipper install that keeps every Creality feature available
-as a modular Klipper extra. Nothing is dropped — each Creality behaviour
-becomes a `[…]` section the user opts into.
+as a modular Klipper extra. Each Creality behaviour becomes a `[…]`
+section the user opts into.
+
+Targets mainline Klipper commit
+**`b7c0329f1dcc159bb20148afa65b113a34c51efa`** (2026-05-27).
 
 ## Two-tier package
 
 The integration is structured in two layers:
 
-1. **Core CS1237 driver** — the one piece mainline Klipper doesn't already
-   have. This is what goes upstream as a PR (see `PR_DESCRIPTION.md`).
-   Two files:
-   - `src/cs1237.c`
-   - `klippy/extras/cs1237.py` (+ `cs1237_register.py` auto-register)
+1. **Core CS1237 driver** — the one piece mainline Klipper doesn't
+   already have. Mirrors `sensor_hx71x.c` / `klippy/extras/hx71x.py`
+   exactly, so existing `[load_cell]` and `[load_cell_probe]` consumers
+   work with `sensor_type: cs1237` after a 2-line registration patch.
+   This is what goes upstream as a PR (see `PR_DESCRIPTION.md`).
+   Three files plus the patch:
+   - `src/sensor_cs1237.c`
+   - `klippy/extras/cs1237.py`
+   - `klippy/extras/cs1237_load_cell.patch`  (2 hunks; 2 lines added to each
+     of `load_cell.py` + `load_cell_probe.py`)
 
 2. **K2 Plus feature extras** — one Klipper module per Creality feature.
    All depend only on the core driver + existing mainline infrastructure
-   (`load_cell`, `load_cell_probe`, `bed_mesh`, `trsync`). Drop in, opt
-   into via printer.cfg, omit any you don't want.
+   (`load_cell`, `load_cell_probe`, `bed_mesh`, `trsync`, `buttons`,
+   `fan`). Drop in, opt into via printer.cfg, omit any you don't want.
 
 | Feature | Module |
 |---|---|
 | 24-bit load-cell ADC                          | `cs1237` |
-| Hardware swap-pin trigger output              | `load_cell_swap_trigger` |
 | Thermal Z compensation (linear + non-linear)  | `load_cell_thermal_comp` |
 | Bed-sag (fall) compensation                   | `bed_mesh_fall_comp` |
 | Mesh outlier reprobe                          | `load_cell_outlier_check` |
 | Precise G28 Z (median + retries)              | `load_cell_g28_precise` |
 | Hardware swap-pin loopback test               | `load_cell_test_swap` |
 | Repeated mesh-cal logging                     | `bed_mesh_cal_loop` |
-| Regional (gcode-aware) mesh                   | `regional_mesh` |
 | Platform / build-plate detection              | `load_cell_platform_det` |
 | Two-temperature levelling                     | `high_low_temp_leveling` |
 | Load-cell-aware nozzle clean                  | `load_cell_nozzle_clean` |
 | Fan-disturbance suppression                   | `load_cell_fan_disturb` |
 | UDP live waveform debug                       | `load_cell_wave_debug` |
-| Dynamic Pressure Advance (AUTO_APAX)          | `load_cell_pa_tune` + `src/load_cell_apax.c` |
+| Dynamic Pressure Advance (AUTO_APAX)          | `load_cell_pa_tune` |
+
+> **Regional gcode-aware mesh**: use mainline's built-in
+> `BED_MESH_CALIBRATE ADAPTIVE=1 ADAPTIVE_MARGIN=<mm>` — same result.
+>
+> **Hardware swap-pin trigger** and **AUTO_APAX MCU helper**: deferred
+> (require MCU-side patches to `trigger_analog.c` / `stepper.h`). See
+> `README.md` "Out of scope for this initial PR".
 
 ## Prerequisites
 
@@ -49,22 +62,16 @@ The integration is structured in two layers:
 
 ```
 # Core CS1237 driver
-cp src/cs1237.c                                ~/klipper/src/
+cp src/sensor_cs1237.c                         ~/klipper/src/
 cp klippy/extras/cs1237.py                     ~/klipper/klippy/extras/
-cp klippy/extras/cs1237_register.py            ~/klipper/klippy/extras/
-
-# Optional MCU helper for dynamic PA auto-tuning
-cp src/load_cell_apax.c                        ~/klipper/src/
 
 # Feature extras — copy all, or pick what you want
-cp klippy/extras/load_cell_swap_trigger.py     ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_thermal_comp.py     ~/klipper/klippy/extras/
 cp klippy/extras/bed_mesh_fall_comp.py         ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_outlier_check.py    ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_g28_precise.py      ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_test_swap.py        ~/klipper/klippy/extras/
 cp klippy/extras/bed_mesh_cal_loop.py          ~/klipper/klippy/extras/
-cp klippy/extras/regional_mesh.py              ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_platform_det.py     ~/klipper/klippy/extras/
 cp klippy/extras/high_low_temp_leveling.py     ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_nozzle_clean.py     ~/klipper/klippy/extras/
@@ -73,19 +80,30 @@ cp klippy/extras/load_cell_wave_debug.py       ~/klipper/klippy/extras/
 cp klippy/extras/load_cell_pa_tune.py          ~/klipper/klippy/extras/
 ```
 
-## Step 2 — Wire the MCU drivers into the build
+## Step 2 — Register the CS1237 with mainline's load-cell modules
 
-Two Kconfig fragments + two Makefile lines. Paste each into the matching
-spot in `~/klipper/src/Kconfig` (Optional features section) and
-`~/klipper/src/Makefile` (next to the existing sensor `src-$(CONFIG_…)`
-lines):
+Apply the 2-hunk patch — it adds `from . import cs1237` and a
+`sensors.update(cs1237.CS1237_SENSOR_TYPES)` line to each of
+`load_cell.py` and `load_cell_probe.py`:
 
-- `src/Kconfig.cs1237`           → adds `WANT_SENSOR_CS1237`
-- `src/Makefile.cs1237`          → adds `cs1237.c` to the build
-- `src/Kconfig.load_cell_apax`   → adds `WANT_LOAD_CELL_APAX`
-- `src/Makefile.load_cell_apax`  → adds `load_cell_apax.c` to the build
+```
+cd ~/klipper
+patch -p1 < klippy/extras/cs1237_load_cell.patch
+```
 
-## Step 3 — Build firmware for both MCUs
+If the patch fails (your Klipper checkout has drifted), apply each hunk
+by hand — the patch file contains the exact four lines.
+
+## Step 3 — Wire the MCU driver into the build
+
+Paste the Kconfig and Makefile fragments into the matching spots in
+`~/klipper/src/Kconfig` (next to `WANT_HX71X`) and `~/klipper/src/Makefile`
+(next to `src-$(CONFIG_WANT_HX71X) += sensor_hx71x.c`):
+
+- `src/Kconfig.cs1237`  → adds `WANT_CS1237`
+- `src/Makefile.cs1237` → adds `sensor_cs1237.c` to the build
+
+## Step 4 — Build firmware
 
 ```
 cd ~/klipper
@@ -94,16 +112,14 @@ make menuconfig
 
 For the **nozzle MCU** (toolhead board) enable:
 - Optional features → Support the CS1237 ADC sensor → Y
-- Optional features → Support load-cell-driven Pressure Advance → Y (only
-  if you want AUTO_APAX)
 
-For the **main MCU** the new options can stay off — the main MCU doesn't
+For the **main MCU** the new option can stay off — the main MCU doesn't
 talk to the CS1237 directly.
 
 `make clean && make` for each, then flash each MCU via the existing
 CanBoot bootloader path (USB or CAN, whichever your K2 Plus uses).
 
-## Step 4 — Replace your printer.cfg's prtouch sections
+## Step 5 — Replace your printer.cfg's prtouch sections
 
 Delete every section from your current printer.cfg listed under
 "Cleanup" in `config/k2plus_full.cfg`:
@@ -125,7 +141,7 @@ template:
 
 Restart Klipper.
 
-## Step 5 — Calibrate
+## Step 6 — Calibrate
 
 ```
 LOAD_CELL_DIAGNOSTIC LOAD_CELL=toolhead_load_cell
@@ -137,7 +153,7 @@ SAVE_CONFIG
 
 Full walkthrough in `docs/calibration.md`.
 
-## Step 6 — Verify each feature you enabled
+## Step 7 — Verify each feature you enabled
 
 Run each verifier in the order below. Skip the line if you didn't enable
 the corresponding section.
@@ -153,7 +169,8 @@ BED_MESH_HIGH_LOW                                  # two-temperature mesh
 BED_MESH_CAL_LOOP COUNT=5                          # stability log
 NOZZLE_CLEAR                                       # wipe routine
 PRTOUCH_PLATFORM_DET                               # platform detection
-PRES_CHECK RUN=0                                   # pressure sanity readout
+PRES_CHECK RUN=1                                   # arm pressure capture
+PRES_CHECK RUN=0                                   #   …and finalise
 AUTO_APAX RUN_TYPE=1                               # E-only PA sweep
 WAVE_DEBUG TARGET=192.168.1.42:21021 ENABLE=1      # live UDP waveform
 ```
@@ -166,30 +183,39 @@ A healthy install:
 
 ## Per-feature notes
 
-### `load_cell_swap_trigger` (optional, hardware-fast path)
-If omitted, mainline's `trsync` provides the same trigger-to-stop
-correctness at slightly higher latency (~1 ms vs <1 µs). For practical
-probing the load-cell sample period (~780 µs at 1280 SPS) dominates the
-latency budget anyway, so omitting this is fine for most users.
-
 ### `load_cell_thermal_comp` (recommended on K2 Plus)
 The K2 Plus's bed exhibits >1 mm thermal Z drift between cold and 100 °C.
 Without this section, your mesh probed cold won't match what the bed
 looks like at print temperature. Use the `linear_comp` values from the
 template as a starting point; tune `not_linear_*` if you need a non-
-linear curve.
+linear curve. The module wraps `probe.start_probe_session` so every
+probe result (G28 Z and BED_MESH_CALIBRATE alike) gets the offset
+applied automatically.
+
+### `bed_mesh_fall_comp` + `load_cell_outlier_check`
+Both wrap mainline `BedMesh.set_mesh` / `BedMeshCalibrate.probe_finalize`
+respectively. Order of operation per `BED_MESH_CALIBRATE`:
+1. mainline builds the raw probed matrix
+2. `load_cell_outlier_check` finds 3×3-neighbourhood outliers and
+   re-probes them (uses the 5-row policy matrix from the Creality
+   firmware)
+3. `bed_mesh_fall_comp` adds the diagonal + axis corrections to the
+   matrix
+4. mainline interpolates the final z_mesh and installs it
 
 ### `load_cell_pa_tune` (AUTO_APAX)
-Requires the `WANT_LOAD_CELL_APAX` Kconfig option enabled on the nozzle
-MCU firmware. Without that the section will be present but `AUTO_APAX`
-will report it can't capture e-step-interval samples. The host can still
-fall back to single-speed PA tuning by setting `iterations: 1`.
+Host-only port — no MCU helper required. Drives the extruder at the
+configured speeds, samples the load cell during each priming run via
+`load_cell.get_collector()`, and picks the `pressure_advance` value
+that minimises pressure-vs-velocity overshoot. Less precise than the
+Creality MCU-synchronised version, but uses only the in-tree CS1237
+sample stream.
 
 ### `load_cell_test_swap`
-Requires `[buttons]` to be configured so the step-side input pin's state
-is readable from the host. If `klippy.log` reports the test couldn't
-sample the input, add a `[buttons]` section pinning `!PC7` (or whatever
-your `step_in_pin` is) as a button input.
+Loads `[buttons]` automatically and uses it to read `step_in_pin`.
+**Caveat**: a pin registered with `[buttons]` cannot also serve as an
+endstop / probe input on the same Klipper run. After bring-up succeeds,
+**remove this section** from printer.cfg if you want to reassign the pin.
 
 ## Rolling back
 
@@ -201,4 +227,5 @@ sudo systemctl restart klipper
 ```
 
 No Klipper-tree files need to be removed — the modules are inert when
-no config section references them.
+no config section references them, and the CS1237 driver compiles only
+when `WANT_CS1237=y`.

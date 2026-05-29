@@ -11,6 +11,12 @@ This skill governs how subsystem RE work happens in the i:/eclipse-workspace/k2p
 
 Produce evidence-anchored writeups of Creality's proprietary firmware subsystems, sufficient to either replicate the behavior in mainline open source or to safely replace it.
 
+> **Current phase (2026-05-28):** prtouch_v3 RE is complete and the mainline-Klipper
+> port is code-complete (`mainline_klipper/`). `bed_mesh_fall_comp.py` was corrected
+> against the decomp this round. Remaining work is **bench-validation against the
+> physical K2 Plus** — see `deliverables/bench_validation_plan.md` (start with the
+> zero-flash Tier 0 fall_comp log capture).
+
 ## Workspace layout
 
 ```
@@ -159,6 +165,10 @@ Ask the user (do not guess) when:
 - A required tool (Ghidra, unsquashfs) is missing or broken
 - The deliverable spec in TARGETS.md is ambiguous about what counts as success
 - You find evidence that contradicts CLAUDE.md and need to know whether to update it
-- The work would require touching the live printer and that wasn't pre-authorized
+- The work would require **writing to / executing commands on / flashing** the live
+  printer. NOTE (2026-05-28): **read-only SSH is now authorized** — hostname `k2plus`,
+  user `root`, the standard default credentials for this machine type (dropbear);
+  reading klippy.log + configs is fine. Gcode execution and firmware flashing still
+  require explicit per-step approval.
 
 Otherwise, proceed and document.

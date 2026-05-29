@@ -28,8 +28,9 @@ seconds, double-check:
 - The `[cs1237 …]` section's pins match your hardware
 - Both MCUs have the new Klipper firmware flashed (from INSTALL.md
   steps 3–4)
-- `klippy.log` doesn't have a `cs1237_register: no sensor registry`
-  warning (if so, follow INSTALL.md §"Manual sensor registration")
+- `klippy.log` shows `cs1237 toolhead_load_cell: starting measurements`
+  shortly after boot (if not, confirm `cs1237_load_cell.patch` was
+  applied — see INSTALL.md step 2)
 
 ## 2. Tare with nothing on the bed
 

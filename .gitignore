@@ -18,11 +18,25 @@ ghidra_proj_*/
 # --- Large evidence dumps (regeneratable from Ghidra scripts) ---
 # These two are full per-function decomp dumps of a single .so, ~317 MB each.
 # Reproduce by re-running the headless script:
-#   scripts/ghidra_headless.bat <proj> ghidra_scripts/DecompileAllToFolder.java <so>
+#   bash scripts/ghidra_headless.sh <proj> <name> -import <so> -postScript DecompileAllToFolder.java
 # The smaller cited evidence files (.log, .json, .tsv, .txt at evidence/ root)
 # remain tracked.
 evidence/2026-05-27_ghidra_prtouch_v3_so/
 evidence/2026-05-27_ghidra_prtouch_v3_so_annotated/
+# 2026-05-28 full annotated decomp dump (~323 MB), same class — regenerate with
+# scripts/annotate_decomp.py + annotate_thunks.py over a fresh DecompileAllToFolder run.
+evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/
+# All Ghidra decompile-dump SUBDIRECTORIES under evidence/ are large + derived
+# (handle_resault* + nozzle_clear ~160 MB; bed_mesh_cal/full_thunks/getbst dumps;
+# regenerate with ghidra_scripts). Only the small cited root files
+# (.log/.json/.tsv directly in evidence/) are tracked. The already-tracked
+# 2026-05-27_ghidra_prtouch_v3/ MCU dump stays tracked (git keeps tracked files).
+evidence/*/
+
+# --- Bench-validation working data (transient, large) ---
+# Printer logs (~2 GB) pulled read-only off the K2 Plus + live tail captures.
+# Regenerate by re-pulling with scratch/catfetch.py (see deliverables/bench_validation_plan.md).
+scratch/_logs/
 
 # --- IDE / build droppings ---
 .idea/
@@ -32,6 +46,10 @@ bin/
 .project
 .classpath
 
+# --- Local secrets (factory-default printer cred; never committed) ---
+scratch/.ssh_pw
+*.ssh_pw
+
 # --- Claude Code per-user state ---
 .claude/settings.local.json
 
@@ -39,6 +57,10 @@ bin/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# --- Python bytecode ---
+__pycache__/
+*.pyc
 
 # --- Editor swap / temp ---
 *.swp

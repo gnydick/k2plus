@@ -40,6 +40,18 @@ import statistics
 
 
 class LoadCellG28Precise:
+    # NOTE (RE divergence, validated 2026-05-28 against FUN_000854f8):
+    #   Creality's prec_get_zeor_z differs from this module's
+    #   spread<=okthr scheme in two ways worth bench-validating before
+    #   adopting:
+    #     1. Outlier filter on the raw per-sample deltas:
+    #          valid = [d for d in deltas if d < self.max_chps]
+    #        where max_chps is the config `prth_max_chps` (K2 Plus default 8).
+    #     2. Central value = median(valid Z) if len>=3, else mean; and
+    #        convergence is `abs(median_z) <= g28_prec` (NOT a max-min spread
+    #        test). The loop is nested (inner range(samples) with a 3-substep
+    #        do-loop), converging per-sample rather than per-round.
+    #   See scratch/transcriptions/workflow_findings_2026-05-28.md §7.
     def __init__(self, config):
         self.printer = config.get_printer()
         self.gcode = self.printer.lookup_object("gcode")
@@ -150,14 +162,27 @@ class LoadCellG28Precise:
         self.toolhead.set_position(cur_pos, homing_axes=[2])
 
     def _single_probe(self):
-        """Run one PROBE cycle and return its Z. Returns None on failure."""
+        """Run one probe cycle via the probe-session API and return its
+        bed_z. Returns None on failure. We go through `start_probe_session`
+        rather than gcode-scripting `PROBE` so we read the *probed* Z
+        (bed_z attribute) rather than the post-lift toolhead position."""
         try:
-            self.gcode.run_script_from_command(
-                "PROBE PROBE_SPEED=%.4f LIFT_SPEED=%.4f SAMPLES=1"
-                % (self.probe_speed, self.lift_speed))
-            return self.toolhead.get_position()[2]
+            gcmd = self.gcode.create_gcode_command("PROBE", "PROBE", {
+                "PROBE_SPEED": "%.4f" % (self.probe_speed,),
+                "LIFT_SPEED":  "%.4f" % (self.lift_speed,),
+                "SAMPLES":     "1",
+            })
+            session = self.probe.start_probe_session(gcmd)
+            try:
+                session.run_probe(gcmd)
+                results = session.pull_probed_results()
+            finally:
+                session.end_probe_session()
+            if not results:
+                return None
+            return results[-1].bed_z
         except Exception:
-            logging.exception("load_cell_g28_precise: PROBE failed")
+            logging.exception("load_cell_g28_precise: probe failed")
             return None
 
     def get_status(self, eventtime=None):

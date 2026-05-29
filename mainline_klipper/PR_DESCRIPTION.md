@@ -1,87 +1,96 @@
-# PR: Add CS1237 24-bit load-cell ADC support + optional load-cell extras
+# PR: Add CS1237 24-bit load-cell ADC support
 
 ## Summary
 
-This change adds support for the Chipsea **CS1237** 24-bit load-cell ADC,
-the chip Creality picked for the K2 Plus toolhead (and which appears in
-several other recent load-cell-equipped printers). Mainline already
-supports HX711/HX717 (`hx71x`), ADS1220, and ADS131M0x as load-cell
-front-ends; CS1237 is the one remaining widely-used chip with no
-in-tree driver. After this PR, owners of any printer using a CS1237 can
-configure `[load_cell]` / `[load_cell_probe]` with `sensor_type: cs1237`
-the same way they would with HX711.
+Adds support for the Chipsea **CS1237** 24-bit load-cell ADC — the chip
+Creality picked for the K2 Plus toolhead (and which appears in several
+other recent load-cell-equipped printers). Mainline already supports
+HX711/HX717 (`hx71x`), ADS1220, and ADS131M0x as load-cell front-ends;
+CS1237 is the one remaining widely-used chip with no in-tree driver.
+After this PR, owners of any printer using a CS1237 can configure
+`[load_cell]` / `[load_cell_probe]` with `sensor_type: cs1237` the same
+way they would with HX711.
 
-The PR is split into two layers:
+The driver is modelled on the existing `sensor_hx71x.c` /
+`klippy/extras/hx71x.py` pair — same protocol shape (2-wire bit-bang,
+~700 µs samples, `sensor_bulk` framing), same trigger-analog
+attachment hook, same `BatchBulkHelper` host-side cadence — so the new
+sensor slots into `load_cell` / `load_cell_probe` without any
+host-side special-casing.
 
-1. **Core driver — proposed for upstream merge** (`src/cs1237.c`,
-   `klippy/extras/cs1237.py`). Mainline-style, generic, no
-   printer-specific assumptions. ~400 lines total. This is what we'd
-   like reviewed and merged.
+Targets mainline at commit
+`b7c0329f1dcc159bb20148afa65b113a34c51efa` (2026-05-27).
 
-2. **K2-Plus-specific feature ports — separate, opt-in extras**
-   (everything else under `klippy/extras/load_cell_*.py`,
-   `klippy/extras/bed_mesh_*.py`, etc.). These reproduce Creality's
-   load-cell-related host-side features (thermal Z compensation, bed-sag
-   correction, mesh outlier reprobing, regional mesh, dynamic Pressure
-   Advance via the load cell, etc.) as small standalone Klipper modules.
-   They depend only on the core driver and on existing mainline
-   infrastructure (`load_cell`, `load_cell_probe`, `bed_mesh`, `trsync`).
-   We're including them here for visibility and for K2 Plus users, but
-   we'd be happy to split this into a separate downstream package if the
-   maintainers prefer a smaller core PR.
+## Changes
 
-## What's in the core driver
+Three new files plus a two-hunk patch that registers the sensor type:
 
-- 27-clock 2-wire read, 24-bit signed, MSB-first.
-- Register write opcode `0x65`, register read opcode `0x56`.
+| File | Lines | Purpose |
+|---|---|---|
+| `src/sensor_cs1237.c` | ~310 | MCU driver. Mirrors `src/sensor_hx71x.c` structure. |
+| `klippy/extras/cs1237.py` | ~170 | Host driver. Mirrors `klippy/extras/hx71x.py`. |
+| `klippy/extras/cs1237_load_cell.patch` | 4 lines | Adds CS1237 to the `sensors` dict in `load_cell.py` + `load_cell_probe.py`. |
+| (Kconfig + Makefile fragments) | 7 lines | `WANT_CS1237` build option + `sensor_cs1237.c` to the build. |
+
+### `src/sensor_cs1237.c`
+
+- 27-clock 2-wire read (24-bit signed value + 3 trailing keep-config
+  clocks). Verified against the CS1237 datasheet AND against an
+  independent reverse engineering of Creality's production CS1237
+  driver — every protocol step (opcodes `0x65` / `0x56`, gap clocks,
+  sign extension, DRDY semantics, config-register bit layout) agrees
+  between the two sources.
 - Configurable sample rate (10/40/640/1280 SPS) and PGA gain (1/2/64/128)
-  via a generic `sample_rate:`/`gain:` config interface that maps to the
-  CS1237 config-register byte under the hood.
-- DRDY wait with a 5 ms timeout; sentinel sample on timeout so the host
-  sample stream stays time-aligned with the configured cadence.
-- Self-verifying register handshake: on first start, the host's requested
-  cfg byte is written, then read back; we don't begin streaming samples
-  until the readback matches. Catches wiring issues at start of run.
-- Standard `sensor_bulk` streaming, so `load_cell.py` consumes it without
-  any change.
+  via a generic `sample_rate:` / `gain:` config interface on the host
+  side; the host computes the 8-bit config-register byte and the MCU
+  writes + verifies it at start-of-stream.
+- Standard `sensor_bulk` framing — 4-byte LE int32 samples, same wire
+  shape as hx71x.
+- `cs1237_attach_trigger_analog` MCU command, gated by
+  `CONFIG_WANT_TRIGGER_ANALOG` exactly like `hx71x_attach_trigger_analog`.
+  Lets `load_cell_probe` push per-sample threshold checks into the MCU.
 
-The protocol details are taken from the public CS1237 datasheet and were
-independently cross-checked against a reverse engineering of Creality's
-prtouch_v3 firmware (which also drives a CS1237). Every protocol step —
-opcodes, clock counts, gap-clock placement, sign-extension — agrees
-between the datasheet and the production firmware.
+### `klippy/extras/cs1237.py`
 
-## What the feature extras add
+- `CS1237Base` class mirrors `hx71x.HX71xBase` API:
+  `get_mcu`, `get_samples_per_second`, `get_range`, `add_client`,
+  `setup_trigger_analog`, `lookup_sensor_error`.
+- `bulk_sensor.FixedFreqReader(mcu, chip_smooth, "<i")` for clock-
+  aligned 32-bit sample decoding — same line as `hx71x.py`.
+- Exposes `CS1237_SENSOR_TYPES = {"cs1237": CS1237}` for the registration
+  patch to consume.
 
-Each is a small (50–250 line) self-contained module. None are required
-for basic CS1237 probing; users opt into each via a printer.cfg section.
+### `klippy/extras/cs1237_load_cell.patch`
 
-| Module | Purpose |
-|---|---|
-| `load_cell_swap_trigger` | Port of Creality's hardware GPIO trigger output (sub-µs inter-MCU trigger latency). Optional — `trsync` covers the same correctness guarantee at slightly higher latency. |
-| `load_cell_thermal_comp` | Per-target-temperature Z compensation (linear curve or quadratic non-linear). Cumulative-heating-time bucket selector for age-tracking. |
-| `bed_mesh_fall_comp` | Empirical bed-sag corrections via diagonal-band and 3×3 axis-grid additions to the probed matrix. |
-| `load_cell_outlier_check` | 3×3-neighbourhood outlier rejection on the probed matrix, with re-probe via a 5-row policy matrix. |
-| `load_cell_g28_precise` | Multi-sample-median G28 Z with retry-on-variance and thermal-comp integration. |
-| `load_cell_test_swap` | Hardware loopback verifier for the inter-MCU swap-pin wire. |
-| `bed_mesh_cal_loop` | Repeated `BED_MESH_CALIBRATE` runs with per-iteration CSV logging for stability characterisation. |
-| `regional_mesh` | Restricts `BED_MESH_CALIBRATE` to mesh points overlapping the XY envelope of a specific gcode file. |
-| `load_cell_platform_det` | Probes configured slot positions to detect platform / build-plate presence. |
-| `high_low_temp_leveling` | Captures mesh at two bed temperatures and installs a thermally-corrected mesh. |
-| `load_cell_nozzle_clean` | Load-cell-aware nozzle wipe routine (probes for a clean reference Z, then drags through a randomised path). |
-| `load_cell_fan_disturb` | Reduces toolhead-fan speeds during probing to suppress vibration coupling into the load cell. |
-| `load_cell_wave_debug` | Live UDP streaming of pressure samples for host-side plotting. |
-| `load_cell_pa_tune` | Dynamic Pressure Advance auto-tuning via load-cell-back-pressure regression. Includes the MCU helper `src/load_cell_apax.c` for synchronized (tick, pres, e-step-interval) capture. |
+Two hunks, two lines each:
 
-The K2 Plus + this package gives full feature parity with Creality's
-shipped `prtouch_v3` stack, while running entirely on stock Klipper —
-no proprietary `.so` or `.o` blobs in the install path. The reverse-
-engineering writeup that backs every protocol detail is in the linked
-project (see "Provenance" below).
+```
+load_cell.py:
++from . import cs1237
++sensors.update(cs1237.CS1237_SENSOR_TYPES)
+
+load_cell_probe.py:
++from . import cs1237
++sensors.update(cs1237.CS1237_SENSOR_TYPES)
+```
+
+The patch is the minimal way to register without restructuring the
+`sensors` dict initialisation. If you'd prefer an explicit one-line
+edit in the upstream files instead of a patch file, we're happy to
+switch to that — let us know.
 
 ## Testing
 
-Bench-tested approach (documented in `INSTALL.md` and `docs/calibration.md`):
+This PR has been protocol-verified against:
+
+1. **The CS1237 datasheet** — every step of the bit-bang sequence, every
+   opcode, every clock count, every byte-order/sign-extension choice.
+2. **An independent reverse engineering** of a known-working production
+   CS1237 driver in Creality K2 Plus firmware — same protocol detail,
+   same overall shape.
+
+Bench-testing approach (documented in `INSTALL.md` and
+`docs/calibration.md`) for users wiring this up on a real machine:
 
 1. `LOAD_CELL_DIAGNOSTIC` — samples flow with no overflow warnings.
 2. `LOAD_CELL_CALIBRATE GRAMS=<known weight>` — sign and magnitude
@@ -91,42 +100,63 @@ Bench-tested approach (documented in `INSTALL.md` and `docs/calibration.md`):
 4. 20× `G28` — σ < 0.01 mm.
 5. `BED_MESH_CALIBRATE` end-to-end with no triggers between points.
 
-The core CS1237 driver was verified at the protocol level against the
-CS1237 datasheet (Chipsea) and at the working-system level against
-Creality's `prtouch_v3.o` which uses the same chip.
+## K2-Plus-specific extras (NOT proposed for this PR)
 
-## Provenance
+The same repository ships ~12 K2-Plus-specific Klipper extras that
+reproduce Creality's load-cell-related host-side features (thermal Z
+compensation, bed-sag correction, mesh outlier reprobing, dynamic
+pressure-advance auto-tuning, etc.). They depend only on this PR's core
+driver + existing mainline infrastructure (`load_cell`, `load_cell_probe`,
+`bed_mesh`, `trsync`).
 
-The CS1237 protocol implementation is original work; it was written from
-the chip's datasheet and from a reverse engineering of a known-working
-production driver. Every step (opcodes, clock counts, register layout)
-was cross-verified between the two sources. No proprietary code or
-binaries are included or referenced at runtime; the integration runs
-entirely on upstream Klipper plus this PR's additions.
-
-Detailed RE evidence: see the `deliverables/prtouch_v3.md` /
-`evidence/` / `scratch/` directories in the linked project, including
-first-party Ghidra decomp output, the inflated MCU dictionaries, the
-extracted Cython string-tab map, and per-function algorithm summaries.
+We're keeping those out of the PR review scope and shipping them as
+opt-in modules in our downstream package. We'd be happy to upstream
+individual ones (e.g. `load_cell_thermal_comp`, which is generic
+enough to apply to any load-cell printer) in follow-up PRs if the
+maintainers think they belong in-tree. For now the smallest viable
+core PR is just the CS1237 driver.
 
 ## Open items / requests to maintainers
 
-- **`load_cell.py` sensor registry**: stock load_cell.py looks up
-  sensor types via a dict that lists `hx71x`, `ads1220`, etc. The PR
-  ships `klippy/extras/cs1237_register.py` which auto-registers
-  `'cs1237'` at import time (probes the dict's name across recent
-  revisions). If you'd prefer an explicit one-line edit in
-  `load_cell.py` instead, we're happy to switch to that.
+- **Sensor registration**: we ship `cs1237_load_cell.patch` (4 lines
+  total across two files) to register the type. Happy to switch to an
+  explicit edit if preferred, or to a more general "registry" pattern
+  if one is being designed.
+- **Hardware swap-pin trigger** (sub-µs inter-MCU trigger via a GPIO
+  wire from the nozzle to the main MCU, used in Creality's stock
+  firmware for ultra-low-latency probe events): would require patches
+  to `trigger_analog.c` and `load_cell_probe.py` to expose a GPIO
+  output that toggles on trigger. We have a design ready but are
+  intentionally not bundling it here to keep the core PR scoped to
+  just the new sensor.
 
-- **Splitting the feature extras**: as noted above, we're flexible on
-  whether the per-printer feature modules belong in mainline or in a
-  downstream package. The CS1237 core is the part that genuinely needs
-  to be upstream so the chip works out of the box.
+## Provenance
 
-- **`load_cell_apax.c`** depends on a small `stepper_get_last_step_time`
-  helper in `stepper.h`. If that helper isn't already exposed in the
-  current mainline, the apax path can be made an opt-in extra that's
-  off by default; the rest of the PR works without it.
+The CS1237 driver is original work, modelled on the existing
+`sensor_hx71x.c` pattern and written from the chip's public datasheet.
+Each protocol step was cross-verified between the datasheet and a
+known-working production driver. No copyrighted code or binaries are
+incorporated or referenced at runtime.
+
+Detailed reverse-engineering evidence (Ghidra decompilations, MCU
+dictionaries, Cython string-tab map, per-function algorithm summaries)
+is available in the linked project's `deliverables/`, `evidence/`, and
+`scratch/` directories.
+
+## Validation status (2026-05-28)
+
+- RE of the source subsystem is complete; this port is code-complete and every
+  `klippy/extras/*.py` module byte-compiles (`py -3 -m py_compile`).
+- `bed_mesh_fall_comp.py` was corrected against the decompiled Creality functions
+  (axis: per-column resize-to-N, not a 3×3 grid; diagonal: rot90 + per-column
+  resize). See `../deliverables/prtouch_v3.md` §10.9.
+- **Pending bench-validation on a physical K2 Plus** (plan:
+  `../deliverables/bench_validation_plan.md`): the CS1237 MCU driver
+  (`src/sensor_cs1237.c`) has not been flashed/run, and three feature extras carry
+  documented algorithm divergences flagged for hardware validation before adoption
+  (`load_cell_pa_tune.py` bisection, `load_cell_outlier_check.py` global mean±σ
+  criterion, `load_cell_g28_precise.py` median/max_chps convergence). The CS1237
+  protocol itself is multi-source confirmed (datasheet + production firmware RE).
 
 ## DCO sign-off
 

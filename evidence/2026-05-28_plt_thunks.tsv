@@ -1,0 +1,32 @@
+# Cython-helper / PLT-thunk address → resolved name.
+#
+# GROUND TRUTH (2026-05-28): every entry below was decompiled directly
+# (Ghidra, scripts/ghidra_headless.bat + ghidra_scripts/DumpThunksAndRetryDecomp.java,
+# 1800s budget). The decompiled bodies are in
+# evidence/2026-05-28_ghidra_full_thunks/RETRY_FUN_<addr>@<addr>.c — each
+# name here is verified against the actual function body, not inferred from
+# call pattern. CPython signatures cross-checked at reference/Python-3.9.12/.
+#
+# LAYER NOTE: these addresses are in the 0x2xxxx Cython-helper range, NOT the
+# raw PLT thunk table (which lives at 0x18xxx + 0x15fxxx — see
+# plt_imports_full.tsv, 284 entries). cmd_AUTO_APAX makes ~1793 of its calls
+# into these helpers and 0 into the raw thunk table, so this is the layer that
+# matters for reading the decomp. Py_INCREF/Py_DECREF are CPython *macros*
+# (absent from the PLT table); the helpers below are their compiled inline form.
+#
+# Columns: fun_addr  resolved_name  confidence  body_evidence  notes
+#
+fun_addr	resolved_name	confidence	body_evidence	notes
+00026bb0	Py_DECREF	CONFIRMED	RETRY_FUN_00026bb0	*rc-=1; if (rc-1==0) _Py_Dealloc(). Exact Py_DECREF macro. 731 calls in cmd_AUTO_APAX.
+00027a8c	Py_INCREF	CONFIRMED	RETRY_FUN_00027a8c	*rc+=1. Exact Py_INCREF macro. 257 calls.
+00026ad8	__Pyx_GetAttrStr	CONFIRMED	RETRY_FUN_00026ad8	dispatches tp_getattro (type+0x48) else PyObject_GetAttr. Cython getattr-by-str. 205 calls.
+00027104	Py_XDECREF	CONFIRMED	RETRY_FUN_00027104	if (p!=0) Py_DECREF(p). Exact Py_XDECREF. 153 calls.
+00027688	Py_IS_TYPE	CONFIRMED	RETRY_FUN_00027688	return (a==b). Exact-type pointer equality, called as Py_IS_TYPE(obj->ob_type, &PyXxx_Type). NOT PyObject_IsInstance (no subclass walk). 135 calls.
+000265b0	__Pyx_SetAttrStr	CONFIRMED	RETRY_FUN_000265b0	dispatches tp_setattro (type+0x4c) else PyObject_SetAttr. Cython setattr-by-str.
+00026af0	__Pyx_GetModuleGlobalName	CONFIRMED	RETRY_FUN_00026af0	GetAttr on module-globals dict; raises NameError "name '%U' is not defined" if absent. Global-name load, NOT module import.
+000299c8	PyErr_GivenExceptionMatches	CONFIRMED	RETRY_FUN_000299c8	identity fast-path + exc-subclass tuple walk, falls to PyErr_GivenExceptionMatches(err,expected). 2-arg given-exception variant.
+0002d990	__Pyx_GetItemInt	CONFIRMED	RETRY_FUN_0002d990	fast PyList/PyTuple integer indexing (neg-index normalized via len at +8), else PyLong_FromSsize_t + PyObject_GetItem. Cython seq[i]. 48 calls.
+00030164	__Pyx_PyObject_Call2Args	CONFIRMED	RETRY_FUN_00030164	build PyTuple_New(2)=[arg1,arg2], call callable; fast paths PyFunction/PyCFunction. callable(arg1,arg2). NOT SetItemInt. 46 calls.
+00026a6c	__Pyx_PyObject_IsTrue	CONFIRMED	RETRY_FUN_00026a6c	True->1,False/None->0/1 fast, else PyObject_IsTrue. Truthiness test. NOT PyObject_Length. 32 calls.
+00030290	__Pyx_PyObject_CallOneArg	CONFIRMED	RETRY_FUN_00030290	1-arg call; fast paths PyFunction (vectorcall), PyCFunction METH_O(0x8)/FASTCALL(0x80). callable(arg). 85 calls.
+000269c4	__Pyx_PyObject_Call	CONFIRMED	RETRY_FUN_000269c4	tp_call (type+0x40) dispatch w/ Py_EnterRecursiveCall guard, else PyObject_Call. Generic callable(args_tuple, kwargs). 28 calls.

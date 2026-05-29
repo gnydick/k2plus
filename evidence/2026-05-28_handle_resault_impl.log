@@ -1,0 +1,211 @@
+openjdk version "21.0.8" 2025-07-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.8+9 (build 21.0.8+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.8+9 (build 21.0.8+9-LTS, mixed mode)
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (654 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (1779 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 58 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  Opening project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessProject)  
+INFO  REPORT: Processing project file: /prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: /prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  Resolving External Symbols of [/prtouch_v3_wrapper.cpython-39.so] - 147 unresolved symbols, no external libraries configured - skipping (ExternalSymbolResolverAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            3.948 secs
+    ARM Symbol                                 0.009 secs
+    ASCII Strings                              0.295 secs
+    Apply Data Archives                        0.251 secs
+    Call Convention ID                         0.003 secs
+    Call-Fixup Installer                       0.005 secs
+    Create Address Tables                      0.126 secs
+    Create Function                            0.020 secs
+    Data Reference                             0.206 secs
+    Decompiler Switch Analysis                 2.830 secs
+    Demangler GNU                              0.026 secs
+    Disassemble                                0.137 secs
+    Disassemble Entry Points                   0.385 secs
+    Embedded Media                             0.021 secs
+    External Entry References                  0.000 secs
+    External Symbol Resolver                   0.003 secs
+    Function Start Pre Search                  0.016 secs
+    Function Start Search                      0.230 secs
+    Function Start Search After Code           0.051 secs
+    Function Start Search After Data           0.050 secs
+    Function Start Search delayed - One Time   0.000 secs
+    GCC Exception Handlers                     0.009 secs
+    Non-Returning Functions - Discovered       0.329 secs
+    Non-Returning Functions - Known            0.007 secs
+    Reference                                  0.341 secs
+    Shared Return Calls                        0.166 secs
+    Stack                                      0.451 secs
+    Subroutine References                      0.282 secs
+-----------------------------------------------------
+     Total Time   10 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: /prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\DecompileFuncAddr.java (HeadlessAnalyzer)  
+INFO  DecompileFuncAddr.java> addr 3ac20 -> fn @ 0003ac20 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0003ac20 @ 0003ac20 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027688 @ 00027688 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00029448 @ 00029448 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyDict_GetItemWithError @ 00019010 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_Occurred @ 00018d7c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00029378 @ 00029378 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyTuple_Pack @ 00018fc8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_SetObject @ 00018b0c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00026bb0 @ 00026bb0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027a8c @ 00027a8c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyList_New @ 000189a4 (GhidraScript)  
+WARN  Decompiling 0015f00c, pcode error at 0015f00c: Unable to disassemble EXTERNAL block location: 0015f00c (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyList_New @ 0015f00c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00026ad8 @ 00026ad8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_GetAttr @ 00018f80 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002e684 @ 0002e684 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote Py_EnterRecursiveCall @ 00018a40 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyEval_EvalCodeEx @ 00018de8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027104 @ 00027104 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00028534 @ 00028534 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote Py_LeaveRecursiveCall @ 00018dac (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00028ae4 @ 00028ae4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote _PyThreadState_UncheckedGet @ 00018a28 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002744c @ 0002744c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027dcc @ 00027dcc (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027598 @ 00027598 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_000289b0 @ 000289b0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyFrame_New @ 00018a4c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyTraceBack_Here @ 00018c80 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_GetItem @ 00018bf0 (GhidraScript)  
+WARN  Decompiling 0015f0ec, pcode error at 0015f0ec: Unable to disassemble EXTERNAL block location: 0015f0ec (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_GetItem @ 0015f0ec (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_000260b8 @ 000260b8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyType_IsSubtype @ 00018efc (GhidraScript)  
+WARN  Decompiling 0015f25c, pcode error at 0015f25c: Unable to disassemble EXTERNAL block location: 0015f25c (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyType_IsSubtype @ 0015f25c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyTuple_New @ 00018d34 (GhidraScript)  
+WARN  Decompiling 0015f174, pcode error at 0015f174: Unable to disassemble EXTERNAL block location: 0015f174 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyTuple_New @ 0015f174 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_000269c4 @ 000269c4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_Call @ 00018ef0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_SetString @ 00018bc0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002d990 @ 0002d990 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00025e98 @ 00025e98 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_FromSsize_t @ 00018cbc (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_ExceptionMatches @ 00018c5c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_Clear @ 00018d04 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00030164 @ 00030164 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027f04 @ 00027f04 (GhidraScript)  
+WARN  Decompiling 0015f160, pcode error at 0015f160: Unable to disassemble EXTERNAL block location: 0015f160 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyList_Append @ 0015f160 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027a48 @ 00027a48 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_GetIter @ 00018eb4 (GhidraScript)  
+WARN  Decompiling 0015f22c, pcode error at 0015f22c: Unable to disassemble EXTERNAL block location: 0015f22c (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_GetIter @ 0015f22c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_000299c8 @ 000299c8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00029924 @ 00029924 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00026464 @ 00026464 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_GivenExceptionMatches @ 00018bb4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00030290 @ 00030290 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_000285dc @ 000285dc (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00026924 @ 00026924 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00026a6c @ 00026a6c (GhidraScript)  
+WARN  Decompiling 0015f1d4, pcode error at 0015f1d4: Unable to disassemble EXTERNAL block location: 0015f1d4 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_IsTrue @ 0015f1d4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_TrueDivide @ 00018fec (GhidraScript)  
+WARN  Decompiling 0015f2c0, pcode error at 0015f2c0: Unable to disassemble EXTERNAL block location: 0015f2c0 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_TrueDivide @ 0015f2c0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002e468 @ 0002e468 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_Format @ 00018f20 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027788 @ 00027788 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_Size @ 00018e00 (GhidraScript)  
+WARN  Decompiling 0015f1c4, pcode error at 0015f1c4: Unable to disassemble EXTERNAL block location: 0015f1c4 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_Size @ 0015f1c4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_FromLong @ 000269c0 (GhidraScript)  
+WARN  Decompiling 0015f150, pcode error at 0015f150: Unable to disassemble EXTERNAL block location: 0015f150 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_FromLong @ 0015f150 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Add @ 00018a70 (GhidraScript)  
+WARN  Decompiling 0015f064, pcode error at 0015f064: Unable to disassemble EXTERNAL block location: 0015f064 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Add @ 0015f064 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Subtract @ 00018fbc (GhidraScript)  
+WARN  Decompiling 0015f2ac, pcode error at 0015f2ac: Unable to disassemble EXTERNAL block location: 0015f2ac (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Subtract @ 0015f2ac (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002c920 @ 0002c920 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002c810 @ 0002c810 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_SetItem @ 00018998 (GhidraScript)  
+WARN  Decompiling 0015f008, pcode error at 0015f008: Unable to disassemble EXTERNAL block location: 0015f008 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_SetItem @ 0015f008 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002a7b4 @ 0002a7b4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PySlice_New @ 00018f2c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002a030 @ 0002a030 (GhidraScript)  
+WARN  Decompiling 0015f280, pcode error at 0015f280: Unable to disassemble EXTERNAL block location: 0015f280 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_FromLongLong @ 0015f280 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_FromLong @ 00018ce0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyFloat_FromDouble @ 00018cc8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002d850 @ 0002d850 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_RichCompare @ 00018b6c (GhidraScript)  
+WARN  Decompiling 0015f0b8, pcode error at 0015f0b8: Unable to disassemble EXTERNAL block location: 0015f0b8 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_RichCompare @ 0015f0b8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_InPlaceAdd @ 00018a64 (GhidraScript)  
+WARN  Decompiling 0015f060, pcode error at 0015f060: Unable to disassemble EXTERNAL block location: 0015f060 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_InPlaceAdd @ 0015f060 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027a50 @ 00027a50 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote _PyLong_Copy @ 00018c38 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Absolute @ 00018b3c (GhidraScript)  
+WARN  Decompiling 0015f0a8, pcode error at 0015f0a8: Unable to disassemble EXTERNAL block location: 0015f0a8 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Absolute @ 0015f0a8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002c5d4 @ 0002c5d4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_AsDouble @ 00018e6c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Multiply @ 00018b48 (GhidraScript)  
+WARN  Decompiling 0015f0ac, pcode error at 0015f0ac: Unable to disassemble EXTERNAL block location: 0015f0ac (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Multiply @ 0015f0ac (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Long @ 00018ba8 (GhidraScript)  
+WARN  Decompiling 0015f0d0, pcode error at 0015f0d0: Unable to disassemble EXTERNAL block location: 0015f0d0 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Long @ 0015f0d0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Negative @ 0001898c (GhidraScript)  
+WARN  Decompiling 0015f004, pcode error at 0015f004: Unable to disassemble EXTERNAL block location: 0015f004 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Negative @ 0015f004 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyUnicode_Format @ 00018f98 (GhidraScript)  
+WARN  Decompiling 0015f2a0, pcode error at 0015f2a0: Unable to disassemble EXTERNAL block location: 0015f2a0 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyUnicode_Format @ 0015f2a0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Remainder @ 00018d4c (GhidraScript)  
+WARN  Decompiling 0015f184, pcode error at 0015f184: Unable to disassemble EXTERNAL block location: 0015f184 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyNumber_Remainder @ 0015f184 (GhidraScript)  
+INFO  DecompileFuncAddr.java> DecompileFuncAddr: done -> I:\eclipse-workspace\K2Plus\evidence\2026-05-28_handle_resault_impl (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: /prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: /prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Save succeeded for processed file: /prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  

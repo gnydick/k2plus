@@ -1,0 +1,112 @@
+﻿[start] 16:54:40 decompile FUN_0002a26c, FUN_000abbb0
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (973 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (2734 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 58 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Creating temporary project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  Creating project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (DefaultProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: I:\eclipse-workspace\K2Plus\ghidra_proj\prtouch_v3_full (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Using Loader: Executable and Linking Format (ELF) (AutoImporter)  
+INFO  Using Language/Compiler: ARM:LE:32:v8:default (AutoImporter)  
+INFO  Using Library Search Path: [., C:\WINDOWS\SysWOW64, C:\Program Files\Eclipse Adoptium\jdk-21.0.8.9-hotspot\bin, C:\WINDOWS\Sun\Java\bin, C:\WINDOWS\system32, C:\WINDOWS, C:\WINDOWS\System32\Wbem, C:\WINDOWS\System32\WindowsPowerShell\v1.0\, C:\WINDOWS\System32\OpenSSH\, C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common, C:\Program Files\Git\cmd, C:\Program Files\dotnet\, C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR, C:\Program Files\Microsoft SQL Server\150\Tools\Binn\, D:\Program Files\CMake\bin, C:\Program Files\Microsoft SQL Server\170\Tools\Binn\, d:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin, d:\Program Files\cursor\resources\app\bin, C:\Program Files\nodejs\, C:\Users\Gabe E. Nydick\AppData\Local\Microsoft\WindowsApps, C:\Users\Gabe E. Nydick\.local\bin, C:\Users\Gabe E. Nydick\AppData\Local\PowerToys\DSCModules\, d:\Program Files\JetBrains\IntelliJ IDEA 2026.1.2\bin, C:\Users\Gabe E. Nydick\AppData\Local\cursor-agent, C:\Users\Gabe E. Nydick\AppData\Roaming\npm] (AutoImporter)  
+INFO  Additional info:
+Loading file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so?MD5=d020e2a1db363c46f4ace6a9aa8c82b5...
+Setting block .init_array to read-only
+Setting block .fini_array to read-only
+Setting block .dynamic to read-only
+------------------------------------------------
+
+Linking the External Programs of 'prtouch_v3_wrapper.cpython-39.so' to imported libraries...
+  [librt.so.1] -> not found in project
+  [libpthread.so.0] -> not found in project
+  [libpython3.9.so.1.0] -> not found in project
+  [libc.so.6] -> not found in project
+------------------------------------------------
+
+Resolving External Symbols of [/prtouch_v3_wrapper.cpython-39.so] - 145 unresolved symbols, no external libraries configured - skipping
+ (AutoImporter)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer           10.980 secs
+    ARM Symbol                                 0.001 secs
+    ASCII Strings                              0.518 secs
+    Apply Data Archives                        0.534 secs
+    Call Convention ID                         0.003 secs
+    Call-Fixup Installer                       0.013 secs
+    Create Address Tables                      0.201 secs
+    Create Address Tables - One Time           0.037 secs
+    Create Function                            0.390 secs
+    Data Reference                             0.098 secs
+    Decompiler Switch Analysis                12.667 secs
+    Demangler GNU                              0.054 secs
+    Disassemble                                4.585 secs
+    Disassemble Entry Points                   0.078 secs
+    Embedded Media                             0.030 secs
+    External Entry References                  0.000 secs
+    Function Start Pre Search                  0.030 secs
+    Function Start Search                      0.265 secs
+    Function Start Search After Code           0.067 secs
+    Function Start Search After Data           0.081 secs
+    Function Start Search delayed - One Time   0.107 secs
+    GCC Exception Handlers                     0.012 secs
+    Non-Returning Functions - Discovered       0.190 secs
+    Non-Returning Functions - Known            0.006 secs
+    Reference                                  0.241 secs
+    Shared Return Calls                        0.114 secs
+    Stack                                      7.729 secs
+    Subroutine References                      0.145 secs
+-----------------------------------------------------
+     Total Time   39 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\DumpThunksAndRetryDecomp.java (HeadlessAnalyzer)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 1: scanned 557 functions, 284 thunks, 0 externals, 285 emitted -> I:\eclipse-workspace\K2Plus\evidence\2026-05-28_ghidra_getbst_helpers\plt_imports_full.tsv (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_0002a26c @ 0002a26c (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (79 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> Phase 2: decompiling FUN_000abbb0 @ 000abbb0 (budget 1800s)... (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java>   -> OK after 0s (55 lines) (GhidraScript)  
+INFO  DumpThunksAndRetryDecomp.java> DumpThunksAndRetryDecomp: done. (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/binaries/prtouch_v3_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  REPORT: Save succeeded for: /prtouch_v3_wrapper.cpython-39.so (prtouch_v3_full:/prtouch_v3_wrapper.cpython-39.so) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  
+[end] 16:55:27

@@ -5,7 +5,7 @@
 #
 # Ports cmd_NOZZLE_CLEAR from PRTouchEndstopWrapper. Heats the nozzle,
 # probes the bed once to find a clean reference Z, then drags the
-# nozzle through a randomised cleaning path within a configured XY
+# nozzle through a serpentine cleaning path within a configured XY
 # rectangle to scrub the tip. Uses the load cell to verify each drag
 # segment maintains contact (so cleaning happens at a controlled
 # down-force).
@@ -29,7 +29,23 @@
 #   NOZZLE_CLEAR HOT_MIN_TEMP= HOT_MAX_TEMP= BED_TEMP=
 #       — runs the clean, optionally overriding the configured temps.
 #
-# RE source: cmd_NOZZLE_CLEAR @ FUN_00065888 (10510 lines).
+# RE source: cmd_NOZZLE_CLEAR @ FUN_00065888 (10510 lines), wrapper
+# FUN_00072fa0 (py def prtouch_v3_wrapper.py:1569).
+#
+# NOTE — documented divergences from the decompiled Creality routine (verified
+# 2026-05-28; see scratch/transcriptions/workflow_findings_2026-05-28.md §5b):
+#   1) Brush path: Creality jitters with random.uniform (FUN_00065888
+#      L1339-1381) to spread brush wear; this port randomizes only the anchor
+#      (random.Random) then serpentines deterministically around it (alternating
+#      L-R, y stepped by p%4). Behavioural, not correctness — both scrub the
+#      configured rectangle and both spread wear via randomness.
+#   2) Motion: Creality delegates the physical scrub to a `BOX_NOZZLE_CLEAN`
+#      gcode macro (L4159); this port inlines toolhead.manual_move so it needs
+#      no Creality-specific macro.
+#   3) Creality boosts accel (`SET_VELOCITY_LIMIT ACCEL=5000 ACCEL_TO_DECEL=
+#      30000`, restored after) during the scrub; this port leaves limits alone.
+# Matches confirmed: HOT_MIN_TEMP/HOT_MAX_TEMP gcode args, M104/M109 heat
+# bracket, requires-homed-XYZ, and a probe-for-reference-Z step.
 
 import logging
 import random
@@ -86,7 +102,6 @@ class LoadCellNozzleClean:
         except Exception as e:
             raise self.printer.config_error(
                 "load_cell_nozzle_clean: [probe] section required") from e
-        self.kin = self.toolhead.get_kinematics()
 
     def _cmd_NOZZLE_CLEAR(self, gcmd):
         hot_min = gcmd.get_float("HOT_MIN_TEMP", default=self.hot_min_temp,
@@ -96,19 +111,16 @@ class LoadCellNozzleClean:
         bed_t   = gcmd.get_float("BED_TEMP",     default=self.bed_temp,
                                   minval=20.0, maxval=120.0)
 
-        # Verify axes are homed — Creality raises PR_ERR_CODE_NEED_RESET_XYZ.
-        for axis_name in ("x", "y", "z"):
-            try:
-                self.kin.check_homing(axis_name)
-            except Exception:
-                pass    # not all mainline kinematics expose check_homing
-        # Standard mainline check:
-        if not all(self.toolhead.get_status(
-                self.printer.get_reactor().monotonic()).get(
-                "homed_axes", "").lower().find(a) >= 0 for a in "xyz"):
+        # Verify all axes are homed. Mainline kinematics expose this via
+        # toolhead.get_status()['homed_axes'] (a string like "xyz"); see
+        # probe.py:354 for the canonical pattern.
+        curtime = self.printer.get_reactor().monotonic()
+        homed = self.toolhead.get_status(curtime).get("homed_axes", "")
+        missing = [a for a in "xyz" if a not in homed]
+        if missing:
             raise self.printer.command_error(
                 "PR_ERR_CODE_NEED_RESET_XYZ: NOZZLE_CLEAR requires X, Y, "
-                "and Z to be homed first")
+                "and Z to be homed first (missing: %s)" % "".join(missing))
 
         # Pick a random anchor within the cleaning rectangle.
         rng = random.Random()
@@ -128,10 +140,21 @@ class LoadCellNozzleClean:
         # 2. Probe the cleaning area once for a reference Z.
         self.toolhead.manual_move([ax, ay, None], speed=80.0)
         self.toolhead.wait_moves()
-        self.gcode.run_script_from_command(
-            "PROBE PROBE_SPEED=%.4f LIFT_SPEED=%.4f SAMPLES=1"
-            % (self.probe_speed, self.lift_speed))
-        ref_z = self.toolhead.get_position()[2]
+        gcmd_probe = self.gcode.create_gcode_command("PROBE", "PROBE", {
+            "PROBE_SPEED": "%.4f" % (self.probe_speed,),
+            "LIFT_SPEED":  "%.4f" % (self.lift_speed,),
+            "SAMPLES":     "1",
+        })
+        session = self.probe.start_probe_session(gcmd_probe)
+        try:
+            session.run_probe(gcmd_probe)
+            probe_results = session.pull_probed_results()
+        finally:
+            session.end_probe_session()
+        if not probe_results:
+            raise self.printer.command_error(
+                "load_cell_nozzle_clean: probe returned no results")
+        ref_z = probe_results[-1].bed_z
 
         # 3. Soften with hotter pass.
         self.gcode.run_script_from_command("M104 S%d" % (int(hot_max),))
