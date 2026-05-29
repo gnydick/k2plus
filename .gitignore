@@ -70,3 +70,12 @@ __pycache__/
 # Quarto build output
 course/_book/
 .quarto/
+
+# Quarto keep-tex / lualatex artifacts in the book root
+course/*.tex
+course/*.log
+
+# Quarto executable-cell artifacts (mermaid figure outputs, freeze cache)
+course/**/*_files/
+course/_freeze/
+course/*_files/
