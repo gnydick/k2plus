@@ -646,9 +646,18 @@ running the firmware lineage covered by this RE.
      `configfile.set("prtouch default", "sys_pavl", v)` + `SAVE_CONFIG` — **apax
      persists the tuned PA to config.** Candidate scoring reuses the get_bst_time
      de-rotation residual.
-   - **`CUT_CONT` — RESOLVED**: `self.run_cont = gcmd.get_int('CUT_CONT', default=self.run_cont)`
-     (L887/1214); a read-and-persist integer bounding the bisection's continue/cut
-     iterations (`down_cnt = len(run_cont)-1`).
+   - **`CUT_CONT` — RESOLVED (transcribed 2026-05-29, was PARTIALLY/HYPOTHESIS).**
+     `self.run_cont = gcmd.get_int('CUT_CONT', default=self.run_cont)` (read L932, store
+     L1214; config default `apax_run_cont`, exact value not in shipped cfg). It is a
+     **scalar integer = the count of extrusion/measurement passes** the tuner performs:
+     consumed as `range(self.run_cont)` (`FUN_0011a248` L18913→L18955, py src 556) whose
+     loop body issues an extruder script + **`M82`** + `wait_moves` + `delay_s` per
+     iteration (L18955–19600) — i.e. `for _ in range(self.run_cont): <extrude/settle/
+     capture pass>`. Also used numerically as `range(ceil(self.run_cont / k))` (L14060/
+     14096) and reported as the `run_cnt=%d` field (L9301/27035), both confirming it is
+     an int. **CORRECTION:** an earlier note here called `run_cont` a list with
+     `down_cnt = len(run_cont)-1` — that was a misread; the `len-1`/`sorted` act on the
+     separate up/down candidate-PA lists (`local_110`/`local_128`), not `run_cont`.
    - **`get_bst_time` is NOT a tick→Z linear interpolation** (corrects §10.5's
      residual and the earlier `_get_linear2` analogy). It is a force-waveform
      **trigger-point extractor**: min-max feature scaling → atan **de-rotation**

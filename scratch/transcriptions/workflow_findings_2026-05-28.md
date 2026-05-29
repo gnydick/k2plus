@@ -17,10 +17,14 @@ INFERRED = structure confirmed, exact constant/semantic not byte-verified.
 - `RUN_TYPE` (CONFIRMED, embedded help string): 0=stop, 1=run E-only before
   print, 2=run XYZE before print, 3=adjust during printing. Dispatch via
   EQ comparisons (L1308/2640/5172/5262).
-- `CUT_CONT` (RESOLVED): `self.run_cont = gcmd.get_int('CUT_CONT', default=self.run_cont)`
-  (L887/932/1053/1214). It reads-and-persists `self.run_cont`; the name + the
-  up/down candidate reporting (`down_cnt = len(run_cont) - 1`, L27054) indicate
-  it bounds how many continue/cut iterations the bisection runs.
+- `CUT_CONT` (RESOLVED — transcribed 2026-05-29): `self.run_cont = gcmd.get_int(
+  'CUT_CONT', default=self.run_cont)` (read L932, store L1214). It is a **scalar int =
+  the number of extrusion/measurement passes**, consumed as `range(self.run_cont)`
+  (L18913→L18955, py 556) whose loop body does extruder-script + `M82` + `wait_moves`
+  + `delay_s` per pass; also `range(ceil(run_cont/k))` (L14060/14096); reported as
+  `run_cnt=%d` (L9301/L27035). **CORRECTION:** earlier text below called `run_cont` a
+  list (`down_cnt = len(run_cont)-1`, L27054) — misread; that `len-1`/`sorted` is on the
+  separate up/down candidate-PA lists (`local_110`/`local_128`), not `run_cont`.
 - Baseline capture (CONFIRMED): `self.sys_pavl = extruder.extruder_stepper.pressure_advance`
   (L3748); `self.sys_limt` snapshots max_accel / requested_accel_to_decel /
   max_velocity / square_corner_velocity (L4042/4197/4284/4435) for restore.
@@ -461,11 +465,25 @@ role is **UNDETERMINED** (its decomp branch affects something not visible in the
 **Port corrected:** `regional_bed_mesh.py` now gates on `regional_prtouch_switch` only;
 `high_low_temp_leveling.py` shim + configs updated to stop calling it a gate.
 
-## Unknown #4 — CUT_CONT — status unchanged (instance attr confirmed)
+## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
-`cut_cont` is confirmed a cdef instance attribute (declared in `FUN_00019410` L320
-alongside `pas`, `i`). Its gcode surface is `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d` (int
-arg). Semantic role (HYPOTHESIS: number of extrusion priming "cuts"/passes per PA
-candidate, default 0 → single pass) is unchanged from the deliverable §10.1 — the
-per-iteration `(cut_cont, pas, i)` record is written in `cmd_AUTO_APAX`; no v1/v2
-precedent to triangulate against. Remains PARTIALLY RESOLVED.
+`CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance
+attribute `self.run_cont` via `gcmd.get_int('CUT_CONT', default=self.run_cont)` (read
+L932, store L1214; persistent default from config key `apax_run_cont`). **It is a
+scalar integer = the number of extrusion/measurement passes the apax tuner performs.**
+CONFIRMED by direct consumption: `run_cont` is read at L18913 and passed to `range(...)`
+at L18955 (`__Pyx_PyObject_CallOneArg(DAT_0015cc04=range, run_cont)`, py src 556); the
+loop body (L18955–~19600) issues `run_script_from_command` + the extruder gcode **`M82`**
+(`DAT_0015ee50`) + `wait_moves` + `delay_s` each iteration — i.e.
+`for _ in range(self.run_cont): <extrude / settle / capture pass>`. It is also used
+numerically as `range(ceil(self.run_cont / k))` (L14060/L14096) and reported as the
+`run_cnt=%d` status field (L9301/L27035) — all confirming a scalar int, not a list/flag.
+
+**CORRECTION (catches a prior misread):** earlier notes (this doc §1 + deliverable
+§10.1) called `run_cont` a list with `down_cnt = len(run_cont)-1`. Wrong — the `len-1`/
+`sorted` operate on the separate up/down candidate-PA lists (`local_110`/`local_128`);
+`run_cont` is the scalar pass-count. Residual (minor): the exact default integer of
+`apax_run_cont` is not in the shipped config; a read-only `AUTO_APAX … CUT_CONT=2` vs
+`=4` run would show it via the echoed `CUT_CONT=%d` / extrude-pass count (Tier-0 capture).
+The transcription evidence is decisive regardless — the "always transcribe when there's
+a legitimate chance" call upgraded this from HYPOTHESIS to CONFIRMED *and* fixed a bug.
