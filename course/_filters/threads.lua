@@ -123,7 +123,7 @@ function CodeBlock(el)
     return pandoc.RawBlock("html", '<pre class="thread-code"><code>' .. to_html(el.text) .. '</code></pre>')
   elseif is_latex() then
     return pandoc.RawBlock("latex",
-      "\\begin{Verbatim}[commandchars=\\\\\\{\\}]\n" .. to_latex(el.text, latex_escape_verbatim) .. "\n\\end{Verbatim}")
+      "\\begin{Verbatim}[breaklines=true,breakanywhere=true,commandchars=\\\\\\{\\}]\n" .. to_latex(el.text, latex_escape_verbatim) .. "\n\\end{Verbatim}")
   end
   return nil
 end

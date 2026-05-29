@@ -114,8 +114,11 @@ format:
     include-in-header:
       text: |
         \usepackage{fvextra}
+        % Wrap long code lines everywhere (decomp excerpts can be >1500 chars). breakanywhere
+        % is required because deeply-indented Ghidra output has no spaces to break at.
+        \fvset{breaklines=true,breakanywhere=true,fontsize=\small}
         \usepackage{xcolor}
-        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{commandchars=\\\{\}}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakanywhere,fontsize=\small,commandchars=\\\{\}}
   epub:
     css: _assets/threads.css
 
