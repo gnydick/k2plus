@@ -144,8 +144,8 @@ are:
    `zcomp` thread lives in full: `tri_pose=0.258 bst_pose=0.278 bst_zoft=0.020`. The arithmetic
    `bst_zoft = bst_pose − tri_pose = 0.278 − 0.258 = 0.020` is *right there*, and it equals
    the `z_compensation=0.020000` reported on L8 — the per-probe identity the bench confirmed
-   169/169 (Ch. 1, Rung 3). Keep this marker when you want to *audit* the compensation; drop
-   it when you only want the series.
+   169/169 (established in full in Ch. 10). Keep this marker when you want to *audit* the
+   compensation; drop it when you only want the series.
 3. **`[GCODE_FILE] … [MINX..MAXY] … [START_X,START_Y,END_X,END_Y] … RE_CNT … PB_CNT`** —
    the *regional summary* marker, the **second** dependent-variable family. It appears once
    per regional (print-time) cal and reports the model bounding box and the grid indices the
@@ -162,7 +162,7 @@ are:
 Before you can grep the thread out, you have to *have* the log — and the way you get it is
 itself a methodological constraint, not a footnote. The captures in this chapter
 (`highlow_runA_true.txt`, `klippy_tail_E.txt`, …) exist because of one rule, stated in
-Chapter 12:
+the bench-validation source note:
 
 Source: `course/12_bench_validation.md:57-64`
 
@@ -196,7 +196,7 @@ the firehose at rest. The `klippy_tail_*.txt` files are exactly **20 MB** — a 
 The `highlow_run*.txt` files are *already* a thin slice (10–900 KB) because they were pulled
 with a server-side filter. The puller that does this is `scratch/catfetch.py`, and the
 reason it streams `cat` over a plain exec channel rather than `scp`/SFTP is the dropbear
-gotcha from Ch. 12 — here is its core:
+gotcha from the bench-validation source note — here is its core:
 
 Source: `scratch/catfetch.py:18-40`
 
@@ -324,9 +324,9 @@ This one line is the *entire* dependent variable for the "does regional meshing 
 question. `[MINX..MAXY]` is the model bounding box read from the sliced gcode; **`[START_X,
 START_Y, END_X, END_Y] = [5, 3, 6, 4]` is grid indices, not coordinates** — the cells the
 firmware snapped to. That index quadruple `[5,3,6,4]` is the single field that overturned a
-port algorithm choice (Ch. 12: Creality grid-*snaps* rather than building a fresh adaptive
+port algorithm choice (Ch. 8: Creality grid-*snaps* rather than building a fresh adaptive
 grid) and that came out *byte-identical* whether `high_low_temp_leveling` was True or False —
-the refutation in Ch. 1 §6. **Extract this marker the same way:** `grep -nE
+the refutation in Ch. 1 §6 / Ch. 7. **Extract this marker the same way:** `grep -nE
 "\[GCODE_FILE\].*\[START_X"` — one line per cal, no firehose.
 
 **Second, and the real trap: the nudged re-probe.** When a probe reading looks abnormal,
@@ -524,8 +524,9 @@ stable, never by position.**
 ## 9. Pitfalls
 
 - **Grepping the firehose server-side.** Symptom: the SSH channel times out, or your `grep`
-  runs for minutes on the device and returns nothing. Fix: pull locally (Ch. 12); bound the
-  *transfer* with `tail`, do the *selection* on the workstation.
+  runs for minutes on the device and returns nothing. Fix: pull locally (the bench-validation
+  source note's transfer rule); bound the *transfer* with `tail`, do the *selection* on the
+  workstation.
 - **Capturing the duplicate.** Symptom: your probe count is exactly double the grid you
   expect (~338 instead of ~169, or ~162 instead of 81). Cause: the firmware logs the
   compensated line *and* a raw line (`probe at … is z=…` with no `z_compensation=`), and your

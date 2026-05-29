@@ -387,7 +387,11 @@ output analog of the descriptor-table dispatch on the input side.
 ## 6. The independent confirmation — the dict line
 
 The prologue gave us a ten-parameter signature *from offsets alone*. Now bring in the
-second source: the data dictionary (Ch. 4). The decompressed nozzle-MCU dict line is:
+second source: the data dictionary (Ch. 4). This chapter cites the dictionary by its
+pretty-printed extraction `evidence/2026-05-27_noz0_F008_klipper_dict.json`, so that the
+line numbers below land on a specific entry; it is the same nozzle-MCU dictionary the rest
+of the volume cites in minified form as `evidence/2026-05-28_noz_mcu_F008.dict.json`. The
+decompressed nozzle-MCU dict line is:
 
 ```text
     "start_prtouch_pres oid=%c cfg_regs=%c acq_tick=%u ned_tftr=%c ned_hftr=%c ned_lftr=%u min_hold=%i max_hold=%i add_hold=%i lmt_dead=%u": 48,

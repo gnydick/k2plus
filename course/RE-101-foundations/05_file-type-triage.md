@@ -12,11 +12,11 @@
 
 ## 1. Concept — classify before you tool
 
-Chapter 2 ended with a tree of files on your disk: an unpacked rootfs, a couple of MCU
-binaries, a pile of Klipper extensions. Chapter 3 (read the readable layer first) and
-Chapter 4 told you *what* to look at. This chapter is the gate between "I have a file" and
-"I have opened a tool on it." It is one decision, made once per artifact, and it
-determines everything after:
+Chapter 3 unpacked the image into a tree of files on your disk: an unpacked rootfs, a
+couple of MCU binaries, a pile of Klipper extensions. Chapter 4 oriented you in the rootfs
+(OS / interpreter / CPU). This chapter is the gate between "I have a file" and "I have
+opened a tool on it." It is one decision, made once per artifact, and it determines
+everything after:
 
 > **Identify the *type* of every artifact before choosing a tool.** The type — not the
 > name, not the extension, not the directory it lives in — decides whether you reach for a
@@ -46,9 +46,9 @@ Read that last sentence as the chapter's marching order: **"Note the interpreter
 and the file type (`file *.so`) before choosing a tool."** Everything below is the
 mechanism that makes that one sentence reliable.
 
-Chapter 2 already showed the fork as a one-liner; here is the relevant span verbatim from
-`course/02_getting_artifacts.md:56-79`, because it sets up the exact decision tree we are
-going to make rigorous and then generalize:
+Source note 02 (`course/02_getting_artifacts.md`) already showed the fork as a one-liner;
+here is the relevant span verbatim from `course/02_getting_artifacts.md:56-79`, because it
+sets up the exact decision tree we are going to make rigorous and then generalize:
 
 ```text
 Identify the *type* of each before choosing a tool:
@@ -85,7 +85,7 @@ rest of the volume (and 201, 301, 401) depends on.
 
 ## 2. The nine artifacts on the table
 
-Before we triage, look at what Chapter 2's `find` actually pulled out of the K2 Plus
+Before we triage, look at what Chapter 3's unpacking actually pulled out of the K2 Plus
 rootfs. The prtouch subsystem ships in **three generations** (`v1` — confusingly the file
 is just `prtouch`, plus `v2`, `v3`), and **each generation exists in three forms**. That
 is a 3×3 grid — nine files — and it is the perfect triage drill because every cell is a
@@ -180,7 +180,7 @@ The deliverable records the type as established fact (`deliverables/prtouch_v3.m
 - MCU logic is in `prtouch_v3.o` (GD32 firmware object; **not stripped**, has debug_info).
 ```
 
-> Note the *small* discrepancy with Chapter 2's quote — Chapter 2 trimmed the verdict to
+> Note the *small* discrepancy with source note 02's quote — it trimmed the verdict to
 > `ELF 32-bit LSB shared object, ARM` to make the point; the *full* `file` line on this
 > machine is `ELF 32-bit LSB shared object, ARM, EABI5 version 1 (SYSV), dynamically
 > linked, stripped`. Always paste the full line in your own notes; the trailing fields
@@ -195,11 +195,13 @@ invalidated, irrelevant to which decompiler you pick but a free confirmation it 
 genuine 3.7+ bytecode file.
 
 **Artifact 3 — the `.py` loader (`Python script, ASCII text executable …`).** No tool at
-all. It is **text**. You *read* it. This is the artifact Chapter 3's "read the readable
-layer first" was about. `file` even tells you it has `CRLF line terminators` — a tiny tell
+all. It is **text**. You *read* it. This is the artifact Chapter 6's "read the readable
+layer first" is about. `file` even tells you it has `CRLF line terminators` — a tiny tell
 that the file touched a Windows toolchain at some point, which is curiosity, not a routing
 factor. The whole point of triage is to *not* spend Ghidra time on a 631-byte text file.
-And it really is just a loader — here is `prtouch_v3.py` in full (`rootfs/usr/share/klipper/klippy/extras/prtouch_v3.py:1-19`):
+And it really is just a loader — the same shim first shown in Ch. 2 §4 / Ch. 3 §4a, kept
+in view here because the file-type verdict needs the artifact on the page
+(`rootfs/usr/share/klipper/klippy/extras/prtouch_v3.py:1-19`):
 
 ```python
 # prtouch support
@@ -330,7 +332,7 @@ lands in each leaf, and the chapter/volume that does the work:
 
 | `file` verdict | Type | Tool you reach for | Real artifact | Where it's worked |
 |---|---|---|---|---|
-| `Python script, ASCII text` | source text | **read it** (an editor / Chapter 3) | `prtouch_v3.py`, `prtouch_v2.py` | RE 101 ch.3 |
+| `Python script, ASCII text` | source text | **read it** (an editor / Chapter 6) | `prtouch_v3.py`, `prtouch_v2.py` | RE 101 ch.6 |
 | `Byte-compiled Python module for CPython 3.9` | bytecode | **`decompyle3`** (Py3.9); `uncompyle6` for ≤3.8 / Py2.7 | `prtouch.pyc`, `prtouch_v2.pyc`, `prtouch_v3.pyc` | (routed, but see §6 pitfall) |
 | `ELF … shared object … stripped` (`ET_DYN`) | native library | **Ghidra** + `strings`; name-recovery from embedded tables | `prtouch_v3_wrapper.cpython-39.so` (and v1/v2) | RE 301 |
 | `ELF … relocatable … with debug_info, not stripped` (`ET_REL`) | object file | **Ghidra** — *use the symbols!* | `binaries/prtouch_v3.o` | RE 201 |
@@ -385,7 +387,7 @@ pass over the prtouch family, narrated by the signposts that should make you sto
    would come from decompiling them"* (`deliverables/prtouch_v3.md:619-621`). Routing
    `.pyc → decompyle3` is *correct by type*, yet *wrong by value* in this case, because
    triage of its sibling `.py` (which is *text you already read*) showed the bytecode adds
-   nothing. Triage routes; the *readable-layer-first* habit from Chapter 3 then tells you
+   nothing. Triage routes; the *readable-layer-first* habit from Chapter 6 then tells you
    the high-value target is elsewhere. The `.pyc` here is a decoy; the prize is the `.so`.
 
 5. **The `.py` being a 631-byte shim, not the logic.** The text file is real and readable
@@ -506,8 +508,8 @@ sub-fields refine, name is irrelevant — never changes.
   `CPython 3.9`) or the magic (`0x0d61` = 3425 = 3.9) and match the tool (`decompyle3` for
   Py3, `uncompyle6` for ≤3.8/2.7) before you start.
 - **Reaching for `readelf` that isn't installed.** This very workspace has `file` and
-  `xxd` but **no `readelf`** in PATH (Chapter 2's recipe lists `arm-none-eabi-readelf`, but
-  it isn't present here). Symptom: `readelf: command not found`, and you stall. Fix: the
+  `xxd` but **no `readelf`** in PATH (source note 02's recipe lists `arm-none-eabi-readelf`,
+  but it isn't present here). Symptom: `readelf: command not found`, and you stall. Fix: the
   header peek doesn't need `readelf` — `xxd -l 20` + decoding `e_type`/`e_machine` by hand,
   or the 3-line `struct` script in §4, classifies the file with tools you already have.
 - **Trusting `file`'s `data` as "I can't analyze this."** A raw `.bin` (no magic) is not

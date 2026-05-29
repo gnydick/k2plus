@@ -105,6 +105,19 @@ entirely from the surface tags; `[GH]`/`[PRIOR]` appear once it's been to 201 an
 findings back in — which is why it already cites `[GH]`. Your first-contact map will have
 those entries as `HYPOTHESIS` / "to be decompiled" placeholders.)
 
+> **One drift to reconcile, since you'll cite `[CFG]` constantly.** The mature
+> deliverable's Evidence key abbreviates `[CFG]` to the short path
+> `rootfs/.../config/F008/printer.cfg`, but this volume's worked examples (Ch. 2 §2–3,
+> Ch. 3 §4b, Ch. 7 §3) cite the board-*resolved* profile
+> `config/F008_CR0CN240319C13/printer.cfg` as the one the live K2 Plus actually copies —
+> traced through `/etc/init.d/klipper:copy_config()` (Ch. 2 §4). The two name the same
+> active subsystem (`[prtouch_v3]`), but the **line numbers differ between the two files**:
+> the deliverable's `[CFG]:303` and Ch. 11 §4's `:303-309` belong to the short `F008/`
+> file, while the board-resolved profile puts `[prtouch_v3]` at `:324`. When you cite a
+> pin or key by line, name *which* of the two files you read it from; the worked examples
+> in this volume standardize on the board-resolved `F008_CR0CN240319C13/` as the active
+> profile.
+
 ### 2b. Stack + inventory — §1 of the map
 
 The first prose section pins the platform stack and the artifact inventory in one breath.

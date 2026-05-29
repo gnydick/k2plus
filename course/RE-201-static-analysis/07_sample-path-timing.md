@@ -15,9 +15,10 @@
 
 Chapter 5 took you from a command *name* in the Klipper data dictionary
 (`start_prtouch_pres`, `read_prtouch_pres`) to the exact handler function, and read its
-*prologue* to recover argument counts. This chapter reads a handler's **body** — and the
-body we read is the one that touches silicon: the routine that clocks a sample out of the
-load-cell ADC by wiggling two pins.
+*prologue* to recover argument counts. Chapter 6 stayed in the bit-bang routines to decode
+the CS1237's *opcodes and config-register* layout against the datasheet. This chapter reads
+the same routines' remaining half — the handler **body** that touches silicon: the routine
+that clocks a sample out of the load-cell ADC by wiggling two pins.
 
 A serial-ADC read in firmware has a near-universal shape, regardless of which ADC or MCU:
 

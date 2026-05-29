@@ -54,7 +54,7 @@ deliverable frames the whole point as "removing the host from the timing-critica
 > (`evidence/2026-05-27_ghidra_prtouch_v3/gpio_in_setup@00014018.c` is the empty husk).
 > Ch. 5 read the **`pres`** handlers' prologues and *noticed in passing* that
 > `command_config_prtouch_pres` sets `swp_in_pin`/`swp_out_pin` and that `start_*` drives
-> `swp_out_pin` HIGH (`05_command-handler-id.md` §8, §5 landmark 6). This chapter takes
+> `swp_out_pin` HIGH (Ch. 5 §8, §5 landmark 6). This chapter takes
 > that observation and runs it to ground: it brings in the **other** MCU's object,
 > `step`, proves the line direction from *its* config handler, and reads both task loops
 > as one protocol.
@@ -203,7 +203,9 @@ input." The deliverable records exactly this reasoning:
 
 Per the project's golden rule, one source is a hypothesis. The decomp says `swp_pin` is
 `args[4]`; the data dictionary (Ch. 4) says the *same* command's fifth parameter is named
-`swp_pin`:
+`swp_pin`. Where this chapter needs a line number it cites the pretty-printed extraction
+`evidence/2026-05-27_noz0_F008_klipper_dict.json`, the same nozzle-MCU dictionary cited in
+minified form (no line numbers) as `evidence/2026-05-28_noz_mcu_F008.dict.json` elsewhere:
 
 ```text
     "config_prtouch_step oid=%c oid_xstp=%u oid_ystp=%u oid_zstp=%u swp_pin=%u": 45,
@@ -303,8 +305,9 @@ settling transient right after sampling starts. *Everything below is unreachable
 buffer is primed.*
 
 **2. The mode fork: `if (pr_pres.use_adcx != 0)` (line 82).**
-`use_adcx` was set in the config handler (Ch. 5 §8) by the `args[3] == args[4]` test —
-internal ADC (true) vs bit-bang CS1237 (false). The internal-ADC branch (lines 82-101)
+`use_adcx` is the `use_adcx = (clk_pin == sdo_pin)` flag established in Ch. 3 §3 (and read
+again in Ch. 5 §8) — internal ADC (true) vs bit-bang CS1237 (false). The internal-ADC
+branch (lines 82-101)
 uses a simpler "last `min_hold` samples all ≥ `max_hold`" test and returns at
 `LAB_00010d3c`. **The K2 Plus is the bit-bang path** (`use_adcx == 0`), so we follow the
 `else` from line 102 down — the staged monotonic-rise gate.
@@ -808,4 +811,6 @@ You have the two config handlers, the two task loops, and the dict.
 > explain how the host is reduced to correlating timestamp streams after the event. You've
 > reconstructed the on-MCU handshake that replaced a host-side polling loop — the kind of
 > latency-driven design split you'll find wherever a system must react faster than its
-> control plane can talk.
+> control plane can talk. Next chapter (Ch. 10) reads the DSP stages *upstream* of the
+> trigger gate you just saw: the fixed-point / soft-float filter chain that produces the
+> clean signal `pres_tri_check`'s gate consumes.

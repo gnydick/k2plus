@@ -7,14 +7,19 @@
 > reproduces the output **byte-for-byte**, and (3) **triangulation** against a second
 > source class (CPython source, the MCU data dictionary, a runtime trace, or mainline).
 > And — the harder skill — you can recognize when *no available source can close a claim*
-> and mark it **DEFERRED** or **UNDETERMINED** rather than guess to fill the gap.
+> and assign it one of the two honest **non-closure verdicts** — **DEFERRED** or
+> **UNDETERMINED** — rather than guess to fill the gap. (These two are *terminal verdicts*,
+> not confidence grades: the book's six grades are CONFIRMED / INFERRED / HYPOTHESIS /
+> CORRECTED / RESOLVED / DEFERRED; **UNDETERMINED** is the PhD volume's terminal state for a
+> claim whose *structure* is CONFIRMED but whose *behavior* no reachable experiment could
+> observe — see `RE-PhD-ground-truth/01_authority-ladder.md`.)
 
 ---
 
 ## 1. Concept
 
 By Chapter 3 you can turn a wall of `DAT_xxxxxxxx` into 1,335 named identifiers, and by
-Chapter 8 you can turn the `FUN_` helpers into `Py_DECREF`, `__Pyx_GetAttrStr`, and the
+Chapter 5 you can turn the `FUN_` helpers into `Py_DECREF`, `__Pyx_GetAttrStr`, and the
 rest. Both chapters *ended* with a verification section that you may have read as a
 formality. It is not a formality. It is the load-bearing part.
 
@@ -49,9 +54,12 @@ availability:
 4. **The maturity to say "no source closes this."** Sometimes none of the above can
    settle a claim — because the information needed was never written down (an in-place
    mutation of unlogged state) or the branch never fires under any condition you can
-   reach. The disciplined answer is **DEFERRED** (we know what would close it; it's not
-   worth doing) or **UNDETERMINED** (we tried the experiments and the world stayed silent).
-   Guessing to fill that gap is the cardinal sin; naming the gap is the craft.
+   reach. The disciplined answer is one of two **terminal non-closure verdicts**:
+   **DEFERRED** (we know what would close it; it's not worth doing — DEFERRED is also one
+   of the six confidence grades) or **UNDETERMINED** (we tried every reachable experiment
+   and the world stayed silent; the PhD volume's terminal state for *structure confirmed,
+   behavior unobservable*). Guessing to fill that gap is the cardinal sin; naming the gap
+   is the craft.
 
 The principle: **confidence is earned by surviving independent checks, not by how clean
 the recovery looked.** The cleaner a recovery looks, the more it tempts you to skip the
@@ -65,7 +73,7 @@ Before the toolkit, internalize *why* you need it: **first passes are wrong at a
 would shock you if it weren't measured.** Two numbers from this very project make the case,
 and they are not estimates — they are counted.
 
-**The thunk identification: 5 of 13 wrong.** Chapter 8's hand-identification of Cython
+**The thunk identification: 5 of 13 wrong.** Chapter 5's hand-identification of Cython
 helpers — exactly the kind of "read the body, match the shape" work that *feels* reliable —
 was audited and failed on more than a third of its rows. Verbatim from
 `course/08_thunks_and_helpers.md:51-57`:
@@ -79,6 +87,10 @@ fingerprints above didn't match for those five. This is exactly the failure mode
 Chapter 0 warns about: a plausible label, believed too early. The fix was mechanical
 verification, not cleverness.
 ```
+
+(The source note's "Chapter 0" is its own draft numbering; in this curriculum the
+believe-a-label-too-early hazard is the **evidence rule** of RE 101 Chapter 1,
+`01_why-re-and-the-evidence-rule.md` — that is the real target.)
 
 Read the last sentence twice: *the fix was mechanical verification, not cleverness.* The
 five were not caught by a smarter analyst staring harder. They were caught by reaching for

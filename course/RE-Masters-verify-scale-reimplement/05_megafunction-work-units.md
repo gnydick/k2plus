@@ -14,8 +14,9 @@
 
 ## 1. Concept
 
-By Chapter 4 (Volume 401) you could read a 30k-line function to a spec by following
-landmarks. That chapter assumed you could at least *traverse* the function. This one
+By Volume 401 (the landmark technique, esp. RE-401 ch.11, Reading the Hidden Impl) you
+could read a 30k-line function to a spec by following landmarks. That volume assumed you
+could at least *traverse* the function. This one
 confronts the case where you cannot: the function is so large that even a competent
 reader — and especially an LLM agent with a finite context window — cannot load it, let
 alone summarize it, in one pass. The naive move is to feed the reader a blind chunk —

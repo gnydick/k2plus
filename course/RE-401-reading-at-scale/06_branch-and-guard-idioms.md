@@ -631,5 +631,6 @@ thunk map `evidence/2026-05-28_plt_thunks.tsv`, and the record
 > — operator, operand order, and exact-vs-subtype — by reading the comparison primitive
 > instead of the gist, and you know the specific traps (`< vs ==`, `is vs isinstance`,
 > `bool vs len`, error-null vs Python-truth) that have flipped real readings in this
-> project. Next, we follow the dispatch's *True* arm down into the work it selects — and
-> the indirection (`PyMethodDef → __pyx_pw → __pyx_pf`) that hides the implementation.
+> project. Next, we read the **loop backbones** and the shared abort/refcount **epilogue**
+> — separating the algorithm from the cleanup scaffolding so the work the dispatch's *True*
+> arm selects becomes legible through the loop structure that carries it.

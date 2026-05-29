@@ -103,6 +103,12 @@ for batch work, results are not reproducible.* Reasons:
   scripts (Chapters 7–8, 10).
 ```
 
+The parenthetical "(Chapters 7–8, 10)" in that quote is the **source-note** numbering
+(`course/0X`), not this volume's. In published RE 301 terms it maps to **Chapter 3** (name
+recovery), **Chapters 4–5** (thunk resolution and the helper bodies), **Chapter 6**
+(targeted re-decompiles, the method-table chase), with the **Chapter 7** annotation
+pipeline applying the maps and **Chapter 10** verifying them.
+
 ### Landmark — the forward-slash path gotcha under MSYS
 
 The launcher hands your arguments to a **Windows JVM**, but you are typing them in
@@ -210,10 +216,19 @@ The project's script table (`course/06_ghidra_headless.md:82-90`, verbatim):
 | `DecompileFuncAddr.java` | decompile by *raw entry address* (+callees), defining the function if Ghidra didn't | 13 |
 ```
 
+The "Chapter" column above is the **source-note** numbering (the `course/0X` draft), not
+the published RE 301 numbering — RE 301 has only eleven chapters, so the `7`/`8, 9`/`13`
+entries do not map to chapters in this volume. In published terms: `DecompileMethodDefs`,
+`DecompileFuncAddr`, and `DecompileStringXrefs` are all walked in **Chapter 6** (the
+method-table chase, §4–§6); `ExtractCythonStringTab` is the *failing* tool dissected in
+**Chapter 8** (reloc-walk when Ghidra can't see the string table); and
+`DumpThunksAndRetryDecomp` is used here in **Chapter 2** and again in Chapters 4 and 5.
+
 This chapter teaches the two **dump-to-disk** scripts (`HeadlessDecompile`,
 `DecompileAllToFolder`) and the **diagnose-the-monster** script
-(`DumpThunksAndRetryDecomp`). Chapter 3 uses `ExtractCythonStringTab`; Chapter 4 uses the
-thunk half of `DumpThunksAndRetryDecomp`.
+(`DumpThunksAndRetryDecomp`). Chapter 3 recovers names from the `__pyx_string_tab` (by the
+structural reloc-walk, not by `ExtractCythonStringTab`, which Chapter 8 shows fails on this
+binary); Chapter 4 uses the thunk half of `DumpThunksAndRetryDecomp`.
 
 ### 4a. `HeadlessDecompile.java` — one `.c` per function, dir as a script arg
 
@@ -631,7 +646,7 @@ push you over a buffer cap sooner); a **different ISA** (x86-64, RISC-V) changes
 language/compiler spec you import with but not the pipeline; a **non-PIE/fixed-base** image
 changes addresses but not the dump logic; an **obfuscated** target may defeat
 auto-analysis (functions not discovered) — then you decompile by *raw entry address*
-(this project's `DecompileFuncAddr.java`, Chapter 13) and accept partial coverage.
+(this project's `DecompileFuncAddr.java`, Chapter 6) and accept partial coverage.
 
 ---
 

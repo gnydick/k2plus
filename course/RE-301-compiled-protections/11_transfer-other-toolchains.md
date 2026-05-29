@@ -56,6 +56,10 @@ the CPython C-API for nearly everything. That repetition is leverage:
    (Ch. 7).
 ```
 
+The "(Ch. 8)" and "(Ch. 7)" in that quote are the source-note (`course/0X`) numbering: in
+published RE 301, identifying the helper is **Chapters 4–5** (the call side / `__Pyx_*`
+helpers) and recovering the real names from `__pyx_string_tab` is **Chapter 3**.
+
 Generalize the two bullets and you have the whole chapter:
 
 1. **"The runtime's API is public and documented."** Every runtime — the Go runtime, the
@@ -98,8 +102,9 @@ task), but to know it is there and what shape it has.
 Before any toolchain-specific work, one table is free on **every** dynamically-linked
 target regardless of language: the dynamic symbol table. A dynamically-linked binary
 *cannot* discard `.dynsym` — it needs those names to bind imports and exports at load
-time. Chapter 1 already harvested this for our `.so` without opening Ghidra: the very head
-of the captured strings is the dynamic section
+time. Chapter 1 §4 (Landmark C) already harvested this for our `.so` without opening
+Ghidra, and established *why* it survives stripping; here it is the same head, read as the
+universal baseline case of the chapter's principle
 (`evidence/2026-05-27_prtouch_v3_wrapper_strings.txt:1-12`, verbatim):
 
 ```text
@@ -118,11 +123,11 @@ PyErr_Format
 ```
 
 `librt.so.1`, `libpthread.so.0`, `libpython3.9.so.1.0` are the `DT_NEEDED` dependencies;
-`PyBaseObject_Type`, `PyErr_SetString`, … are imported C-API functions. These survive
-stripping for the structural reason that *defines* this chapter: **the loader must read
-them to run the program.** That is the same reason `__pyx_string_tab` survives, and the
-same reason every toolchain-specific table below survives. `.dynsym` is the degenerate,
-universal case of "the runtime must keep a table." It is also, deliberately, the easy 20%
+`PyBaseObject_Type`, `PyErr_SetString`, … are imported C-API functions. As Chapter 1 §4
+established, these survive stripping because **the loader must read them to run the
+program** — the same structural reason `__pyx_string_tab` survives and the same reason
+every toolchain-specific table below survives. `.dynsym` is the degenerate, universal case
+of "the runtime must keep a table." It is also, deliberately, the easy 20%
 you should always take first — Chapter 3's exercise §10.4 frames exactly this as "the
 'free' version of this chapter," with the static internal names being what still needs the
 table-reading you learned.
@@ -487,6 +492,9 @@ rather than a closing aside. The numbered move is unchanged; what this chapter a
    - `.cpython-3x.so` → **native ELF** → `decompyle3` does **not** apply; this is a
      Ghidra/`strings` job (Chapters 5+).
    ```
+   (As in Chapter 1, the quoted note's "(Chapters 5+)" is the source-note numbering; in
+   published RE 301 the Ghidra/`strings` work begins at **Chapter 2** and the name/thunk
+   recovery runs through **Chapters 3–5**.)
 2. **Take the free baseline first: `.dynsym`.** `readelf --dyn-syms` / `nm -D` /
    `objdump -T` / `strings | grep -i lib`. You get imports/exports for nothing. Note what
    it *cannot* give you (internal names) — that gap is what step 3 fills.

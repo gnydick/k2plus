@@ -26,6 +26,15 @@ produced a *map*:
   which named the `__pyx_pw_` *wrapper* and let us chase its tail-call to the `__pyx_pf_`
   *implementation* body at a computed address Ghidra never turned into a function.
 
+Two more chapters sit between those maps and this reading. **Chapter 7** is the two-pass
+annotation pipeline that *applied* the Ch.3 and Ch.5 maps across the whole decomp tree —
+it produced the `_annotated/` files this chapter reads from throughout. And **Chapter 8**
+(the immediately preceding chapter) is the structural reloc-walk fallback that guaranteed
+the `DAT_` map was *complete* when Ghidra's own data view returned zero entries — so the
+identifiers we lean on here are not just recovered but exhaustive. In short: Chapters 3–6
+produced the maps, Chapter 7 stamped them onto the tree, and Chapter 8 backstopped the
+`DAT_` half; this chapter reads the result.
+
 A map is not a destination. This chapter is where the maps **pay off**: applied together
 to one real method, they collapse a 5,595-line wall of `puVar`/`local_`/`goto` into a
 ~12-line Python function. The technique is mechanical and repeatable:

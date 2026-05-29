@@ -185,9 +185,13 @@ a bare increment. We chase those first because their shapes are unambiguous.
 
 ## 3. Worked example — three fingerprints, body and source side by side
 
-The method is: **decompiled body on the left, CPython 3.9.12 source on the right,
-confirm the shape, then write the name.** We keep the bodies *whole* — they are short
-enough that there is no "elision," and seeing the whole thing is the point.
+Chapter 4 §6 already showed several of these helper bodies and graded them `CONFIRMED` on
+their fingerprints alone; this is the chapter that *earns* that grade. The method is:
+**decompiled body on the left, CPython 3.9.12 source on the right, confirm the shape, then
+write the name.** We keep the bodies *whole* — they are short enough that there is no
+"elision," and seeing the whole thing is the point. The bodies recur from Chapter 4 by
+design: there we read them to separate the two call layers; here we read them against the
+runtime's published source.
 
 ### Fingerprint 1 — `Py_INCREF`: increment, **no branch**
 
@@ -496,8 +500,11 @@ Across the helper bodies, the same landmarks recur. Train your eye on them:
 
 ## 5. The verified table — ground truth, and what each row's body proves
 
-The output of this whole pass is `evidence/2026-05-28_plt_thunks.tsv`. Its header states
-the methodology and the discipline (`evidence/2026-05-28_plt_thunks.tsv:1-9`, verbatim):
+The output of this whole pass is `evidence/2026-05-28_plt_thunks.tsv` — the same verified
+table Chapter 4 §6 reproduced when it introduced the helper layer; shown here in full
+because it is *this* chapter's deliverable, with each row now backed by the body-to-source
+match above. Its header states the methodology and the discipline
+(`evidence/2026-05-28_plt_thunks.tsv:1-9`, verbatim):
 
 ```text
 # Cython-helper / PLT-thunk address → resolved name.
@@ -744,7 +751,7 @@ stacked here:
 
 The runtime changes; the move does not.
 
-1. **Identify the inlined-helper layer.** After the PLT/import names are resolved, the
+1. **Identify the runtime-helper layer.** After the PLT/import names are resolved, the
    remaining unnamed `FUN_` that are **small, hot, and leaf-ish** are your helper
    candidates. Rank them by call count (most-called first — that is where the ID pays
    off) and by tiny decompile time / line count (the §2 `OK after 0s` signal).
@@ -800,10 +807,13 @@ fingerprint the body, confirm against the runtime's published source, reject on 
   `PyTuple_New(2)` and the next call consumes it (`__Pyx_PyObject_Call2Args`). Fix: read
   the *whole* body, including what happens to the thing it builds, and name the callees
   first.
-- **Trusting `MEDIUM`/`LOW` confidence as a resting place.** The earlier 13-entry table
-  carried "4 MEDIUM, 1 LOW" labels (`deliverables/prtouch_v3.md:460`); those soft labels
-  were where the errors hid. The fix was to drive every one to `CONFIRMED`-by-body or
-  reject it — confidence tiers are a to-do list, not an answer.
+- **Trusting `MEDIUM`/`LOW` confidence as a resting place.** `MEDIUM`/`LOW` are *not*
+  part of this book's evidence-grade vocabulary (CONFIRMED / INFERRED / HYPOTHESIS /
+  CORRECTED / RESOLVED / DEFERRED); they were the earlier, ad-hoc confidence tiers the
+  project used before the grades were standardized. The earlier 13-entry table carried
+  "4 MEDIUM, 1 LOW" labels (`deliverables/prtouch_v3.md:460`), and those soft labels were
+  exactly where the errors hid. The fix was to drive every one to `CONFIRMED`-by-body or
+  reject it — an ad-hoc confidence tier is a to-do list, not a grade.
 
 ---
 

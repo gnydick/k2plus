@@ -32,15 +32,16 @@ The transferable principle: **a variable's name is constant but its meaning is n
 This is the single most dangerous property of large numerical functions, because every
 other reading instinct you have is built on the assumption that a name denotes one thing.
 At 56 lines that assumption is safe. At 10,000 lines it is false, and believing it
-produces confident, wrong reconstructions. The previous chapter's giant-function note put
-it bluntly:
+produces confident, wrong reconstructions. State the principle this chapter is built on
+bluntly:
 
 > "A value named `local_1f8` at line 4000 is not the same logical quantity it was at line
 > 800. This is exactly what defeated a *numeric* reproduction of `get_bst_time` … the
 > multi-stage in-place rewriting of the sample buffer is faithful only if you replay every
 > stage in order."
 >
-> Source: `course/09_giant_functions.md:64-69`
+> (The `get_bst_time` numeric-reproduction limit this paraphrases is recorded in the repo
+> at `scratch/transcriptions/workflow_findings_2026-05-28.md:229-235`.)
 
 The defensive technique is **staging**:
 
@@ -272,8 +273,9 @@ the loop that follows (the spec's L5886 loop).
 > errors the adversarial verifier caught and **corrected** in the first-pass extraction.
 > The deliverable flags it: the de-rotation formula is recorded as
 > "`val = round(mean,0)*sin(-θ) + round(p,0)*cos(-θ)`, **sin/cos verifier-corrected**"
-> (`deliverables/prtouch_v3.md:655`). The lesson from Chapter 1's pitfall list and
-> `course/09_giant_functions.md:73-77` ("Don't trust your own summary") is concrete here:
+> (`deliverables/prtouch_v3.md:655`). The "don't trust your own summary" principle —
+> Chapter 1's pitfall list, and the adversarial-verification discipline of RE Masters
+> Ch. 3 — is concrete here:
 > a one-character swap of which factor gets `sin` versus `cos` survives a casual read and
 > is only caught by a second pass reading the indexing/operand order. The spec's other
 > first-pass corrections were recorded the same way: it is **argmin** not argmax, there is
@@ -496,8 +498,9 @@ if the firmware happened to dump the stage-1 buffer, numeric reproduction flips 
 - **Trusting your first-pass term assignment in the rotation.** Which factor gets `sin(−θ)`
   vs `cos(−θ)` was a first-pass error the verifier corrected (`prtouch_v3.md:655`). Symptom:
   a plausible-looking rotation that's transposed. Fix: a second reader (or a second pass)
-  reads the operand order at L5672/L5751 against the loop body, exactly as
-  `course/09_giant_functions.md:73-77` ("Don't trust your own summary") prescribes.
+  reads the operand order at L5672/L5751 against the loop body, exactly as the
+  "don't trust your own summary" / adversarial-verification discipline (RE Masters Ch. 3)
+  prescribes.
 
 - **Mistaking the Cython error lattice for algorithm.** The nested `if (… == 0x0) { local_b4
   = 0x2a3c; … }` blocks (§3) are exception propagation, not computation — `local_b4` is a

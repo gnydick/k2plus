@@ -73,6 +73,10 @@ This single `file` command is the fork in the road:
   Ghidra/`strings` job (Chapters 5+).
 ```
 
+The "(Chapters 5+)" there is the **source-note** numbering (`course/05_cython_so`), not
+this volume's: in published RE 301 the Ghidra/`strings` work begins at **Chapter 2**
+(headless Ghidra) and the name/thunk recovery runs through **Chapters 3–5**.
+
 That is the entire chapter in two bullets. The rest is *learning to trust it* — proving
 to yourself, on the real bytes, that each diagnostic means what it claims, so that when
 you meet an artifact whose extension is a lie (renamed, embedded, or stripped of its

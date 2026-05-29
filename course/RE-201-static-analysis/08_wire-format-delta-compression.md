@@ -725,8 +725,9 @@ You have the writer and its siblings
 > **Checkpoint:** you can now take a response the dict only typed as "blobs," find the MCU
 > *writer* that fills them, read a 38-line delta-compressor into a complete grammar (sentinel
 > skip, zero baseline, four magnitude buckets, 2-bit tile codes packed 4-per-byte, size-`0x29`
-> flush), and write a decoder you validate against the device's own reader. Next chapter moves
-> from one subsystem's wire format to the host side that *consumes* it — and from this
-> volume's "read the bytes" into RE 301's "the host code is stripped, recover its names
-> first" — closing the loop between the MCU writer you just reversed and the
-> `PrtouchApax._handle_resault` reader that unzips these very streams.
+> flush), and write a decoder you validate against the device's own reader. Next chapter (Ch. 9)
+> stays on the MCU and reads the *same* objects' task loops from a different angle: how the
+> nozzle MCU's `pres` and the main MCU's `step` coordinate over a single shared GPIO — a
+> cross-MCU hardware handshake that takes the host out of the timing-critical path. (The hand-
+> off to the *stripped host side* that consumes these streams — and RE 301's name-recovery
+> discipline — comes at the close of the volume, in Ch. 12.)

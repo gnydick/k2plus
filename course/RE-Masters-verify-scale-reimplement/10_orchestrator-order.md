@@ -14,8 +14,10 @@
 ## 1. Concept
 
 When you re-implement a proprietary subsystem on a clean host, the instinct (and the
-right instinct — see Vol 401 ch.11 on re-implementation discipline) is to **decompose**:
-turn one giant inline routine into several small, independent, opt-in modules. Each
+right instinct — see this volume's Chapter 7, Mirror Upstream, for the re-implementation
+discipline, with RE-401 ch.12 the spec-vs-port-divergence bridge that leads into it) is
+to **decompose**: turn one giant inline routine into several small, independent, opt-in
+modules. Each
 module does one thing, can be enabled or disabled in config, and wraps a single upstream
 hook. That is good engineering — but it hides a contract you signed without reading.
 
@@ -75,8 +77,9 @@ buffer size exceeded" after ~859 s, and the annotated `.c` you're reading exists
 because it was re-run with `setMaxPayloadMBytes(512)` via
 `ghidra_scripts/DumpThunksAndRetryDecomp.java` (`deliverables/prtouch_v3.md:522-526`).
 
-You cannot read it top to bottom. Even the multi-agent extraction machinery from ch.10's
-sibling chapters **failed** on it — the findings doc says so plainly
+You cannot read it top to bottom. Even the multi-agent extraction machinery from
+Chapters 4–5 (the verification pipeline and the mega-function carving) **failed** on it —
+the findings doc says so plainly
 (`scratch/transcriptions/workflow_findings_2026-05-28.md:178-182`):
 
 ```text
@@ -87,12 +90,15 @@ Real method calls are attribute lookups (`__Pyx_GetAttrStr(self, "name")`), not
 direct `FUN_` calls — only the nested-local closures call directly.
 ```
 
-Read that last sentence twice, because it is the lever the whole chapter turns on. In
-Cython-compiled host code, **a Python method call `self.foo(...)` does not compile to a
-direct `FUN_xxxx` call.** It compiles to an *attribute lookup* — `__Pyx_GetAttrStr(self,
-"foo")` — followed by a call of whatever that lookup returned. And thanks to the
-name-recovery work from RE-301 ch.3, the string argument is *already annotated inline* in
-the decomp. So every method invocation in this 32k-line monster is a grep-able,
+Read that last sentence twice, because it is the lever the whole chapter turns on. Chapter
+5 §6–§7 established *why* this orchestrator defeats blind slicing and how the
+line-ordered call-site grep recovers its sequence instead — including the same
+`__Pyx_GetAttrStr(self, DAT_/*=name*/)` fingerprint and the same "agents couldn't
+summarize 5.5k-line blind chunks" failure. We take that recovered order as *input* here.
+In brief: in Cython-compiled host code a Python method call `self.foo(...)` compiles not to
+a direct `FUN_xxxx` call but to an *attribute lookup* — `__Pyx_GetAttrStr(self, "foo")` —
+and thanks to the name-recovery work from RE-301 ch.3, the string argument is *already
+annotated inline*. So every method invocation in this 32k-line monster is a grep-able,
 line-located event of the exact form:
 
 ```c
@@ -261,6 +267,11 @@ splits these stages into **two independent, opt-in extras**:
 
 Neither extra knows the other exists. There is no line in either that says "run me after
 the other one." So how is the order preserved? **By which upstream hook each one wraps.**
+(The monkeypatch-wrap *mechanics* themselves — saving the bound method, the late-binding
+install, and the pre- vs post-wrap choice dictated by what state the port needs — are
+established in Chapter 7 §3–§4; here we are after one thing only: how the *fire order* of
+those wraps reproduces the monolith's sequence. The wrap bodies are quoted below as the
+order-bearing evidence, not re-derived.)
 
 The outlier extra wraps `bmc.probe_finalize` — the upstream callback that fires *when the
 probed matrix has just been built*. Its own header documents both the hook and the timing

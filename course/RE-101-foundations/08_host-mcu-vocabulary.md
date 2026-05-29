@@ -12,11 +12,12 @@
 
 ## 1. Objective restated
 
-A previous chapter (Ch. 3, *Read the readable layer first*) made the case that on a Klipper
-printer the readable layer is the host Python in `klippy/extras/`, and that you should mine
-it before ever opening a disassembler. This chapter is the *specific, mechanical* payoff of
-that advice for one of the hardest things to recover later: **the wire protocol between the
-two processors.**
+Ch. 6 (*Read the readable layer first*) made the case that on a Klipper printer the
+readable layer is the host Python in `klippy/extras/`, and that you should mine it before
+ever opening a disassembler; Ch. 7 then enumerated the operator-facing commands from the
+`register_command` idiom. This chapter turns that same readable-layer habit to a harder
+target — the *specific, mechanical* payoff for one of the hardest things to recover later:
+**the wire protocol between the two processors.**
 
 The K2 Plus is a split device. A Linux host (the Allwinner T113 running OpenWrt) runs the
 Python; one or more **GD32F303** microcontrollers run compiled C firmware and own the
@@ -79,9 +80,9 @@ its paired reply in a single line. We'll see it commented-out in the worked exam
 
 **The cautionary half — read this before you grep anything.** The four strings in the snippet
 above (`query_cs1237`, `config_cs1237`, `cs1237_data`) are **not Creality's command names.**
-They come from *our own mainline re-implementation*, shown in Ch. 3 only because it is clean
-readable host code. The project flags this explicitly — verbatim from
-`course/03_python_host_side.md:31-36`:
+They come from *our own mainline re-implementation*, shown in source note 03
+(`course/03_python_host_side.md`) only because it is clean readable host code. The project
+flags this explicitly — verbatim from `course/03_python_host_side.md:31-36`:
 
 ```text
    > The names above (`query_cs1237`, …) are from *our mainline re-implementation*,
@@ -91,6 +92,11 @@ readable host code. The project flags this explicitly — verbatim from
    > Ch. 4, and Ch. 4 also tells the cautionary tale of mistaking the port's names
    > for the firmware's.
 ```
+
+(The verbatim source note above numbers the MCU data dictionary as "Ch. 4" in the casual
+00–13 source-note layer; in this RE-101 volume that material is **Ch. 9** — *The MCU's Own
+Dictionary* — and the cautionary tale of mistaking the port's names for the firmware's is
+§6 of this chapter.)
 
 This is anti-fabrication rule #4 (Ch. 1, §3) in its native habitat. A name you read in code
 *you wrote* is a class-③ source for *your port's* behavior — never a class-① fact about the
@@ -422,7 +428,8 @@ job* (read a load cell):
 
 - From v1 `hx711s.py` (this chapter): `config_hx711s`, `add_hx711s`, `query_hx711s`,
   `result_hx711s`, `debug_hx711s`.
-- From the mainline port snippet in Ch. 3: `config_cs1237`, `query_cs1237`, `cs1237_data`.
+- From the mainline port snippet in source note 03 (quoted in §2): `config_cs1237`,
+  `query_cs1237`, `cs1237_data`.
 - From the v3 firmware's own dictionary (`deliverables/prtouch_v3.md:111-134`):
   `config_prtouch_pres`, `start_prtouch_pres`, `stop_prtouch_pres`, `read_prtouch_pres`, and
   the `resault_prtouch_pres` response.
@@ -562,7 +569,7 @@ oracle) — the same five-class evidence ladder from Ch. 1.
 - **Assuming the right generation.** Symptom: you grep the v3 binary for `result_hx711s` and find
   nothing, concluding the host code was wrong. Fix: v1 used the HX711 (`*_hx711s`); v3 uses the
   CS1237 (`*_prtouch_pres`). Read the vocabulary from the *generation that ships on the target*
-  (Ch. 3's "read the old version" trick is for *structure*, not for the exact names).
+  (Ch. 11's "read the old version" trick is for *structure*, not for the exact names).
 - **Ignoring the `oid` routing field.** Symptom: you can't explain why every command and response
   starts with `oid`. Fix: it's the per-instance object id from `create_oid()`; it's how the MCU
   routes a message to the right driver instance, and it's the first field of nearly every wire

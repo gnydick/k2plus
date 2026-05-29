@@ -478,4 +478,6 @@ the bench-validation plan, and the deliverable.
 > digit over the whole population — while stating plainly that the **internal numeric path
 > remains bracketed, not reproduced.** Different sources close different gaps; this chapter
 > was the one where the device records the answer you couldn't compute, and you learned to
-> take exactly as much from it as it actually gives.
+> take exactly as much from it as it actually gives. Next: stepping back from individual
+> closures to the discipline that files *every* residual — verified, deferred, undetermined —
+> into a precise taxonomy of unknown.

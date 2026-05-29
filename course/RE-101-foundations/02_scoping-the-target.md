@@ -249,7 +249,9 @@ line restates Chapter 1's evidence rule: the *output* is replicated behavior, bu
 *currency* throughout is evidence-anchored understanding — every claim tied to a file.)
 
 Now the landmark that proves the host-side entry point exists and is small enough to
-scope around. The entire readable host loader is **19 lines**. Verbatim, the whole file
+scope around. The entire readable host loader is the **~18-line loader** the deliverable
+counts (its last content is at line 17; the file ends at line 19 with the trailing
+`return`). Verbatim, the whole file
 `rootfs/usr/share/klipper/klippy/extras/prtouch_v3.py`:
 
 ```python
@@ -282,7 +284,7 @@ This tiny file is a scoping goldmine. Walk it line by line:
 - **`prtouch = prtouch_v3_wrapper.PRTouchEndstopWrapper(config)` (line 15)** — the class
   that *is* the subsystem on the host side. Note the import on line 11:
   `from . import prtouch_v3_wrapper`. The real logic isn't in this file — it's in the
-  `prtouch_v3_wrapper` module, which on disk is the compiled `.so`. **This 19-line file is
+  `prtouch_v3_wrapper` module, which on disk is the compiled `.so`. **This ~18-line file is
   the proof that the readable layer is a shell and the work is behind a Cython wall.** That
   single observation sets up the entire back half of the book (Volumes 301–401), and you
   derived it from the loader, not by staring at the binary.
@@ -404,7 +406,7 @@ sections, **before** any deep tooling.
    not a look-alike sibling (the F008 config selection, `deliverables/prtouch_v3.md:44`).
 5. **Find the entry point and prove it's a shell or the real thing.** The readable loader
    tells you where the host work *starts* and whether the logic is in front of you or
-   behind a compiled wall (the 19-line `prtouch_v3.py` proving the work is in the `.so`).
+   behind a compiled wall (the ~18-line `prtouch_v3.py` proving the work is in the `.so`).
 6. **Fix one goal with a checkable end-state.** Choose **replicate** (re-implement on an
    open base; done = behavior reproduced and verifiable) or **safely replace** (understand
    enough to swap/disable without bricking; done = the swap criteria are met). Write the
@@ -432,7 +434,7 @@ parts — **layers, one subsystem, a checkable goal** — never change.
   `.so`, or `uncompyle6` on bare-metal `.o`. Fix: tag each artifact with its lens in the
   scope (step 4). A Cython `.so` is a *stripped native ELF*, not bytecode — its layer
   dictates Ghidra + the Volume 301 method, not a Python decompiler.
-- **Mistaking the loader for the logic.** Symptom: you read the 19-line `prtouch_v3.py`,
+- **Mistaking the loader for the logic.** Symptom: you read the ~18-line `prtouch_v3.py`,
   see `add_object`, and think you understand the subsystem. Fix: the loader proves *where*
   the logic is (`prtouch_v3_wrapper`), not *what* it does. Treat a thin loader as a signpost
   to the compiled wall, not the destination.
@@ -480,6 +482,6 @@ Use only files already in the repo; do not flash or command the device.
 > **Checkpoint.** You can now write a one-page scope that names the hardware layers and
 > their division of labor, isolates a single bounded subsystem, lists one artifact per
 > layer with the right tooling lens, and fixes a checkable goal. You proved the host entry
-> point from a 19-line loader and read MCU ownership straight out of config text — both
-> *before* opening a binary. Next chapter: getting the artifacts — unpacking the firmware
-> image and triaging file types so you actually have those per-layer files in hand.
+> point from an ~18-line loader and read MCU ownership straight out of config text — both
+> *before* opening a binary. Next chapter: unpacking the firmware image into a browsable
+> file tree (file-type triage follows in Ch. 5).

@@ -14,10 +14,10 @@
 
 ## 1. Concept — generations leak through their loaders
 
-Chapter 3 of the source notes stated the cardinal rule: **read the host side first**,
-because the readable layer (Klipper's `klippy/extras/` Python) hands you the public
-surface and the host↔MCU vocabulary for free, *before* you ever open a disassembler.
-This chapter is the sharpest special case of that rule.
+The source note `course/03_python_host_side.md` stated the cardinal rule — **read the host
+side first** — because the readable layer (Klipper's `klippy/extras/` Python) hands you the
+public surface and the host↔MCU vocabulary for free, *before* you ever open a disassembler
+(the rule deepened in Ch. 6). This chapter is the sharpest special case of that rule.
 
 Here is the failure mode it defends against. You open the image, you find the subsystem
 you care about, and it's a stripped, position-independent `.so` — every function is
@@ -69,8 +69,9 @@ Three disciplines make this trick honest rather than wishful:
 ## 2. The three loaders, side by side
 
 The K2 Plus ships **three generations** of Creality's `prtouch` load-cell bed-probe
-subsystem in one image, in `rootfs/usr/share/klipper/klippy/extras/`. Here is the
-ground-truth directory listing — note the file *sizes*, which are the first signal:
+subsystem in one image, in `rootfs/usr/share/klipper/klippy/extras/`. This is the same
+nine-file family triaged by type in Ch. 5 §2; here we re-list it to read the *sizes* as
+the first signal of the protection split — note them, since they classify the loaders:
 
 ```text
 $ ls -la rootfs/usr/share/klipper/klippy/extras/ | grep -i prtouch
@@ -179,8 +180,10 @@ Two more things to harvest from this 26-line file before moving on:
 
 ### 2c. v3 — `prtouch_v3.py` — the thin shim to native code (the protected target)
 
-`prtouch_v3.py` is **18 lines** (and 631 bytes on disk). In full,
-`rootfs/usr/share/klipper/klippy/extras/prtouch_v3.py:1-19`:
+`prtouch_v3.py` is the **18-line** shim (631 bytes on disk; last content at line 17, file
+ends at line 19 with the trailing `return`) — the same shim read in full in Ch. 3 §4a,
+shown again here because classifying the v3 loader is this section's job
+(`rootfs/usr/share/klipper/klippy/extras/prtouch_v3.py:1-19`):
 
 ```python
 # prtouch support
@@ -274,8 +277,8 @@ context, `rootfs/usr/share/klipper/klippy/extras/prtouch.py:113-117`:
         self.obj.gcode.register_command('MEASURE_GAP_TEST', self.cmd_MEASURE_GAP_TEST, desc=self.cmd_MEASURE_GAP_TEST_help)
 ```
 
-That is the *public surface* trick from Chapter 3 (`gcode.register_command(...)` is the
-idiom). The command's handler is a few hundred lines down,
+That is the *public surface* trick from Chapter 7 (`gcode.register_command(...)` is the
+idiom, detailed in Ch. 7 and Ch. 8). The command's handler is a few hundred lines down,
 `rootfs/usr/share/klipper/klippy/extras/prtouch.py:793-800`:
 
 ```python
@@ -612,7 +615,8 @@ Use only files already in this repo; do not flash or command the device.
 > in a single image, classify each generation's loader (plain / selector / shim), confirm
 > which one is *live* from the shipped config, and mine the readable sibling — here
 > `prtouch.py`'s 818 lines — as a Rosetta Stone for the stripped one, with the carry-
-> forward kept honestly as HYPOTHESIS. Next volume (RE 301) climbs the wall the shim hides
-> behind: telling `.pyc` from native, driving Ghidra headlessly, and recovering the names
-> the `.so` only kept as string-table entries — turning that `cmd_NOZZLE_CLEAR` literal
-> back into a function you can read.
+> forward kept honestly as HYPOTHESIS. Turning that `cmd_NOZZLE_CLEAR` literal back into a
+> function you can read is eventually RE 301's job — but first, two more RE-101 chapters
+> close out the readable-layer pass: the silent first-contact gotchas (Ch. 12) and the
+> synthesis map (Ch. 13). Next chapter: the two gotchas — address spaces and text encoding
+> — that corrupt findings silently before we assemble the first-contact map.

@@ -43,11 +43,18 @@ byte-level reading into a behaviour-level fact you need a second witness from a
 The skill is not the cleverness of any one reading; it is the **bookkeeping**. Three
 habits, enforced on every claim:
 
-1. **Tag the confidence.** CONFIRMED (≥2 independent sources agree) or HYPOTHESIS
-   (single source). The project's own transcription notes use exactly this binary
-   convention — "CONFIRMED = both agents agree + line-cited; INFERRED = structure
-   confirmed, exact constant/semantic not byte-verified"
-   (`scratch/transcriptions/workflow_findings_2026-05-28.md:9-11`).
+1. **Tag the confidence.** The project's canonical grade vocabulary is exactly six labels:
+   **CONFIRMED** (≥2 independent sources agree), **INFERRED** (structure confirmed, exact
+   constant/semantic not byte-verified), **HYPOTHESIS** (a single source), **CORRECTED** (a
+   prior reading overturned by new evidence), **RESOLVED** (an item that was open and is now
+   closed with a cited answer), and **DEFERRED** (deliberately not pursued on this pass).
+   This chapter foregrounds the CONFIRMED ↔ HYPOTHESIS axis because it is the one that
+   separates fact from guess; the others record *history and intent*. The project's own
+   transcription notes use exactly this convention — "CONFIRMED = both agents agree +
+   line-cited; INFERRED = structure confirmed, exact constant/semantic not byte-verified"
+   (`scratch/transcriptions/workflow_findings_2026-05-28.md:9-11`). (Compound labels you'll
+   see in deliverables — "PARTIALLY RESOLVED" — are just RESOLVED on one facet with a
+   residual HYPOTHESIS on another, as §8 shows.)
 2. **Cite the evidence file inline**, with a line range, next to the claim — so a
    reviewer can re-open the byte you read. The deliverable does this with a one-letter
    *evidence key* (`[GH]`, `[DS]`, `[CFG]`, …) defined once at the top
@@ -94,9 +101,11 @@ could not disagree, because one was a copy of the other. The illusion of confirm
 came entirely from the names appearing in two files. The genuinely independent source —
 the MCU's own data dictionary, which the firmware build emits and the host consumes —
 had never been consulted; when it finally was, it showed the real command family is
-`config_prtouch_pres` / `start_prtouch_pres` / `read_prtouch_pres`
-(`course/04_mcu_and_cs1237.md:18-28`), with no `cs1237` sensor at all. The re-impl names
-were a hypothesis wearing a CONFIRMED badge.
+`config_prtouch_pres` / `start_prtouch_pres` / `read_prtouch_pres`, with no `cs1237`
+sensor at all. (This same correction is retold against the published dict in Ch. 4 §3's
+golden-rule callout, `04_klipper-data-dict.md:292-303`; the verbatim CORRECTION block
+above is preserved from the source notes, `course/04_mcu_and_cs1237.md`.) The re-impl
+names were a hypothesis wearing a CONFIRMED badge.
 
 The fix is procedural, not cleverness: **a claim's two sources must come from two
 different production processes.** The decompiler and the datasheet were produced by
@@ -211,7 +220,10 @@ is the payload — and *that* byte is the subject of §5.
 
 Source #1 above is the *register-write* path. The everyday path is the **sample read**,
 and it carries its own CONFIRMED claim — "a normal read is 27 SCK pulses" — that again
-needs two lanes. Here is the read loop, verbatim:
+needs two lanes. Ch. 7 §2 read this loop's *geometry* in full (the 24 + 3 clock split, the
+`>> 3`, the bit-23 sign-extend); here we re-read it through the *grading* lens, tagging each
+landmark as a byte-level fact (one lane) or a behaviour fact (needs two). The read loop,
+verbatim:
 
 ```c
   if (pr_pres.use_adcx == 0) {
@@ -521,7 +533,8 @@ An RE writeup with an empty Unknowns is making the §2 mistake at document scale
 total coverage it did not earn. A *non-empty* Unknowns with confidence verbs is the
 deliverable telling the truth about its own edges. The capstone exercise (§11) ends by
 asking you to take one of these and propose the experiment that would close it — the
-hand-off from RE 201's static discipline to RE PhD's bench design.
+hand-off from RE 201's static discipline to RE PhD's bench design (RE PhD ch.2, designing
+an experiment that isolates one variable).
 
 ---
 
@@ -584,8 +597,10 @@ The target changes; the bookkeeping does not. To grade static claims on *any* bi
    immediate is `0x1b`" is one lane (decomp). "The chip clocks 27 times" is a behaviour
    claim that needs a second lane (datasheet/protocol). Never let a byte reading silently
    become a behaviour fact.
-3. **Tag confidence, granularly.** CONFIRMED (≥2 independent lanes, same question),
-   INFERRED (structure confirmed, exact constant not byte-pinned), HYPOTHESIS (one lane).
+3. **Tag confidence, granularly.** Use the six canonical grades and nothing else:
+   CONFIRMED (≥2 independent lanes, same question), INFERRED (structure confirmed, exact
+   constant not byte-pinned), HYPOTHESIS (one lane), CORRECTED (a prior reading overturned),
+   RESOLVED (an open item now closed with a citation), DEFERRED (intentionally not pursued).
    Use INFERRED freely — it is more honest than rounding up or down.
 4. **Audit independence and question-match.** Before tallying, ask of each pair: *were
    these produced by different processes?* (kills the §2 copy-of-itself trap) and *do they
@@ -623,8 +638,9 @@ every target.
   Fix: keep the tick count and the millisecond gloss as *separate* claims with separate
   citations.
 - **Internal consistency mistaken for confirmation.** Symptom: a layout/encoding "looks
-  fine in isolation" (the buggy [6:5]/[4:3] cfg layout, `course/04_mcu_and_cs1237.md:99`)
-  and never gets tested against a real value. Fix: find a deployed/observed value that
+  fine in isolation" (the buggy [6:5]/[4:3] cfg layout — corrected in Ch. 6 §5 and
+  `mainline_klipper/docs/cs1237_protocol.md:43-47`) and never gets tested against a real
+  value. Fix: find a deployed/observed value that
   *could* contradict it (`0x3C`, `0x2C`, `0x38`) and check all of them at once.
 - **All-or-nothing tagging.** Symptom: a claim whose *structure* is solid but whose *exact
   constant* is a guess gets stamped CONFIRMED (or discarded entirely). Fix: use INFERRED
@@ -659,7 +675,8 @@ You have the deliverable, the evidence decomp, the protocol doc, and the workflo
 3. **Re-run the §5 tie-break by hand.** Take the wrong layout (SPEED@[6:5], PGA@[4:3]) and
    compute what byte it would emit for 1280 SPS / gain 128. Show it is `0x78`, and show
    that `0x78` is inconsistent with the *observed* `0x3C` — i.e. the measurement, not the
-   reading, settles the layout (`course/04_mcu_and_cs1237.md:99-110`).
+   reading, settles the layout (the corrected layout is in `mainline_klipper/docs/cs1237_protocol.md:43-47`,
+   walked through in Ch. 6 §5).
 4. **Close one Unknown.** Pick an item from `deliverables/prtouch_v3.md:410-471`
    (`CUT_CONT` is a good one — currently HYPOTHESIS,
    `deliverables/prtouch_v3.md:441-444`) and **propose the bench experiment** that would
@@ -673,6 +690,6 @@ You have the deliverable, the evidence decomp, the protocol doc, and the workflo
 > cite the file that backs each one, distinguish independent lanes from copies and
 > right-question sources from wrong-question ones, let a measured value overrule a plausible
 > reading, and end every writeup with a non-empty Unknowns. This is the bridge out of
-> RE 201: the *bench experiments* that close those Unknowns are RE PhD (ch.12), and the
-> *re-implementation that matches byte-for-byte* — the strongest second lane of all — is
-> RE Masters.
+> RE 201: the *bench experiments* that close those Unknowns are RE PhD (ch.2, designing an
+> experiment that isolates one variable), and the *re-implementation that matches
+> byte-for-byte* — the strongest second lane of all — is RE Masters.

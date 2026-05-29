@@ -14,9 +14,10 @@
 
 In Chapter 1 you fixed the **frame** of a giant function (boundary, declaration wall,
 epilogue) so a line number means something. In Chapters 2–3 you navigated the body by
-landmarks and followed indirection. This chapter is about reading the **arithmetic** at
-those landmarks — because once you find the line that computes the thing you care about,
-you still have to recover *what it computes*, and Cython does not make that easy.
+landmarks (the string-and-call table of contents) and turned that outline into a
+line-ordered call graph. This chapter is about reading the **arithmetic** at those
+landmarks — because once you find the line that computes the thing you care about, you
+still have to recover *what it computes*, and Cython does not make that easy.
 
 Cython does not emit `a + b`. CPython numbers are heap objects, so `a + b` on two Python
 floats compiles to a C call into the CPython number protocol:
@@ -405,7 +406,7 @@ clamp `<`), and `DAT_0015db10` (the `**`). The naïve hope is "read the IEEE byt
 `DAT_` address." Try it, and you learn the first hard lesson of boxed arithmetic.
 
 Translate the Ghidra addresses to ELF vaddrs (subtract the `+0x10000` rebase from
-RE 301 ch3 §7) and ask which section they live in. The `v2f`-style scan from that chapter,
+RE 301 Ch. 3 §7) and ask which section they live in. The `v2f`-style scan from that chapter,
 applied to the section headers of the `.so`:
 
 ```text
@@ -627,5 +628,6 @@ and the verified notes in `scratch/transcriptions/workflow_findings_2026-05-28.m
 > and refcount noise — and recover the exact expression the Python source wrote, operators
 > and all, by threading the temporaries into a tree and resolving each boxed constant at the
 > right confidence level. The midpoint of a 27,874-line bisection is now one legible line.
-> Next: following the same expressions across **vtables and method tables** to the hidden
-> implementation that consumes them.
+> Next: the **attribute and item idioms** — `__Pyx_GetAttrStr` / `SetAttrStr` /
+> `GetItemInt` — that name the operands those expressions read and write, recovering the
+> object's field layout and the direction of every access.

@@ -17,11 +17,15 @@
 
 By this point in the volume you have climbed the authority ladder (Ch. 1), isolated one
 variable (Ch. 2), read a dependent variable out of a noisy log (Ch. 3), refuted your own
-story (Ch. 4), bounded the truth after that refutation (Ch. 5), and escalated a stimulus
-until even the escalation ran out (Ch. 6). Every one of those chapters ended somewhere.
-Some ended at CONFIRMED. One — `high_low_temp_leveling` — ended at UNDETERMINED. The
-question this chapter answers is: **how do you write down all of those endpoints in a
-single section a reader can trust?**
+story (Ch. 4), bounded the truth after that refutation (Ch. 5), escalated a stimulus until
+even the escalation ran out (Ch. 6), severed a correlation from a cause with a decisive
+toggle (Ch. 7), let one logged field overturn a tested algorithm (Ch. 8), hit the
+numeric-reproduction wall and marked it `DEFERRED` (Ch. 9), and closed an uncomputable
+output's *meaning* against a second source (Ch. 10). Every one of those chapters ended
+somewhere. Some ended at CONFIRMED; one at `DEFERRED`; one — `high_low_temp_leveling` —
+at UNDETERMINED. The Ch. 10 closures are exactly the "recovered + verified" bucket this
+chapter opens with. The question this chapter answers is: **how do you write down all of
+those endpoints in a single section a reader can trust?**
 
 The amateur answer is a "TODO" or "Future work" list: a flat bullet list of things that
 are vaguely unfinished, with no indication of *why* each is unfinished or *what* would
@@ -188,7 +192,8 @@ RESOLVED entry (`deliverables/prtouch_v3.md:711-720`):
 ```
 
 The second source for `get_regional_cal_data` is the **live print log** — and notice it
-did not merely *agree*, it *corrected* the port. From the same entry
+did not merely *agree*, it *corrected* the port (the grid-snap discrimination is Ch. 8's
+whole arc; filed here as recovered + verified). From the same entry
 (`deliverables/prtouch_v3.md:722-728`):
 
 ```text
@@ -220,10 +225,11 @@ output with more arithmetic, but you have **not** done so. One source (the decom
 you the shape; no second source has yet pinned the numbers. The residual is *bounded*: you
 know precisely what is missing (the arithmetic) and that nothing structural is in doubt.
 
-**The member — `get_bst_time`.** The taxonomy's entry is a single deliberate sentence:
-"Recovered shape, numeric repro deferred — `get_bst_time`. Honest, bounded." The
-deliverable's residual line for it shows exactly what "shape recovered, numbers deferred"
-means in practice (`deliverables/prtouch_v3.md:555-567`):
+**The member — `get_bst_time`.** Ch. 9 told this residual's whole story (the in-place-mutation
+plateau, 2/380, the cost/benefit decline); here we only *file* it. The taxonomy's entry is a
+single deliberate sentence: "Recovered shape, numeric repro deferred — `get_bst_time`. Honest,
+bounded." The deliverable's residual line for it shows exactly what "shape recovered, numbers
+deferred" means in practice (`deliverables/prtouch_v3.md:555-567`):
 
 ```text
    Residual: line-by-line transcription of the remaining huge impls (`get_bst_time` arith,
@@ -345,8 +351,10 @@ by trying harder with either one. You file the residual here and you write **exa
 it is NOT**, with the evidence for each negation.
 
 **The member — `high_low_temp_leveling`.** This is the residual the entire PhD volume was
-built around (Chapters 1, 4, 5, 6 each took one act of its arc). The taxonomy's entry
-gives the four-act history in full (`course/13_deep_transcription_limits.md:187-197`):
+built around — Ch. 1 (ladder), Ch. 4 (refute the two-temp story), Ch. 5 (bound it), Ch. 6
+(escalate cold→hot), and Ch. 7 (the decisive toggle that produced `[5,3,6,4]`) each took one
+act of its arc; the job *here* is only to file the endpoint, not re-run it. The taxonomy's
+entry gives the four-act history in full (`course/13_deep_transcription_limits.md:187-197`):
 
 ```text
 - **Role still undetermined after three bench tests — and that's the honest answer** —
@@ -683,4 +691,6 @@ You have the deliverable (`deliverables/prtouch_v3.md`), the bench validation pl
 > anti-fabrication rule: a precise unknown is a contribution; a confident fabrication is
 > damage. This is the honest endpoint the whole volume was climbing toward — the
 > deliverable's `Unknowns` section is not where the work ran out, it is where the work
-> earned the reader's trust.
+> earned the reader's trust. Next, the final chapter folds these six categories into the
+> three frontiers — KNOWN / DEFERRED / OUT-OF-REACH — and names the channel boundary that
+> separates them.

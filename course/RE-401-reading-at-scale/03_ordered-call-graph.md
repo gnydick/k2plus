@@ -79,10 +79,10 @@ Notice three things this five-line preamble does, all of which you will reproduc
 - **It states the method.** "call-site grep on the annotated decomp." Not intuition —
   a mechanical scan for the named landmarks (the RE 301 / Ch. 2 annotations) across the
   one file. Reproducible.
-- **It states why the *better* method failed.** The Masters-level play (Vol. RE Masters,
-  `10_multiagent`) was to fan the function out to multiple agents and have them summarize
-  chunks; it *failed here* because 5.5k-line blind chunks are not summarizable without
-  the frame. So the author **fell back** to the solo line-order scan and *said so*. The
+- **It states why the *better* method failed.** The Masters-level play (RE Masters Ch. 5,
+  carving a mega-function into agent-readable work units) was to fan the function out to
+  multiple agents and have them summarize chunks; it *failed here* because 5.5k-line blind
+  chunks are not summarizable without the frame. So the author **fell back** to the solo line-order scan and *said so*. The
   caveat is not hand-wringing; it is a record of which tool was used and which was
   abandoned.
 - **It pre-states the two hard truths from §1** — "deep-nested-branch order may differ
@@ -184,10 +184,10 @@ this method? Because it was decompiled separately, and its own qualname literal 
 The **dotted qualname** is the proof: `…PRTouchEndstopWrapper.cmd_BED_MESH_CALIBRATE.get_regional_cal_data`
 — the `cmd_BED_MESH_CALIBRATE.` segment in the middle means this function is *lexically
 nested inside* the calibrate handler. That is precisely the class of call that compiles
-to a direct `FUN_` edge. (RE 301 Ch. 1 §2 met this exact pattern at the *wrapper* level —
-the `__pyx_pw` arg-parser tail-calling the impl by a computed address; here it's the
-*closure* level, but the tell is the same: a `FUN_`/computed address with no attribute
-lookup in front of it.)
+to a direct `FUN_` edge. (RE 301 Ch. 3 §2 met this exact pattern at the *wrapper* level —
+landmark #7, the `__pyx_pw` arg-parser tail-calling the impl by a computed address; here
+it's the *closure* level, but the tell is the same: a `FUN_`/computed address with no
+attribute lookup in front of it.)
 
 So the classification rule, stated mechanically:
 
@@ -574,6 +574,6 @@ and the closure dump
 > in which every step is cited, every edge is classified as method dispatch or direct
 > closure call, the load-bearing orderings are named, and the artifact ships with — and the
 > derived code encodes — the one honest caveat that line-order alone cannot retire. Next
-> chapter: following the *indirection* itself — from the `PyMethodDef` table through the
-> `__pyx_pw` wrapper to the computed-call `__pyx_pf` impl — to reach a body the string
-> xrefs never named.
+> chapter: reading the *boxed-arithmetic* (`PyNumber_*`) chains at the call sites this
+> call graph located — recovering the exact expression and its constants back into the
+> operators the Python source wrote.

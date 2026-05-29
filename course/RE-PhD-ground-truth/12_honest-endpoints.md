@@ -15,8 +15,13 @@
 
 Every other chapter in this volume taught you to *get* a result: rank the evidence
 (Ch. 1), isolate one variable (Ch. 2), read the dependent variable (Ch. 3), refute your
-own story (Ch. 4), bound after refutation (Ch. 5), escalate the stimulus (Ch. 6). This
-chapter teaches the one move none of those cover: *declaring done*. Not "we figured
+own story (Ch. 4), bound after refutation (Ch. 5), escalate the stimulus (Ch. 6), sever a
+correlation with a decisive toggle (Ch. 7), let one logged field overturn a tested algorithm
+(Ch. 8), hit the numeric-reproduction wall and mark it `DEFERRED` (Ch. 9), close an
+uncomputable output's meaning against a second source (Ch. 10), and file every residual into
+a taxonomy of unknown (Ch. 11). This final chapter builds directly on Ch. 11's six
+categories: it folds them into the three frontiers a finished result actually has, and teaches
+the one move none of those chapters cover: *declaring done*. Not "we figured
 everything out" — that ending is almost always a lie — but a defensible map of the
 result's own edges.
 
@@ -63,7 +68,8 @@ running **Creality's** firmware. The bench just told you your *understanding of 
 reference behavior* is correct. It told you **nothing** about whether your port — never
 loaded, never executed — reproduces that behavior.
 
-Chapter 12 of the source notes states the boundary flat-out. Read it with the previous
+The bench-validation source note (`course/12_bench_validation.md` — a pre-restructure source
+note, not this PhD Ch. 12) states the boundary flat-out. Read it with the previous
 chapters' discipline in mind:
 
 Source: `course/12_bench_validation.md:117-139`
@@ -244,7 +250,9 @@ This is the real acceptance test for "drop-in on stock Klipper."
 | full port drop-in parity | 2 | stock vs port diff |
 ```
 
-The "Open items this validates" table is the endpoint map in miniature: read the
+The "Open items this validates" table is the endpoint map in miniature (it is the same
+tier+oracle table Ch. 11 §5 uses as its Category-3 resolution map; there it answers "what
+graduates this residual," here it answers "which frontier is this claim in"): read the
 **Tier** column and you have the frontier classification for every open claim. Items at
 Tier 0 are *closable now* through the read-only channel (they become KNOWN once the
 oracle log is captured). Items at **Tier 1/2** require a flash — they are **DEFERRED
@@ -294,8 +302,9 @@ did — but it **removed the last doubt** that the shipped device uses that valu
 the channel doing exactly the work it is competent for: confirming an *observed value*.
 
 **`z_compensation = bst_zoft = bst_pose − tri_pose` — 169/169 probes (100%).** This was
-the project's sharpest runtime confirmation, and Ch. 1 already used it as the canonical
-"value the binary could never self-confirm." Re-stated here as a KNOWN endpoint:
+the project's sharpest runtime confirmation — established in full in Ch. 10 (second-source
+closure) and used by Ch. 1 as the canonical "value the binary could never self-confirm." Filed
+here as a KNOWN endpoint:
 
 Source: `deliverables/bench_validation_plan.md:83-87`
 
@@ -310,7 +319,8 @@ Source: `deliverables/bench_validation_plan.md:83-87`
 **Gating behavior — fall-comp's chamber gate.** The read-only channel proved a *gating*
 claim that static reading could only hypothesize: the fall-comp branch is gated on
 `chamber_temp_now > start_print_temp`, and that condition is **structurally
-unreachable** for a standalone calibration (Ch. 2's "isolate one variable" result):
+unreachable** for a standalone calibration (the 39.58/39.58 chamber sweep that proves it is
+Ch. 6 §6's baseline-tracks-the-signal case):
 
 Source: `deliverables/bench_validation_plan.md:88-94`
 
@@ -364,7 +374,8 @@ the score.
 
 DEFERRED is the frontier that separates a PhD-grade writeup from a 401-grade one. It is
 the honest admission "I know the *shape*, I have not closed the *last loop*," with the
-loop named precisely. The deliverable's taxonomy (Ch. 13 of the source notes) draws the
+loop named precisely. The deliverable's taxonomy (the deep-transcription source note
+`course/13_deep_transcription_limits.md`; the in-volume taxonomy is Ch. 11) draws the
 sub-kinds:
 
 Source: `course/13_deep_transcription_limits.md:183-186`
@@ -455,9 +466,9 @@ anti-fabrication rule (CLAUDE.md §3, "No 'this probably does X'") executed at t
 the unknown is *labelled*, not smoothed over.
 
 And the most instructive out-of-reach of all — the one that is OUT OF REACH *even with all
-three channels run* — is `high_low_temp_leveling`'s **true role**. Chapter 1 walked its
-full arc (refute → infer → refute → undetermined). At the endpoint it is classified
-honestly:
+three channels run* — is `high_low_temp_leveling`'s **true role**. Ch. 1 ranked its arc and
+Ch. 7 ran the decisive toggle that settled it (refute → infer → refute → undetermined); here
+it is filed at its endpoint, classified honestly:
 
 Source: `course/13_deep_transcription_limits.md:187-197`
 

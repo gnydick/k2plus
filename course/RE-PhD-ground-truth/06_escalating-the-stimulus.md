@@ -15,11 +15,12 @@
 
 ## 1. Concept — a null result indicts your stimulus, not the flag
 
-Chapter 1 left `high_low_temp_leveling` mid-arc: the decompiler had *settled* that a
-branch keyed on the flag exists (Claim S), and a cold standalone A/B had shown the flag
-made **no observable difference** to the mesh. The naive reading of that null is "the flag
-does nothing." That reading is a category error, and it is the most common way a bench
-experimenter fools themselves.
+Chapter 5 bounded `high_low_temp_leveling` to a single-pass region-mode flag and named the
+one experiment that would close the residual; Chapter 2 then *ran* the cold half of that
+experiment — a standalone A/B that showed the flag made **no observable difference** to the
+mesh (the decompiler having already *settled* that a branch keyed on the flag exists, Claim S,
+Ch. 1). The naive reading of that cold null is "the flag does nothing." That reading is a
+category error, and it is the most common way a bench experimenter fools themselves.
 
 > When a flag looks inert, you have not shown it does nothing. You have shown that *the
 > stimulus you applied did not satisfy the gating condition the branch needs.*
@@ -178,7 +179,8 @@ Two caveats live in these files, and a PhD-grade read accounts for both:
    `z_compensation` thread from Chapter 1's runtime rung) — because that is what the
    region/feature branch would alter if it altered anything.
 2. **Both runs contain a few nudged re-probes.** Look at Run C line 81 and Run D lines 37
-   and 83 — coordinates like `4.750,302.750` and `302.250,90.250`, off the 2.5 mm grid.
+   and 83 — coordinates like `4.750,302.750` and `302.250,90.250`, off the 42.5 mm probe
+   grid (5, 47.5, 90, 132.5, …) by a quarter-millimetre.
    Those are `probe_abnormal_retry` rechecks (the outlier-policy nudge), and they
    **shift list indices**, which is what created the spurious "order differs at #37" the
    findings doc flags. The fix is to compare the *pure grid* — drop the nudges — before
@@ -190,8 +192,10 @@ Two caveats live in these files, and a PhD-grade read accounts for both:
 
 Reading two 80-line logs by eye proves identity for the first ten points; for all 81 you
 script it. Here is the exact differencer, run against the two captures. It (a) parses every
-`probe at X,Y … z_compensation=C` line, (b) keeps only the **pure grid** points (both
-coordinates on the 2.5 mm lattice — i.e. drops the nudged re-probes from §3), (c) checks the
+`probe at X,Y … z_compensation=C` line, (b) keeps only the **pure grid** points via a coarse
+2.5 mm sieve (`round(x*10)%25==0`) that admits every node of the real 42.5 mm probe grid (all
+multiples of 42.5 are multiples of 2.5) while rejecting the `.25`/`.75` nudged re-probes from
+§3, (c) checks the
 coordinate set and the order, and (d) computes the True−False compensation delta and its
 **direction split** — the spatial-shape tell.
 
@@ -242,7 +246,8 @@ Now read every line as evidence, because each kills a different alternative hypo
   nudge-index artifact, now excluded.
 - **`delta=+1.69 um`.** True's compensations average 1.7 µm higher than False's. *This is
   the only difference there is.* And it is exactly the number to be suspicious of — D's bed
-  was 10 °C hotter than C's.
+  was 10 °C hotter than C's. (Don't conflate this *hot* A/B's +1.7 µm / 39:27 split with the
+  *cold* A/B's 0.46 µm / 29:32 from Ch. 2 — different runs, different stimulus, both null.)
 - **`up=39 down=27 equal=15`.** This is the spatial-shape tell, in its cheapest form. The
   +1.7 µm is **not** the residue of a localized band that's all-up inside and zero outside —
   it's 39 points nudged up, 27 nudged down, 15 unchanged, *scattered across the whole bed*.
@@ -314,10 +319,10 @@ target. Five landmarks carry the whole chapter.
 5. **The lone untested gate, named not pretended.** The verdict closes by naming the one
    rung *not* climbed: `regional_prtouch_switch:True` (commented out in this profile, so it
    sits at its default). A clean escalation report says "cold ✓, hot ✓, this gate ✗ —
-   here's why" rather than implying the matrix is complete. (Chapter 1's Rung 4 later
-   climbed the *workload* rung via a real print and showed `regional_prtouch_switch` — not
-   `high_low` — is the driver; that the residual is honestly *flagged* here is the
-   PhD-grade move.)
+   here's why" rather than implying the matrix is complete. (The *workload* rung — a real
+   print's True/False toggle, Ch. 1's Rung 4 and the full subject of Ch. 7 — later showed
+   `regional_prtouch_switch`, not `high_low`, is the driver; that the residual is honestly
+   *flagged* here is the PhD-grade move.)
 
 ---
 
@@ -519,12 +524,14 @@ You have both heated captures (`scratch/_logs/highlow_runC_false_hot.txt`,
    isolation: what's held fixed, what's toggled, what's the dependent variable, and — the
    point of this chapter — *what confound does enabling that switch introduce*, and how would
    the clustering test distinguish a real region effect from it? Compare your design to the
-   *workload* rung Chapter 1 actually ran (the print True/False A/B, mesh `[5,3,6,4]`
-   byte-identical) and say why a print is a different rung than a standalone-with-regional.
+   *workload* rung the volume ran (the print True/False A/B, mesh `[5,3,6,4]` byte-identical —
+   Ch. 1 §6, full-depth in Ch. 7) and say why a print is a different rung than a
+   standalone-with-regional.
 
 > **Checkpoint:** you can now refuse a bare null result, build a stimulus ladder that names
 > the guard each rung unlocks and the confound it drags in, and — when a difference finally
 > appears — read its *shape in space* to tell a real region/feature effect (clustered,
 > lopsided) from a temperature confound (uniform, balanced). Applied to `high_low`: still
-> inert, hot or cold; the +1.7 µm was the bed delta, not the flag. Next: the workload rung
-> closed the arc — and the honest endpoint when even that comes back null is `UNDETERMINED`.
+> inert, hot or cold; the +1.7 µm was the bed delta, not the flag. Next: the workload rung —
+> a print that *correlated* regional restriction with the flag, and the single-variable toggle
+> that severed it, landing the arc at `UNDETERMINED`.

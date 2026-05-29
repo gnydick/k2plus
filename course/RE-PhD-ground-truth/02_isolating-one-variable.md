@@ -103,7 +103,11 @@ Captured both from `klippy.log` (`scratch/_logs/highlow_run{A_true,B_false}.txt`
 ```
 
 Notice the discipline already in that sentence. The change is *one line* — "flipped line
-351 → `False`." Not "edited the thermal section," not "switched to the cold profile" —
+351 → `False`." (The protocol's "line 351" is the edit point recorded at run time; in the
+shipped profile the `high_low_temp_leveling` key itself sits at `printer.cfg:350` — the
+one-line offset is a blank/comment difference and the two refer to the same single key, the
+form Ch. 1 §4, Ch. 5, and Ch. 11 cite as `printer.cfg:350`.) Not "edited the thermal
+section," not "switched to the cold profile" —
 **one key, one line, one value flip.** If you edit two keys "while you're in there," you
 have just built a two-variable experiment and forfeited attribution. The whole rest of the
 config file must be **byte-identical** between Run A and Run B except that single
@@ -567,6 +571,6 @@ bench plan, and `deliverables/prtouch_v3.md:754-760`.
 > the change took, a prediction pre-registered for every outcome, and a dependent variable
 > read out by `diff` from per-run capture files. You can also recognize when a difference
 > between runs belongs to an *unpinned confound* (noise) rather than your variable, and when
-> a null result means "escalate the stimulus" rather than "done." Next chapter: when even a
-> well-designed escalation bottoms out — the taxonomy of *unknown*, and how to report an
-> honest endpoint.
+> a null result means "escalate the stimulus" rather than "done." Next chapter: getting that
+> dependent variable cleanly out of a multi-GB, interleaved device log — the mechanical
+> extraction that makes the A/B readable.

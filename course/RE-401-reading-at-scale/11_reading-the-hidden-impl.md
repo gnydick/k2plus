@@ -3,9 +3,10 @@
 > **Objective.** After this chapter you can take a freshly-decompiled `__pyx_pf`
 > implementation body — the *real* method, reached through the `PyMethodDef → __pyx_pw
 > → __pyx_pf` indirection of Chapters 9–10 — and read it to a **verified
-> Python-equivalent** of the method. Every idiom from Movement B converges here:
+> Python-equivalent** of the method. Every idiom from the idiom chapters (Ch. 5–8)
+> converges here:
 > the attribute/item accessors (Ch. 5) give you the data model, the boxed arithmetic
-> (Ch. 6) gives the math, the loop backbones (Ch. 7) give the structure, the in-place
+> (Ch. 4) gives the math, the loop backbones (Ch. 7) give the structure, the in-place
 > staging (Ch. 8) tells you what is a moving target. And then you do the one thing that
 > turns a *reading* into a *spec*: you cross-check the recovered behavior against an
 > **independent source** — here, the nozzle-MCU data dictionary that defines, byte for
@@ -105,12 +106,11 @@ Three landmarks, three facts, before any algorithm:
    #7 promised "is the subject of Volume 401."
 
 2. **The entry shape `(undefined4 param_1, int param_2)`** (L3). Two arguments — the
-   `(self, params)` convention that RE 301 §2 recovered for `_handle_resault`'s wrapper.
-   `param_1` is the `PrtouchApax` instance (`self`); `param_2` is the response object
-   (`params`) the wrapper handed down. We confirm `param_2` is a dict-or-mapping
-   immediately: L41 tests `Py_IS_TYPE(*(param_2 + 4), &PyDict_Type)` — *is `params` exactly
-   a `dict`?* — and branches to a fast `dict` path (`FUN_00029448`) or the generic
-   `PyObject_GetItem` (Ch. 5's subscript idiom). Either way, **L43 reads
+   `(self, params)` convention that RE 301 Ch. 3 §2 recovered for `_handle_resault`'s
+   wrapper. `param_1` is the `PrtouchApax` instance (`self`); `param_2` is the response
+   object (`params`) the wrapper handed down. The `Py_IS_TYPE(*(param_2 + 4), &PyDict_Type)`
+   dict-vs-mapping fast-path at L41 — read in full as the canonical item-access idiom in
+   Ch. 5 §3 — confirms `param_2` is a dict-or-mapping; either way, **L43 reads
    `params['ch']`** (`DAT_0015d344/*=ch*/`) into `local_64`. The function's first act is
    to pull the channel index off the response.
 
@@ -429,8 +429,10 @@ written; `workflow_findings_2026-05-28.md:268-269`.)
 ### The abort sink — what the epilogue marks
 
 Every one of those abort blocks ends `goto LAB_0003ae50`, and they all set two locals
-first — `local_80` and `local_7c` — to hex constants (`0x4dc9`, `0x1c0`, …). Ch. 7
-taught you what that sink is. Here it is:
+first — `local_80` and `local_7c` — to hex constants (`0x4dc9`, `0x1c0`, …). This is the
+shared abort sink, read in full in Ch. 7 §3 (the canonical "abort sink" lesson — the
+`Py_XDECREF` wall, the `__Pyx_AddTraceback` qualname/source-line helper, the NULL return);
+here we only need the sink's *distinct contribution to this method's spec*. Here it is:
 
 ```c
 LAB_0003ae50:
@@ -445,19 +447,16 @@ LAB_0003ae50:
 
 > Source: `evidence/2026-05-28_handle_resault_impl_annotated/FUN_0003ac20@0003ac20.c:1026-1037`.
 
-`FUN_00028ae4` is the `__Pyx_AddTraceback` helper (RE 301's error-epilogue landmark): it
-takes the **qualname** `"extras.prtouch_v3_wrapper.PrtouchApax._handle_resault"`, the
-source **filename**, and the source **line number** — and `local_7c` *is* that line
-number, set differently at each abort site (`0x1ab` = 427, `0x1c0` = 448, `0x1c1` = 449,
-`0x1c2` = 450). So every abort block stamps "I failed at Python source line N" into the
-traceback. This does two things for the reader: it **confirms the function's identity a
-third time** (the qualname literal is right there, matching the `PyMethodDef` name and the
-`__pyx_pw` wrapper), and it gives you **free Python line numbers** — the `apax_time`
-block aborts with line `0x1c0`=448, the `apax_data` block with `0x1c1`=449, the
-`apax_espd` block with `0x1c2`=450, which is exactly the consecutive-lines structure of
-the three `extend` statements in the original `.py`. The abort sink, in other words, is
-not just cleanup — it is a **map back to the source line numbers** of the very statements
-you just recovered.
+`FUN_00028ae4` is the `__Pyx_AddTraceback` helper, and (per Ch. 7 §3) its third argument
+`local_7c` *is* the Python source-line number, set differently at each abort site. That is
+the distinct gift here: read those constants in order and they map straight onto this
+method's three output statements. `local_7c` is `0x1ab` = 427 early; then the `apax_time`
+block aborts with `0x1c0`=448, the `apax_data` block with `0x1c1`=449, and the `apax_espd`
+block with `0x1c2`=450 — exactly the consecutive-lines structure of the three `extend`
+statements in the original `.py`. So the abort sink doubles as a **map back to the source
+line numbers** of the very statements you just recovered (and the qualname literal, right
+there, **confirms the function's identity a third time** — matching the `PyMethodDef` name
+and the `__pyx_pw` wrapper).
 
 ---
 
@@ -656,8 +655,8 @@ and the dict `evidence/2026-05-28_noz_mcu_F008.dict.json`.
    struct header) and build the two-column agreement table of §5. Mark every row that
    agrees CONFIRMED and every consumer-only field INFERRED.
 
-> **Checkpoint:** you can now take a hidden `__pyx_pf` body, apply every Movement-B idiom
-> in one pass to a Python-equivalent, and — the part that makes it a *spec* — confirm that
+> **Checkpoint:** you can now take a hidden `__pyx_pf` body, apply every idiom from
+> Ch. 5–8 in one pass to a Python-equivalent, and — the part that makes it a *spec* — confirm that
 > equivalent against the producer's own interface definition, so the result rests on two
 > agreeing witnesses. That is the bridge to RE Masters, where triangulation stops being a
 > final check and becomes the *design* of the work: fan readings out, verify them

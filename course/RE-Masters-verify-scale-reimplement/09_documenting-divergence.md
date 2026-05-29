@@ -175,7 +175,9 @@ prose. The four columns map exactly onto §1's four required things:
   - **`FIXED 2026-05-28`** — `fall_comp_axis` and `fall_comp_diagonal`: these *were*
     `critical` (a wrong matrix is a wrong mesh is a wrecked first layer) and were
     **corrected**. The `~~strikethrough~~` literally shows the dead approach
-    (`~~3×3 quantised grid~~ → per-column resize-to-N`). A critical divergence isn't
+    (`~~3×3 quantised grid~~ → per-column resize-to-N`). The per-column-vs-3×3 arithmetic
+    and the `(i+j)%n` refutation are *derived* in Chapter 8 (encoding); here the point is
+    only how that fix is *recorded* as a FIXED row. A critical divergence isn't
     documented-and-shipped; it's documented-*and-fixed*, and the record keeps the scar so
     nobody re-introduces the old approach.
 

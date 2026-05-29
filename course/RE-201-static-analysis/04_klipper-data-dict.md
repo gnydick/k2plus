@@ -544,7 +544,8 @@ You have both dictionaries: `evidence/2026-05-28_main_mcu_F008.dict.json` and
 > **Checkpoint:** you can now find a runtime's self-description, scan it out of a firmware
 > image, parse its commands and responses into typed prototypes, and — critically —
 > resist the trap of reading presence as ownership, resolving the latter from the host's
-> pin-to-MCU binding. The next chapter takes the *named* MCU functions Chapter 1 found and
-> the *typed protocol* this chapter recovered, and reads the CS1237 bit-bang handler's
-> disassembly to reconstruct the device's wire protocol — confirming, from the bytes, the
-> `cfg_regs` byte this dict only named.
+> pin-to-MCU binding. The next chapter (Ch. 5) bridges a command *name* from this very dict
+> through its embedded `.rodata` string and the `DECL_COMMAND`/`ctr` descriptor table to the
+> *exact* handler function, then reads that handler's arg-parse prologue as an independent
+> second source for the same protocol — recovering the argument layout straight from the
+> bytes, dictionary or no dictionary.

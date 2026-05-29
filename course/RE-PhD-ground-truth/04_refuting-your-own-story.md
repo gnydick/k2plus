@@ -18,9 +18,12 @@ against its own assumptions, can be packaged into a module and *shipped*, and st
 fiction. Coherence is not correspondence. The story hangs together; that says nothing
 about whether it matches the binary.
 
-Chapter 1 gave you the authority ladder and taught the difference between a *structural*
-claim ("a branch exists") and a *behavioral* one ("the branch fires and is observable").
-This chapter is about a third hazard that lives one level above both: the **narrative** —
+Chapter 3 left you with a clean dependent-variable series, pulled out of a noisy log and
+ready to feed a comparison — the raw input an experiment consumes. Before you spend a slow
+bench run on it, this chapter adds the cheap filter that runs *first*. Chapter 1's authority
+ladder taught the difference between a *structural* claim ("a branch exists") and a
+*behavioral* one ("the branch fires and is observable"). This chapter is about a third
+hazard that lives one level above both: the **narrative** —
 a whole multi-step model of *what the subsystem does*, assembled from plausible
 inferences, each individually reasonable, that nonetheless describes a machine the
 firmware is not. Narratives are seductive precisely because they are *useful*: they let
@@ -76,7 +79,7 @@ Sit with how *reasonable* this is. Bed plates warp with temperature; a mesh prob
 mispredicts the hot geometry; "mesh cold, mesh hot, fold the delta" is exactly what a
 thoughtful engineer *would* build, and exactly the kind of feature a flag named
 `high_low_temp_leveling` *sounds* like. The name fits. The physics fits. The module fit
-together and ran. Course chapter 13 names the failure mode precisely
+together and ran. The deep-transcription source note names the failure mode precisely
 (`course/13_deep_transcription_limits.md:117-120`):
 
 ```text
@@ -131,7 +134,7 @@ $ grep -n high_low_temp_leveling \
 13010:                                                                                  ,DAT_0015cfbc/*=high_low_temp_leveling*/);
 ```
 
-**One line.** In a 32,588-line function (`wc -l` on the same file), the flag is touched
+**One line.** In a 32,592-line function (`wc -l` on the same file), the flag is touched
 exactly once. (The `DAT_0015cfbc → high_low_temp_leveling` annotation is the recovered name
 from the RE-301 string-tab method — strtab row 775, verbatim:
 `evidence/2026-05-27_prtouch_v3_so_strtab.tsv:775` →
@@ -166,7 +169,10 @@ LAB_000e15d4:
                                                         if (iVar3 < 0) {
 ```
 
-Two landmarks carry the entire single-consumer fact:
+The same two landmarks Ch. 1 §3 established (L13010 `__Pyx_GetAttrStr`, L13048
+`__Pyx_PyObject_IsTrue`) carry the single-consumer fact here — but the work this chapter
+puts them to is different: Ch. 1 ranked the *behavioral* claim, this section uses the
+*grep* to fix the model's blast radius.
 
 1. **L13010 — the lone read.** `FUN_00026ad8/*=__Pyx_GetAttrStr*/( … , DAT_0015cfbc )`
    is `getattr(self, "high_low_temp_leveling")`. The grep above proved this is the *only*
@@ -184,7 +190,7 @@ fingerprint that *is* present.
 
 Now the trap is sprung. The two-temperature story needs Fingerprints A and B somewhere in
 the feature's code. The feature's code is reachable from *one* line, L13010, inside *one*
-function, `FUN_000ddc1c`. So the fingerprints — if they exist — are in this 32,588-line
+function, `FUN_000ddc1c`. So the fingerprints — if they exist — are in this 32,592-line
 file. We grep the whole file. If the model is right, the tokens are here. If they're not
 here, the model is dead.
 
@@ -205,7 +211,7 @@ $
 ```
 
 (That was a real `grep -c` over the file: **0 total occurrences across the function.**) No
-heat-and-wait gcode. No heater setter. In the *entire* 32,588-line calibrate function there
+heat-and-wait gcode. No heater setter. In the *entire* 32,592-line calibrate function there
 is not a single token by which it could set a bed temperature. The findings doc states the
 same result, in the same terms the grep just confirmed
 (`workflow_findings_2026-05-28.md:332-334`):
@@ -312,7 +318,7 @@ reading is "high vs low *current* temp selects a mode," which is why the flag is
 You have refuted your own shipped module. What now? The wrong instinct is to quietly delete
 it (erasing the record of the mistake — and of the cheap method that caught it) or to leave
 it running (shipping fiction). The discipline is to **relabel it honestly and drop its
-claims to their true authority level.** Course chapter 13 states the fix
+claims to their true authority level.** The deep-transcription source note states the fix
 (`course/13_deep_transcription_limits.md:131-135`):
 
 ```text
@@ -357,14 +363,16 @@ doesn't break startup) that **does not run the refuted routine** — the lie is 
 behavior, the lesson is retained in documentation. That is the shape of every honest fix
 after a self-refutation: kill the behavior, keep the record, downgrade the claim.
 
-> **Continuity with Chapter 1.** This chapter and the last are two halves of one
-> discipline. Chapter 1 ranked a *single claim* across the authority ladder and ended at
-> `UNDETERMINED` when the supreme rungs disagreed. This chapter refuted a whole *narrative*
-> with the cheapest rung alone (one grep over the binary). The order matters: **refute the
-> story with §4's free query *before* you ever climb the expensive ladder.** It is wasteful
-> to design a bench A/B for a two-temperature model that thirty seconds of grep proves the
-> firmware cannot possibly run. Refutation-by-absence is the *first* filter; the authority
-> ladder is what you climb on whatever survives it.
+> **Where this sits in the volume's discipline.** Chapter 1 ranked a *single claim* across
+> the authority ladder and ended at `UNDETERMINED` when the supreme rungs disagreed; Chapters
+> 2–3 then built the controlled experiment and the clean dependent-variable read it consumes.
+> This chapter refuted a whole *narrative* with the cheapest rung alone (one grep over the
+> binary). Note the order the volume *presents* (experiment design first, in Ch. 2) is not the
+> order you *work* in: **refute the story with §4's free query *before* you spend a run on the
+> expensive ladder.** It is wasteful to design a bench A/B (Ch. 2) for a two-temperature model
+> that thirty seconds of grep proves the firmware cannot possibly run. Refutation-by-absence is
+> the *first* filter; the experiment and the authority ladder are what you spend on whatever
+> survives it.
 
 ---
 
@@ -516,5 +524,6 @@ strtab TSV, the findings doc, and the shim header.
 > shipped — write down the fingerprints it *requires*, grep the binary for each, and refute
 > it with a constructive proof of absence (zero of every required trace), distinguishing the
 > seductive near-miss (read vs set) from the real thing. And when you refute, you relabel
-> honestly to HYPOTHESIS/UNDETERMINED rather than deleting or over-claiming. Next: turning
-> the surviving facts into an experiment that isolates one variable.
+> honestly to HYPOTHESIS/UNDETERMINED rather than deleting or over-claiming. Next: filling the
+> vacuum a refutation leaves — bounding the surviving truth from config placement and embedded
+> source-line numbers, then naming the one experiment that closes the residual.

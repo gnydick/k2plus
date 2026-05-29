@@ -121,8 +121,9 @@ than "kept/renamed/changed."
 
 The *true* fork lineage that precedes the v3 delta is internal to Creality: there are
 **three generations of prtouch shipped side by side**, and the older two are readable
-Python. The loader that selects between them is your first hard evidence of the fork
-chain. Verbatim, the whole `prtouch_v2.py` loader (`rootfs/.../extras/prtouch_v2.py:1-17`):
+Python (the read-the-old-version Rosetta Stone Ch. 11 mines in full). The loader that
+selects between them is your first hard evidence of the fork chain — here for the lineage
+it proves. Verbatim, the whole `prtouch_v2.py` loader (`rootfs/.../extras/prtouch_v2.py:1-17`):
 
 ```python
 # prtouch support
@@ -154,7 +155,7 @@ Three landmarks in seventeen lines, and each one feeds the triage:
    `prtouch_v1_wrapper` and `prtouch_v2_wrapper`. This is the *fork lineage made
    executable*: v1 → v2 → (the compiled v3). Both v1 and v2 are plain Python on disk, so
    they're a Rosetta Stone for whatever v3's `.so` does (the "read the old version" trick
-   from Ch. 3). When you triage v3, your "upstream" is partly mainline and partly **v1/v2
+   from Ch. 11). When you triage v3, your "upstream" is partly mainline and partly **v1/v2
    as the previous fork generation** — the renamed/changed/added sort works against both.
 3. **`PRTouchEndstopWrapper(config)` registered as `'probe'`** — the wrapper is installed
    *under the upstream object name* `probe`. The vendor's class masquerades as the
@@ -533,7 +534,7 @@ The target was Klipper-on-firmware; the move is universal to any vendor fork.
    lineage, not a fork"* but the *surrounding features* still triage cleanly.) The answer
    tells you whether "kept identical" even applies to the core.
 3. **Enumerate the public surface of the vendor module** — its commands, config keys,
-   exported symbols — from the readable layer and the strings dump (Chs. 3, 5).
+   exported symbols — from the strings dump (Ch. 5) and the registration idioms (Ch. 7).
 4. **For each item, open the upstream equivalent and assign a bucket:**
    - identical logic → **bucket 1**, ignore (cite upstream docs, do not reverse);
    - same logic, new name → **bucket 2**, record the rename map;

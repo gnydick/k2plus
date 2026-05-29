@@ -48,7 +48,7 @@ to you*: go define a function there. §7 is the recipe.
 ## 2. The whole wrapper, verbatim
 
 Here is `FUN_00041f84` exactly as Ghidra renders it from the stripped `.so`, all 63
-lines, header comment included. This is the *same* function RE 301 §2 read for name
+lines, header comment included. This is the *same* function RE 301 Ch. 3 §2 read for name
 recovery — there we were learning to turn `DAT_` into `self`/`params`; here we read it
 as a *machine* and chase its exit. Read it once top to bottom; then we walk it.
 
@@ -147,14 +147,13 @@ the same mechanism that will surface the impl.
 > `FUN_00041f84@00041f84.c:12-14`
 
 `param_2` is the positional-args tuple (`PyObject *args`); `param_3` is the keyword dict
-(`PyObject *kwargs`) — the standard CPython `(self, args, kwargs)` shape RE 301 §2 §1
+(`PyObject *kwargs`) — the standard CPython `(self, args, kwargs)` shape RE 301 Ch. 3 §2
 pinned. On 32-bit CPython a `PyTupleObject` is `{ ob_refcnt(+0), ob_type(+4),
 ob_size(+8), ob_item[0](+0xc), ob_item[1](+0x10), … }`. So `*(int *)(param_2 + 8)` is
-`ob_size` — **`iVar3` = `len(args)`**, the count this whole wrapper dispatches on. (Per
-the threads registry, `iVar3` is the `argcount` object — but note `argcount` is a
-*per-excerpt* scratch thread: this same `iVar3` name gets reused for an unrelated return
-value at L52, so trust the *value's lifetime*, not the slot's name across the function —
-exactly the slot-reuse pitfall from Chapter 1 §10.)
+`ob_size` — **`iVar3` holds `len(args)` here**, the count this whole wrapper dispatches on.
+Treat that as a *per-excerpt* reading, not a fixed identity: this same `iVar3` slot gets
+reused for an unrelated return value at L52, so trust the *value's lifetime*, not the
+slot's name across the function — exactly the slot-reuse pitfall from Chapter 1 §10.
 
 L13–L14 then zero the two destination slots `iStack_20` and `iStack_1c`. Those are the
 two unpacked argument slots; zeroing them up front means "not yet supplied," and lets the
@@ -178,7 +177,7 @@ dict pointer is NULL). When all arguments came positionally, the wrapper just re
 straight out of the tuple's `ob_item` array: `param_2 + 0xc` is `ob_item[0]` →
 `iStack_20`, `param_2 + 0x10` is `ob_item[1]` → `iStack_1c`. Two arguments, two reads.
 That `iStack_20 = args[0]; iStack_1c = args[1]` is the proof the Python signature has
-**exactly two parameters** (you saw this conclusion in RE 301 §2 ¶3; here you see it is
+**exactly two parameters** (you saw this conclusion in RE 301 Ch. 3 §2 ¶3; here you see it is
 the *only* assignment of both slots that requires no dict lookup).
 
 The `goto code_r0x000420dc` jumps straight to the hand-off (§3.5) — when args arrive
@@ -272,7 +271,7 @@ slowly:
   arg-error helper, §3.6) and bail with code `0x49e0`.
 - `iVar1 = iVar1 + -1` (L49) — second kwarg consumed.
 
-Stack §3.2–§3.4 and the recovered signature from RE 301 §2 ¶6 is now visible *as
+Stack §3.2–§3.4 and the recovered signature from RE 301 Ch. 3 §2 ¶6 is now visible *as
 machinery*: the two destination slots are filled either positionally (`args[0]`,
 `args[1]`) or by interned-key dict lookup (`kwargs['self']`, `kwargs['params']`), and the
 function is `def _handle_resault(self, params)`.
@@ -340,7 +339,7 @@ Two distinct error helpers appear in this wrapper, and it is worth separating th
   (`PyFrame_New`) and calls `PyTraceBack_Here()` so the exception unwinds with a real
   Python-level location.
 
-The two free string literals nail the wrapper's identity (RE 301 §2 ¶4): the qualname
+The two free string literals nail the wrapper's identity (RE 301 Ch. 3 §2 ¶4): the qualname
 `"extras.prtouch_v3_wrapper.PrtouchApax._handle_resault"` and the filename
 `"klippy/extras/prtouch_v3_wrapper.py"`. The third argument **`0x1a9` = 425** is the
 **source line number** of the `def` in that `.py` — Cython hard-codes the line of the
@@ -371,7 +370,7 @@ Notice the *form* of the callee: `func_0x0003ac20`, **not** `FUN_0003ac20`. Ghid
 `func_0x...` when it computed a call target but never analyzed it as a function — here the
 wrapper loaded the impl's address (Cython stores it as a constant) and branched to it
 indirectly, and Ghidra rendered that as a call to a bare address. **`func_0x0003ac20` is
-the door.** RE 301 §2 ¶7 spotted that this door exists and named it a landmark; it
+the door.** RE 301 Ch. 3 §2 ¶7 spotted that this door exists and named it a landmark; it
 explicitly deferred walking through it to Volume 401. We are at the threshold now: §7
 opens it.
 
@@ -560,7 +559,7 @@ ghidra_scripts/DecompileFuncAddr.java  <outDir>=evidence/2026-05-28_handle_resau
 i.e. argument 0 is the output directory, argument 1 is the recursion depth (`2`), and
 argument 2 is the impl address with **no `0x` prefix and the Ghidra rebase already
 applied** (`3ac20` — and note `getDefaultAddressSpace().getAddress(entry)` interprets it
-in Ghidra's space, the same `+0x10000`-rebased space RE 301 §7 warned about; the file
+in Ghidra's space, the same `+0x10000`-rebased space RE 301 Ch. 3 §7 warned about; the file
 lands as `FUN_0003ac20@0003ac20.c`, the `(depth 2)` header proving the depth argument).
 Run it and you have the 5,595-line body §6 confirmed — the hidden impl, now visible.
 
@@ -624,7 +623,7 @@ to a dynamic trace (Volume PhD).
 
 - **Pasting the un-rebased address.** The impl is `0x3ac20` *in Ghidra's space*. If you
   ever derived the target from raw ELF math you'd be off by the `+0x10000` rebase (RE 301
-  §7). Symptom: `createFunction` lands in the middle of another function or in data. Fix:
+  Ch. 3 §7). Symptom: `createFunction` lands in the middle of another function or in data. Fix:
   know which address space your number is in before you create.
 
 - **Trusting the `iVar3` slot's identity end to end.** `iVar3` is `len(args)` at L12 but

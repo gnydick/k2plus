@@ -99,9 +99,10 @@ Read the last three lines slowly, because they are the operational form of §1:
   is the crucial middle grade most beginners omit. The *shape* of a thing can be solid
   (it's a polynomial; it's a clamp; it's a bisection) while one *number* inside it is
   not pinned. INFERRED says "trust the structure, don't quote the constant as gospel."
-- A grade absent from the legend but used throughout the file is **HYPOTHESIS** /
-  **PARTIALLY RESOLVED** — the single-source floor: a plausible reading with no second,
-  independent class to confirm it.
+- A grade absent from the legend but used throughout the file is **HYPOTHESIS** — the
+  single-source floor: a plausible reading with no second, independent class to confirm
+  it. (Where the findings doc tags such a mixed entry PARTIALLY RESOLVED, that is a
+  findings-doc disposition, not a core grade: existence RESOLVED, meaning HYPOTHESIS.)
 
 The discipline: **grade definitions are part of the artifact, not folklore.** If your
 report uses CONFIRMED/INFERRED/HYPOTHESIS, define them in the report, at the top, with
@@ -261,8 +262,9 @@ core**, so read what is graded how:
   This is the key move. Normally a Creality module is triangulated against the
   *readable* older `prtouch.py` / `prtouch_v2` host code (evidence class `[PY]` /
   `[PRIOR]`) — but `CUT_CONT` is **new in v3**, so that class is *empty*. There is
-  literally no second source to bring, so the honest grade is **PARTIALLY RESOLVED /
-  HYPOTHESIS**, and the author refuses to round it up.
+  literally no second source to bring, so the honest grade is **HYPOTHESIS** (the findings
+  doc tags the entry PARTIALLY RESOLVED — existence RESOLVED, meaning HYPOTHESIS), and the
+  author refuses to round it up.
 
 This is the discipline a beginner most often violates: a confident, name-consistent,
 internally-coherent reading *feels* like a fact. It is not. **One class, however
@@ -493,5 +495,7 @@ Use only files in this repo; cite line numbers as you go.
 > independent evidence classes touch each atom (and which are *empty*), and assign
 > CONFIRMED / INFERRED / HYPOTHESIS by edge count plus a constant-verification check — and
 > you can name, for every HYPOTHESIS, the experiment that would promote it. Next chapter:
-> scaling this with adversarial multi-agent verification — the machinery that produced
-> the "verifier caught 6 major errors" line you trusted in §2.
+> reading those grades as a *consumer* — separating byte-proven from structurally-inferred
+> from labeled-guess at operator resolution, so a downstream porter weights each claim
+> correctly. (The adversarial machinery that produced the "verifier caught 6 major errors"
+> line you trusted in §2 then arrives in Chapter 3.)

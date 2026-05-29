@@ -221,7 +221,9 @@ regional-restricted identically** — log: `[MINX..MAXY]=[222.88,135.03,240.38,1
 [START_X, START_Y, END_X, END_Y]=[5,3,6,4], RE_CNT=4` (byte-identical to the True run).
 ```
 
-"Verified at line 351" is the manipulation check (the live config really read False);
+"Verified at line 351" is the manipulation check (the live config really read False; the
+protocol's "line 351" is the edit point — the `high_low_temp_leveling` key itself is at
+`printer.cfg:350`, the form Ch. 1/Ch. 5 cite, one comment/blank line above);
 "`regional_prtouch_switch` left default-True" is the held variable (G unchanged);
 "FIRMWARE_RESTART" forced the new value into the running process; "printed the same model"
 holds the stimulus fixed. One variable moved. Now read the result.
@@ -506,5 +508,6 @@ the port (`mainline_klipper/klippy/extras/regional_bed_mesh.py`).
 > toggle that flips F while *holding the sibling driver fixed*, with a manipulation check and
 > a pre-registered persist/disappear prediction; and you can accept that the experiment may
 > **reverse** an inference that survived the binary and a careful re-read, reporting only the
-> causal direction it settled and marking the rest `UNDETERMINED`. Next chapter continues the
-> ground-truth arc into the limits of what any experiment on this device can reach.
+> causal direction it settled and marking the rest `UNDETERMINED`. Next: the *same* Run F log
+> line carries one more field — `[5,3,6,4]` — and reading its type alone overturns a tested
+> port algorithm, the discriminating-observation move.

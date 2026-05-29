@@ -57,7 +57,9 @@ and the deciding rung is a single logged field.
 ## 2. The two hypotheses that agree on the coarse output
 
 The target is Creality's **regional bed-mesh** feature. The reverse-engineering and port are
-done (Volume Masters, Chapter 11); the deliverable describes what the host function
+done (the re-implementation discipline that built `regional_bed_mesh.py` is RE Masters Ch. 7
+mirror-upstream / Ch. 8 encoding-the-algorithm; the high_low/regional integrity arc is RE
+Masters Ch. 11); the deliverable describes what the host function
 `get_regional_cal_data` (`FUN_000570c0`) does at a high level — verbatim:
 
 Source: `deliverables/prtouch_v3.md:715-733`
@@ -613,5 +615,6 @@ the corrected module (`mainline_klipper/klippy/extras/regional_bed_mesh.py`), th
 > the common-case output, name the single observable on which they *must* disagree, design a
 > stimulus and read exactly that field's type/value to select the winner, decode the formula by
 > reproducing the field, and ship a self-test that regenerates it — `[5,3,6,4]`, `RE_CNT=4`, and
-> `217.5/260 × 132.5/175` — from first principles. Next: when even the discriminating field can't
-> be obtained, and the honest endpoint is `UNDETERMINED`.
+> `217.5/260 × 132.5/175` — from first principles. Next: when you can read an algorithm's shape
+> but the data you captured structurally cannot reproduce its numbers — the recovered-shape /
+> `DEFERRED`-bits limit.

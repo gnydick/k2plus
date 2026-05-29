@@ -520,6 +520,6 @@ Do not flash or command the device.
 > committing it. You've seen the extraction's payoff first-hand: the K2 Plus host loader
 > at the canonical `klippy/extras/` path, the `[prtouch_v3]` config at the canonical
 > `config/<MODEL_BOARD>/` path, and the MCU/host binaries cleanly classified by `file`.
-> Next chapter: **read the readable layer first** — open that host Python and map the
-> public surface (gcode commands, config params, the host↔MCU command vocabulary) before
-> touching a single binary.
+> Next chapter: **orienting in the rootfs** — fixing the OS, interpreter version, and CPU
+> before any binary (then file-type triage in Ch. 5, and reading the readable layer in
+> Ch. 6).

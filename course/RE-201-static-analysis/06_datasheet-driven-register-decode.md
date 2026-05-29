@@ -443,8 +443,10 @@ Here is the trap. The *first* re-implementation of the encoder read the datashee
 placed the fields one bit too high — SPEED at [6:5], PGA at [4:3]. That layout is not
 absurd; it is the sort of off-by-one a hurried transcription produces, and **in isolation
 it looks fine** — encode/decode round-trips against itself perfectly, every unit test you
-write against your own encoder passes. What killed it was *hardware*. The course chapter
-records the moment plainly:
+write against your own encoder passes. What killed it was *hardware*. The published
+record of this fix lives in `mainline_klipper/docs/cs1237_protocol.md` (the corrected
+layout, line 43-47 below) and in the live encoder `mainline_klipper/klippy/extras/cs1237.py`;
+the source-notes excerpt quoted next is the contemporaneous account of the moment it broke:
 
 ```
 My first re-implementation shifted everything one bit too high (SPEED at [6:5], PGA
@@ -499,8 +501,9 @@ My buggy encoder would have produced `0x78` for 1280/128 — wrong rate *and* ga
 Confirm `0x78` by hand under the buggy [6:5]/[4:3] layout: SPEED `11 << 5 = 0b0110_0000 =
 0x60`, PGA `11 << 3 = 0b0001_1000 = 0x18`; OR them → `0b0111_1000 = 0x78`. A working chip
 wants `0x3C` for 1280/128; the buggy encoder emits `0x78`. That single divergence — *not a
-test failure, a hardware observation* — is what refuted the layout. The corrected encoder
-is small enough to read whole:
+test failure, a hardware observation* — is what refuted the layout. The corrected encoder,
+which ships in `mainline_klipper/klippy/extras/cs1237.py`, is small enough to read whole
+(quoted here from the source-notes transcription, but the published copy is authoritative):
 
 ```python
 _RATE_BITS = {10: 0, 40: 1, 640: 2, 1280: 3}
@@ -684,6 +687,9 @@ You have the two decomp files
 > order, clock counts, and data-line turnarounds* straight off the shift constants and
 > loop terminators; match those to a datasheet to *identify* the part (and reject a
 > same-shape decoy); and pin its register-field layout with observed hardware values,
-> knowing that one real measurement outranks a datasheet table. Next volume's chapters
-> read code at *scale* — but the discipline is the same: the binary is the *how*, a second
-> source is the *what*, and a measurement settles the tie.
+> knowing that one real measurement outranks a datasheet table. Next chapter (Ch. 7) stays
+> in the same bit-bang routines but follows the *sample-acquisition* path: the exact clock
+> count, the sign-extension, the data-ready handshake — and the busy-loop timing trap where
+> a "delay" is really a fixed iteration count, not a calibrated microsecond. The discipline
+> carries over: the binary is the *how*, a second source is the *what*, and a measurement
+> settles the tie.

@@ -13,11 +13,12 @@
 
 ## 1. Concept — two errors that never throw
 
-Chapter 1 taught the discipline that catches *wrong readings*: count your independent
-sources, label the claim, refute it loudly when a higher-authority source disagrees. That
-machinery assumes the failure is **loud** — a claim someone can challenge. This chapter is
-about a different, nastier class of failure: the kind that produces no exception, no error
-message, no obviously-wrong output. Your script runs. The table looks fine. And it is
+Having mined the readable sibling in Ch. 11, we close the readable-layer pass by retiring
+two errors that corrupt findings *silently*. Chapter 1 taught the discipline that catches
+*wrong readings*: count your independent sources, label the claim, refute it loudly when a
+higher-authority source disagrees. That machinery assumes the failure is **loud** — a
+claim someone can challenge. This chapter is about a different, nastier class of failure:
+the kind that produces no exception, no error message, no obviously-wrong output. Your script runs. The table looks fine. And it is
 quietly, structurally **off** — by a fixed offset, or by one entry, or by a shifted length
 — in a way that no amount of re-reading the *logic* will reveal, because the logic is
 correct and the *number space* it operates in is wrong.
@@ -298,7 +299,7 @@ string sitting next to the JSON in the firmware blob. The decode is
   rests on the same property).
 
 This is the move RE 301 stated in one line (*"Decode as ASCII with bytes ≥ 0x80 mapped to
-`?`"* — §4) made operational in the extractor you already ran. (RE 301 uses `?` as the
+`?`"* — §7 of the name-recovery chapter) made operational in the extractor you already ran. (RE 301 uses `?` as the
 placeholder; the stdlib `"replace"` handler uses `U+FFFD`. Either works — the only
 requirement is **one placeholder char per byte**, so the 1:1 length is preserved.)
 
@@ -517,5 +518,6 @@ Use only files already in this repo; do not flash or command the device.
 > — the `slot_elf`/`slot_ghidra` habit you'll use in RE 301. And you can decode extracted
 > strings *deterministically* (`ascii`/`replace`, one char per byte) so non-ASCII firmware
 > messages neither crash your tools nor silently shift the lengths and counts your analysis
-> depends on. Two silent first-contact errors, retired. Next volume (RE 201) opens the ELF
-> itself: the section and program headers where these address spaces are *defined*.
+> depends on. Two silent first-contact errors, retired. Next chapter: the capstone synthesis
+> (Ch. 13) — assembling the whole readable-layer pass into a single first-contact map, the
+> work order RE 201 then opens the ELF against.

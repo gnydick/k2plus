@@ -15,16 +15,17 @@
 ## 1. Concept
 
 Chapter 2 established the ABI fact that makes this chapter necessary: this object was
-built `-mfloat-abi=soft` (`course/RE-201-static-analysis/02_isa-and-calling-convention.md:75,95`),
-so there is no FPU. Every floating-point operation is a **library helper call** —
-`__aeabi_fadd`, `__aeabi_fmul`, `__aeabi_f2d`, … — and those helpers are imported husks in
-this `.o` (chapter 2 showed `__aeabi_f2d` decompiles to a bare `halt_baddata()`,
-`course/RE-201-static-analysis/02_isa-and-calling-convention.md:360-372`). Chapter 3 then
-taught how to read the *typeless* body of `pres_tri_check` — the ring-buffer shift, the
-`field[ch]` arrays, the struct offsets — and rebuild the `pr_pres` record.
+built `-mfloat-abi=soft` (Ch. 2 §2), so there is no FPU. Every floating-point operation is
+a **library helper call** — `__aeabi_fadd`, `__aeabi_fmul`, `__aeabi_f2d`, … — and those
+helpers are imported husks in this `.o` (Ch. 2 showed `__aeabi_f2d` decompiles to a bare
+`halt_baddata()`). Chapter 3 then taught how to read the *typeless* body of
+`pres_tri_check` — the ring-buffer shift, the `field[ch]` arrays, the struct offsets — and
+rebuild the `pr_pres` record.
 
 This chapter takes the next step: **reading the arithmetic those two chapters set up.**
-The body of `pres_tri_check` is, between the ring-buffer bookkeeping, a three-stage signal
+Chapter 9 read the *downstream* end of `pres_tri_check` — the monotonic-rise trigger gate
+that decides contact and asserts `swp_pin`. This chapter reads what feeds that gate: the
+body of `pres_tri_check` is, between the ring-buffer bookkeeping, a three-stage signal
 processing chain. On a desktop you'd see `y = a*(1-k) + b*k` as one readable line. Here it
 is five consecutive function calls into the soft-float runtime, with the constant `1.0f`
 written as `0x3f800000`. The transferable skill is recognizing the *canonical DSP shapes*
@@ -445,10 +446,12 @@ it for the coefficient scaling:
 
 *(verbatim, `evidence/2026-05-27_ghidra_prtouch_v3/command_start_prtouch_pres@0001087c.c:15-21`)*
 
-The coefficient is `ned_lftr = (float)args[5] / 0x447a0000`. Two soft-float idioms:
-`__aeabi_ui2f(args[5])` converts the *unsigned* host argument to float (note `ui2f`, not
-`i2f` — the arg is unsigned), and `__aeabi_fdiv(…, 0x447a0000)` divides by the float
-literal `0x447a0000`, which decodes to **`1000.0f`** (§8). So:
+The coefficient is `ned_lftr = (float)args[5] / 0x447a0000` — the `args[5] / 1000.0`
+fixed-point unpack derived in Ch. 5 §5, here read for its *filter-coefficient* meaning
+rather than its protocol meaning. Two soft-float idioms: `__aeabi_ui2f(args[5])` converts
+the *unsigned* host argument to float (note `ui2f`, not `i2f` — the arg is unsigned), and
+`__aeabi_fdiv(…, 0x447a0000)` divides by the float literal `0x447a0000`, which decodes to
+**`1000.0f`** (§8). So:
 
 ```text
 k = ned_lftr = args[5] / 1000.0
@@ -468,8 +471,8 @@ Lining the format string up with the `args[]` indices closes the loop: `oid`=arg
 `cfg_regs`=args[1], `acq_tick`=args[2], `ned_tftr`=args[3], `ned_hftr`=args[4],
 **`ned_lftr`=args[5]** (`%u`), `min_hold`=args[6], `max_hold`=args[7], `add_hold`=args[8],
 `lmt_dead`=args[9]. The deliverable's filter map records the same scaling: "ned_lftr
-(args[5]/1000.0)" (`course/RE-201-static-analysis/03_reading-decomp-struct-offsets.md:474`;
-`deliverables/prtouch_v3.md:194`). So a host config of, say, `ned_lftr=200` yields
+(args[5]/1000.0)" (Ch. 3 §5; `deliverables/prtouch_v3.md:194`). So a host config of, say,
+`ned_lftr=200` yields
 `k = 0.2`. And it clarifies the dead-zone of §6.1: `|k| > 0.001` means any host value
 `args[5] >= 2` enables the EMA (since `1/1000 = 0.001` is *not* strictly greater than
 `0.001`), while `0` or `1` leaves it gated off.
@@ -661,6 +664,8 @@ interpreter (`py -3`).
 > **Checkpoint:** you can now read a fixed-point/soft-float DSP pipeline in decompiled C —
 > name each stage by its shape (running-sum high-pass, min-|Δ| despike, EMA low-pass),
 > recover its coefficients and gating, decode IEEE-754 hex constants to the correct width,
-> and read float math as the `__aeabi_*` call sequence it compiles to. Next chapter applies
-> this same "read the arithmetic, not just the offsets" discipline to the trigger-decision
-> logic that consumes this filtered signal.
+> and read float math as the `__aeabi_*` call sequence it compiles to. The trigger-decision
+> logic that consumes this filtered signal — `pres_tri_check`'s staged monotonic-rise gate —
+> you already read in Ch. 9 §4. Next chapter (Ch. 11) closes the volume with the discipline
+> that turns every constant and shape you've recovered into a *defensible* claim: grading
+> each one CONFIRMED / INFERRED / HYPOTHESIS by the two-independent-sources rule.

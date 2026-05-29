@@ -381,18 +381,21 @@ Now walk the landmarks that make this *immune* to the failure that killed the Ja
    consumes them. They are the ground-truth pointer records the tool's reference engine
    failed to materialize.
 
-4. **The triad test, with `+1` tolerance.** A slot is an entry when `add_a` (the value at
-   `this_v`) lands in `.got/.data/.bss` *and* `add_b` (the value at `this_v+4`) lands in
-   `.rodata` *and* the 4 bytes at `this_v+8` equal `strlen(s)` **or `strlen(s)+1`**. That
-   last clause — `declared_len != len(s) and declared_len != len(s) + 1` — is the very
-   tolerance the Java script lacked (`if (len != content.length()) continue;`, strict).
-   So even setting aside the missing references, the structural parser is *also* the one
-   that handles both Cython length conventions.
+4. **The triad test, with `+1` tolerance.** The `__Pyx_StringTabEntry` record layout this
+   tests against — the slot/string/length triad — was established in Chapter 3 §3; here we
+   only apply it. A slot is an entry when `add_a` (the value at `this_v`) lands in
+   `.got/.data/.bss` *and* `add_b` (the value at `this_v+4`) lands in `.rodata` *and* the 4
+   bytes at `this_v+8` equal `strlen(s)` **or `strlen(s)+1`**. That last clause —
+   `declared_len != len(s) and declared_len != len(s) + 1` — is the very tolerance the Java
+   script lacked (`if (len != content.length()) continue;`, strict). So even setting aside
+   the missing references, the structural parser is *also* the one that handles both Cython
+   length conventions.
 
-5. **`ghidra_addr = (add_a + 0x10000)`** — the parser still emits the Ghidra-rebased
-   column so you can paste a `DAT_` straight into the tool that *couldn't extract* the
-   table, to annotate it. Structure-based extraction, tool-based consumption: each does
-   what it's good at.
+5. **`ghidra_addr = (add_a + 0x10000)`** — the `+0x10000` is the raw-ELF-vaddr→Ghidra
+   rebase explained in Chapter 3 §7 (the address-space gotcha); it is not re-derived here.
+   The parser still emits the Ghidra-rebased column so you can paste a `DAT_` straight into
+   the tool that *couldn't extract* the table, to annotate it. Structure-based extraction,
+   tool-based consumption: each does what it's good at.
 
 The two scripts compute the *same* `slot = (referrer or this_v) − 4`-adjacent triad. The
 only difference is **where the candidate records come from** — Ghidra's defined-data

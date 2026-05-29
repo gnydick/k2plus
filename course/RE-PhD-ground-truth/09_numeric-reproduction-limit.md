@@ -135,7 +135,7 @@ Source: `evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/FUN_0010d360@0
 ```
 
 The annotations `/*=atan*/` and `/*=pres_data*/` are the recovered identifiers from the
-RE-301 string-tab method (Chapter 7), applied here. So L5506 is `math.atan`, and L5517
+RE-301 string-tab method (RE 301 Ch. 3), applied here. So L5506 is `math.atan`, and L5517
 immediately fetches `self.pres_data` — the sample buffer we are about to operate on. **This
 is the head of the de-rotation.**
 
@@ -248,8 +248,8 @@ Source: `evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/FUN_0010d360@0
 `/*=sin*/` at L5672 and `/*=cos*/` at L5751, each followed by `PyNumber_Negative(puVar2)`
 (`puVar2` = `theta`). This is the per-sample term
 `rot[i] = (i/N)*sin(−theta) + p*cos(−theta)`. **Note which sin/cos goes with which term was
-verifier-corrected** — the first extraction had them swapped, and the Chapter-10 adversarial
-pass caught it. A "linear interpolation" and a "rotate-then-argmin" with the *right* sin/cos
+verifier-corrected** — the first extraction had them swapped, and the RE Masters Ch. 3
+adversarial-verification pass caught it. A "linear interpolation" and a "rotate-then-argmin" with the *right* sin/cos
 produce different trigger points; a rotate-then-argmin with *swapped* sin/cos produces a
 third, also-wrong point. Two corrections, both load-bearing.
 
@@ -408,9 +408,11 @@ changes that, because the missing thing is a runtime value, not a line of code.
 
 It would be a mistake to read §5 as "we know nothing about the output." We know its
 **meaning** with certainty, because a *different* gap-closing source was available for the
-*output* even though none was available for the *intermediate*. The live printer logs the
-function's downstream product, `z_compensation`, for every probe, and it matches the
-predicted relation to 100%:
+*output* even though none was available for the *intermediate*. (That closure — the
+`z_compensation == bst_zoft == bst_pose − tri_pose` 169/169 identity — is established in full
+in Ch. 10; here it earns one mention to make the deferred-vs-validated *asymmetry* concrete.)
+The live printer logs the function's downstream product, `z_compensation`, for every probe,
+and it matches the predicted relation to 100%:
 
 Source: `deliverables/bench_validation_plan.md:83-87`
 
@@ -638,6 +640,6 @@ You have `evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/FUN_0010d360@
 > *predict* whether the second is even achievable by auditing for in-place mutation and
 > mapping your captured data to the buffer versions each stage reads, diagnose a reproduction
 > plateau from the *pattern* of its failures, and write the residual as a bounded `DEFERRED`
-> with a recipe to close it — never a fabricated number. Next: the volume turns from a single
-> deferred function to the discipline of refuting your own story before the bench does it for
-> you.
+> with a recipe to close it — never a fabricated number. Next: the flip side of this wall —
+> closing the *meaning* of an output you cannot compute, by validating it against a trace the
+> device records for free.

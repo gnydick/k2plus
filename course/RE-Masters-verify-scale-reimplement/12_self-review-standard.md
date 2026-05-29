@@ -461,8 +461,8 @@ later work."
 
 The §3–§5 audits gated the *deliverable's prose*. The real test of the gate is on a
 **ported module**, because a port is where a divergence from the original can hide as a
-"clean" implementation. Walk `load_cell_g28_precise.py` through the four gate checks and
-reach a verdict.
+"clean" implementation. Walk `load_cell_g28_precise.py` through the four gate checks
+(Q1–Q4, defined in the §6 flowchart) and reach a verdict.
 
 First, the relevant evidence — the module's own RE-divergence header, verbatim from
 `mainline_klipper/klippy/extras/load_cell_g28_precise.py:36-54` (the docstring tail and
@@ -647,7 +647,7 @@ the Chapter 1 lattice, asked one last time over the whole artifact.
 Use only files in this repo; cite line numbers as you go.
 
 1. **Gate a second module to a verdict.** Run `load_cell_outlier_check.py`'s port through
-   the four gate checks of §6, using its in-code divergence NOTE and the findings entry
+   the four gate checks (Q1–Q4, §6), using its in-code divergence NOTE and the findings entry
    it points at (the outlier criterion is the `outlier criterion` row of the divergence
    table, `scratch/transcriptions/workflow_findings_2026-05-28.md:171`: Creality's
    `global mean±(err_vari·std)` + dead-band FLOOR vs the port's 3×3 fixed threshold). For

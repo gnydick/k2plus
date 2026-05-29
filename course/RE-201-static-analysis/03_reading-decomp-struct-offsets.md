@@ -628,7 +628,8 @@ key `deliverables/prtouch_v3.md:305-307`.
 > **Checkpoint:** you can now read non-stripped, *typeless* decompiler output as a data
 > structure — recover a record's size from a stride loop, identify a ring buffer from its
 > shift, name typeless offsets from a sibling typed function, and classify goto targets
-> into a readable control skeleton. Next chapter takes these reconstructed structures and
-> the named MCU command handlers and rebuilds the **host↔MCU command protocol** end to
-> end — the `config/start/stop/read_prtouch_pres` vocabulary whose argument layout you
-> just saw `command_*` unpack from `args[]`.
+> into a readable control skeleton. Next chapter (Ch. 4) shows that you don't have to
+> *reverse* the command vocabulary at all: the runtime ships a **self-describing data
+> dictionary** that hands you the typed `config/start/stop/read_prtouch_pres` signatures
+> for free — and it teaches the discipline that keeps that gift honest, namely that a
+> command's *presence* in a dictionary is not proof of *ownership* by that MCU.

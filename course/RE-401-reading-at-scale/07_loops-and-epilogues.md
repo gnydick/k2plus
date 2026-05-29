@@ -570,7 +570,8 @@ exception-safe compiled runtime (C++ with destructors, Rust with `drop` glue, Go
 
 1. **Identify the cleanup vocabulary and grey it out.** For Cython/CPython that's
    `Py_INCREF` / `Py_DECREF` / `Py_XDECREF` (and `__Pyx_XDECREF`); recover their thunk
-   addresses once (RE 301 ch. 8) and treat every call as invisible. For C++ it's the
+   addresses once (RE 301 Ch. 4–5 — the PLT thunks / dynsym, then the Cython helper
+   bodies) and treat every call as invisible. For C++ it's the
    destructor calls the compiler inserts at scope exit; for Rust, the `core::ptr::drop_in_place`
    chains; for Go, the `runtime.deferreturn`. **First action on a new function: mask the
    teardown calls.**
@@ -702,5 +703,6 @@ You have `evidence/2026-05-28_handle_resault_impl_annotated/FUN_0003ac20@0003ac2
 > tells you the qualname and per-guard source lines, and read the `do {} while` and
 > iterator-protocol backbones for the algorithm they carry. You can also *quantify* the
 > noise — a branch's balloon factor is a triage signal, not an accident. Next chapter:
-> following the named calls *out* of these functions — indirection through method tables
-> and computed calls to the implementations they dispatch to.
+> tracking a single buffer through **in-place mutation across stages** — when the loop
+> bodies you just learned to read rewrite the same storage pass after pass, so a name means
+> a different quantity at each stage, and the limit that imposes on numeric reproduction.

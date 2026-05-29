@@ -407,9 +407,10 @@ undefined4 FUN_00041f84(undefined4 param_1,int param_2,int param_3)
 > Source: `evidence/2026-05-28_handle_resault/FUN_00041f84@00041f84.c:1-14`
 
 Its three-arg `(self/module, args, kwargs)` shape and the `*(int *)(param_2 + 8)`
-read-the-tuple-`ob_size` prologue are the `__pyx_pw_` fingerprints from RE 301. And the
-two lines that *close* the chapter's loop are its tail call and its qualname error
-epilogue:
+read-the-tuple-`ob_size` prologue are the `__pyx_pw_` fingerprints; that prologue is read
+slot by slot in Ch. 10 §2/§3, so here it matters only as confirmation that the address the
+table delivered really is the wrapper. The two lines that *close* this chapter's loop are
+its tail call and its qualname error epilogue:
 
 ```c
 code_r0x000420dc:
@@ -427,10 +428,11 @@ code_r0x000420a4:
 > Source: `evidence/2026-05-28_handle_resault/FUN_00041f84@00041f84.c:54-63`
 
 `func_0x0003ac20(iStack_20, iStack_1c)` is the computed tail call — the wrapper handing
-`(self, params)` to the impl. That is the call the depth-2 recursion in §5 followed. And
-the qualname literal at L60 (`"…PrtouchApax._handle_resault"`, line `0x1a9`) is the
-*third* independent confirmation of identity, agreeing with the build site's name string
-(§4) and source-line code. Three sources, one identity.
+`(self, params)` to the impl. That is the call the depth-2 recursion in §5 followed (Ch. 10
+§3.6/§3.7 read the tail-call hand-off and qualname epilogue in full). And the qualname
+literal at L60 (`"…PrtouchApax._handle_resault"`, line `0x1a9`) is the *third* independent
+confirmation of identity, agreeing with the build site's name string (§4) and source-line
+code. Three sources, one identity.
 
 **The impl, `FUN_0003ac20`** — the body that *was not in the bulk decompile set at all*
 until the script created it:

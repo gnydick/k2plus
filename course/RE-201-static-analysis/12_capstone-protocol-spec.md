@@ -167,12 +167,12 @@ independently of the dictionary":
   the **swap pin** is configured *both directions* on the nozzle side (it will be driven
   as output on trigger, §6). Matches `swp_pin=%u`.
 - `args[3]` and `args[4]` → `clk_pin` and `sdo_pin`. **And here is the landmark the
-  dictionary cannot give you:** `pr_pres.use_adcx = (uint32_t)(uVar2 == args[4])`. If
-  `clk_pin == sdo_pin`, `use_adcx` is set and the pin is configured as a GD32 internal
-  ADC channel (`gpio_adc_setup`); otherwise the two distinct pins are configured as the
-  CS1237 **clock output** and **data input** of a bit-banged 2-wire bus. *The protocol
-  forks on whether two parameters are equal* — a fact recoverable only from the code
-  (Stream 1), corroborated by the deliverable's read-path note that `use_adcx` selects
+  dictionary cannot give you:** the `use_adcx = (clk_pin == sdo_pin)` fork established in
+  Ch. 3 §3. If `clk_pin == sdo_pin`, `use_adcx` is set and the pin is configured as a GD32
+  internal ADC channel (`gpio_adc_setup`); otherwise the two distinct pins are configured
+  as the CS1237 **clock output** and **data input** of a bit-banged 2-wire bus. *The
+  protocol forks on whether two parameters are equal* — a fact recoverable only from the
+  code (Stream 1), corroborated by the deliverable's read-path note that `use_adcx` selects
   the ADC vs CS1237 path
   ([`deliverables/prtouch_v3.md:172-174`](../../deliverables/prtouch_v3.md)).
 - The tail emits `ack_prtouch oid=%c err=%c expar0=%u expar1=%u` with `err=0` — every
@@ -230,8 +230,8 @@ declared order (Ch. 5):
 - `args[9]` → `lmt_dead`, with **a clamp the dictionary never mentions**:
   `if (pr_pres.lmt_dead < 0x40) pr_pres.lmt_dead = 0x40;`. The arming dead-zone is forced
   to a minimum of `0x40 = 64` samples. This is exactly the kind of binary-only invariant
-  Ch. 5 promised the dictionary would hide — and the chapter we are mirroring,
-  `05_command-handler-id.md`, opens that very clamp.
+  Ch. 5 §5 derived in full (why the dict's `%u` cannot express the floor); we take that
+  result here rather than re-deriving it.
 
 After the loads, the handler zeroes its ring buffers (summary of `:30-60`): two
 `do/while` loops stride a per-channel structure in `0xa0`-byte steps from `0x12b0c` to
@@ -484,7 +484,8 @@ The hot path is `pres_get_datas`. The CS1237 branch (`use_adcx == 0`), verbatim:
 
 *(verbatim, `evidence/2026-05-27_ghidra_prtouch_v3/pres_get_datas@0001066c.c:19-76`; busy-spins elided)*
 
-Four landmarks make the sample-read spec:
+Ch. 7 §2 read this loop's geometry in full — the 24 + 3 clock split, the `>> 3`, and the
+bit-23 sign-extend; the capstone's job is only to *record* the four resulting spec points:
 
 1. **DRDY wait with timeout.** Drive `clk` low, then `gpio_in_read(sdi_pin)`. If the data
    line is *not yet low* (`iVar4 != 0` → still high → no conversion ready), compare elapsed

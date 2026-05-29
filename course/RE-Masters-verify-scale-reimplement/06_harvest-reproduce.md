@@ -14,8 +14,8 @@
 
 This volume opened (ch.1) with the triangulation rule — a claim is fact only when two
 *independent evidence classes* agree — and then taught the machinery that operationalizes
-it at scale: ch.2's adversarial multi-agent verification, which is where the
-"verifier caught **6 major errors**" line came from. Adversarial verification grades
+it at scale: ch.3's adversarial verification (scaled by ch.4's pipeline), which is where the
+"verifier caught **6 major errors**" line came from (dissected in ch.3 §4). Adversarial verification grades
 *semantic* claims ("`RUN_TYPE=2` means run XYZE"). But it leaves two problems unsolved that
 this chapter closes.
 

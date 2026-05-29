@@ -14,10 +14,11 @@
 ## 1. Concept
 
 Chapter 1 gave you the grading rule: a claim is **fact** only when **two *independent*
-evidence classes agree**, and one source is a HYPOTHESIS. It also gave you the silent
-failure mode — sometimes a class you'd want for triangulation is simply *empty*. No
-older `prtouch.py`. No mainline analog. No safe runtime A/B for this particular value.
-You are alone with one 27,874-line decompiled function and a deadline.
+evidence classes agree**, and one source is a HYPOTHESIS; Chapter 2 taught you to *read*
+those grades as a consumer. This chapter scales their *production*. Chapter 1 also gave
+you the silent failure mode — sometimes a class you'd want for triangulation is simply
+*empty*. No older `prtouch.py`. No mainline analog. No safe runtime A/B for this
+particular value. You are alone with one 27,874-line decompiled function and a deadline.
 
 What do you do when there is **only one source** and you still have to ship a claim?
 
@@ -449,9 +450,10 @@ layout:
 
 **What changes off-target.** A *human* adversary substitutes for the agent — a colleague
 told "your bonus is finding my bug," reading the same disassembly. A *deterministic*
-adversary works for some domains: a second independently-written parser (Chapter
-RE-301-ch.3's "byte-for-byte identical TSV" is exactly this — two implementations as
-mutual adversaries; agreement *is* the verdict). For a network protocol the adversary
+adversary works for some domains: a second independently-written parser (RE-301 ch.3's
+"byte-for-byte identical TSV" is exactly this — two implementations as mutual adversaries;
+agreement *is* the verdict; expanded as this volume's Chapter 6 worked example). For a
+network protocol the adversary
 re-reads the same `.pcap` against your field map. The constant is the **inverted
 incentive over a shared artifact**; the variables are who the adversary is and what
 taxonomy of error you point them at.

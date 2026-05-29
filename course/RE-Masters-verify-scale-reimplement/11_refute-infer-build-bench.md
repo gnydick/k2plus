@@ -14,10 +14,10 @@
 ## 1. Concept
 
 Chapter 1 of this volume taught you to *grade* claims — CONFIRMED / INFERRED /
-HYPOTHESIS — by counting independent evidence classes. Chapter 10 taught you to *scale*
-that grading with adversarial multi-agent verification. This chapter teaches the hardest
-verification move there is: **killing your own prior work when the binary contradicts
-it, and staying honest all the way down to "I don't know."**
+HYPOTHESIS — by counting independent evidence classes. Chapters 3–4 taught you to *scale*
+that grading with adversarial verification and a multi-agent pipeline. This chapter
+teaches the hardest verification move there is: **killing your own prior work when the
+binary contradicts it, and staying honest all the way down to "I don't know."**
 
 The naive verification loop is *confirmatory*: you have a model, you go looking for
 evidence that supports it, you find some, you ship. That loop has a fatal asymmetry — it
@@ -48,6 +48,13 @@ through all six:
   feature on does not.
 - **LABEL.** You write down what is left as **UNDETERMINED** — and you correct the port
   so it no longer claims the disproven thing.
+
+UNDETERMINED is not a seventh grade alongside ch.2's legend (CONFIRMED / INFERRED /
+HYPOTHESIS / CORRECTED / RESOLVED / DEFERRED). It is the honest *endpoint* of a HYPOTHESIS
+that a runtime class actively *disproved* in its expected role, leaving the true effect
+un-pinned — distinct from DEFERRED, which marks something unattempted or not-yet-closed
+rather than tried-and-disproven. Read every "UNDETERMINED" in this chapter as exactly
+that: the gate hypothesis is dead, the branch's real effect is a bounded unknown.
 
 The transferable principle: **verification is adversarial against your own beliefs,
 including the ones you're most invested in.** The model you wrote is the *most* dangerous

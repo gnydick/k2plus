@@ -14,9 +14,9 @@
 ## 1. Concept
 
 Chapter 1 taught you to *grade* a single claim by demanding two independent evidence
-classes. Chapter 2 (referenced from §2 of ch.1's checkpoint) made the "second reader" an
-*adversarial* one. Both chapters operated on **one claim at a time, by hand**. This
-chapter is about what happens when "by hand" stops scaling.
+classes. Chapter 3 (the adversarial-self-review chapter ch.1's checkpoint forward-points
+to) made the "second reader" an *adversarial* one. Both chapters operated on **one claim
+at a time, by hand**. This chapter is about what happens when "by hand" stops scaling.
 
 `prtouch_v3` is not one function. It is `cmd_AUTO_APAX` at **27,874 lines**,
 `cmd_BED_MESH_CALIBRATE` at **32,592**, `probe_outlier_check` at **19,828**,
@@ -162,7 +162,7 @@ four blocks, because each one *prevents a specific class of cross-agent disagree
    Same defense, applied to *agents* instead of evidence classes.)
 2. **INLINE ANNOTATIONS — "trust these — they are recovered ground truth."** This tells
    every agent that the `/*=foo*/` comments (the `DAT_→name` recovery from RE-301 ch.3,
-   and the `FUN_→name` recovery from ch.8) are *not* the agent's to second-guess. Without
+   and the `FUN_→name` call-side recovery from RE-301 ch.4) are *not* the agent's to second-guess. Without
    this line, one agent treats `DAT_0015dd0c/*=np*/` as "the numpy module" and another
    treats it as "an unknown global", and their extractions can't be merged. The LEGEND
    *forecloses that fork.*
@@ -171,9 +171,9 @@ four blocks, because each one *prevents a specific class of cross-agent disagree
    explicit *negation* to kill a common misread: `__Pyx_PyObject_IsTrue(x) = bool(x)
    (truthiness, NOT len)`, and `Py_IS_TYPE(...) = type(obj) is Xxx (EXACT type, not
    isinstance)`. These were not guessed — the comment on line 25 says they are *"verified
-   by decompiling each helper body."* That is the thunk-resolution work of RE-301 ch.8
-   (the `evidence/2026-05-28_plt_thunks.tsv` table — see the Exercise), promoted from a
-   lookup table into the agents' shared vocabulary.
+   by decompiling each helper body."* That is the PLT-thunk / call-side resolution work of
+   RE-301 ch.4 (the `evidence/2026-05-28_plt_thunks.tsv` table — see the Exercise),
+   promoted from a lookup table into the agents' shared vocabulary.
 4. **CONVENTIONS — and the single most important line in the file.** `Ghidra may
    mis-recover arg counts on the helpers (e.g. show 6 args to a 2-arg Py_IS_TYPE) — trust
    the helper SEMANTICS above over Ghidra's arg list.` This instruction tells every agent

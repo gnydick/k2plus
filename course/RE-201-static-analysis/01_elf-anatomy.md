@@ -728,6 +728,10 @@ You have `binaries/prtouch_v3.o` and `scripts/elf_anatomy.py`.
 
 > **Checkpoint:** you can now open any ELF, read its header/sections/symbols by hand and
 > with a tool, and — from `e_type` alone — predict whether addresses are final, whether
-> there's an entry point, and whether the code is even all present. Next chapter takes the
-> *named* functions you found here and reads the disassembly/decompiler output of the
-> CS1237 ADC routines, reconstructing the device's command protocol from the bytes.
+> there's an entry point, and whether the code is even all present. Next chapter (Ch. 2)
+> takes the *named* functions you found here and reads them through the ISA / calling-
+> convention lens: how each function's signature maps back to the `r0`–`r3` argument
+> registers, and why every Klipper command handler in this object wears the same
+> `void command_X(uint32_t *args)` shape. Reading the CS1237 ADC routines themselves —
+> and reconstructing the device's command protocol from the bytes — comes later, once you
+> can decode that machine contract.

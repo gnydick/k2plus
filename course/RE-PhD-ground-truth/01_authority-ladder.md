@@ -81,7 +81,7 @@ Ghidra dump of `cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`). The flag is fetched at
 and tested for truth at L13048. I show the surrounding cleanup so you can see *where in
 the 32,592-line function you are*: this sits inside the function's exception-cleanup
 lattice (the walls of `local_xx = 0x0` are Cython refcount teardown, elided where noted),
-right after a `Py_DECREF` chain at L13004–13007.
+right after a `Py_DECREF` chain at L13004–13006.
 
 Source: `evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c:13003-13050`
 
@@ -109,7 +109,7 @@ LAB_000e15d4:
 Two landmarks, and *only* two, carry the structural claim:
 
 1. **L13010 — the lone read.** `FUN_00026ad8/*=__Pyx_GetAttrStr*/( … , DAT_0015cfbc )`.
-   The `DAT_0015cfbc` annotation is not a guess — it was recovered by the §RE-301
+   The `DAT_0015cfbc` annotation is not a guess — it was recovered by the RE 301 Ch. 3
    string-tab method and is in the map verbatim:
 
    Source: `evidence/2026-05-27_prtouch_v3_so_strtab.tsv:775`
@@ -237,8 +237,8 @@ config reading. It was also, as the top rung would later show, **wrong.**
 
 ## 5. Rung 3 — the runtime log: a value the binary could never self-confirm
 
-Above structure-and-meaning sits **the running device**. Chapter 12 states the principle
-flat-out (`course/12_bench_validation.md:1-8`):
+Above structure-and-meaning sits **the running device**. The bench-validation source note
+states the principle flat-out (`course/12_bench_validation.md:1-8`):
 
 > Static RE tells you what the code *should* do. The live printer tells you what it
 > *actually* does. The runtime device is the highest-authority second source in the
@@ -276,7 +276,8 @@ machine, not on any byte in the `.so`. The log shows it: 169/169 probes,
 `z_compensation == bst_zoft`, and four chamber states each with
 `chamber_temp_now == start_print_temp` (the `39.58/39.58` is the loudest). **A value the
 binary could never self-confirm**, confirmed to 100%. The runtime is the top rung for
-"what value does this field actually hold."
+"what value does this field actually hold." (The `z_compensation == bst_zoft` closure is
+worked out in full in Ch. 10; here it is one illustration of the runtime rung's power.)
 
 > **The safety contract that lets you climb this rung at all.** The runtime rung is only
 > available because the project carries explicit, narrow authorization. CLAUDE.md, "When
@@ -290,7 +291,7 @@ binary could never self-confirm**, confirmed to 100%. The runtime is the top run
 >
 > Read-only SSH gets you the *log* rung. It does **not** get you the *experiment* rung by
 > itself — running a calibration is command execution. In this project the **user** ran
-> the calibrations and we read the resulting logs (Chapter 12). Know which rung your
+> the calibrations and we read the resulting logs (Ch. 12). Know which rung your
 > authorization actually reaches.
 
 **Where even the log rung stops.** Reading *existing* logs validated observational claims
@@ -306,10 +307,12 @@ while a flag is on is **correlation**. To climb the last rung you must **flip th
 
 The top rung is a designed A/B: hold everything fixed, toggle exactly one variable,
 diff the observable. This is the only rung that can settle Claim B, and it does so by
-*overturning* the inference Rungs 1–3 had jointly supported.
+*overturning* the inference Rungs 1–3 had jointly supported. (The decisive toggle itself —
+the confound it had to break, and why a co-occurrence is not a cause — is the full subject of
+Ch. 7; here we use only its one-line result to finish the ladder.)
 
-Chapter 12 narrates the discipline and the result (`course/12_bench_validation.md:104-116`,
-the confound warning and the decisive test):
+The bench-validation source note narrates the discipline and the result
+(`course/12_bench_validation.md:104-116`, the confound warning and the decisive test):
 
 > **But mind the confound — one observation rarely isolates one cause.** That print
 > restricted the mesh with `high_low_temp_leveling:True` *and* `regional_prtouch_switch`
@@ -460,7 +463,7 @@ ethics actually reach.
   Fix: vary X *alone*. Until you've flipped exactly X with everything else pinned, you
   have not run the experiment.
 - **Mistaking "inert under my stimulus" for "inert."** The flag looked dead in cold
-  standalone calibration. The discipline (Ch. 12): when a flag seems to do nothing, you've
+  standalone calibration. The discipline (Ch. 6): when a flag seems to do nothing, you've
   shown *your stimulus was wrong*, not that the flag is dead — escalate the stimulus
   (cold → hot → real print) before concluding. Here even the escalation ended in
   UNDETERMINED, which is the honest result — but only *after* exhausting the reachable
@@ -495,8 +498,8 @@ You have the four cited artifacts: the decomp dump, the strtab TSV, the shipped
    flag True *and* the switch default-True. Write the tempting (wrong) one-sentence
    conclusion, then write the experiment that would have to be run to earn it. Compare
    against "Run F."
-4. **Rank a fresh claim.** Pick `tri_time == 0` (Ch. 12 lists it as a runtime-confirmed
-   branch prediction). Which rung *predicted* it? Which rung *settled* it? Could the
+4. **Rank a fresh claim.** Pick `tri_time == 0` (Ch. 10 confirms it as a runtime-confirmed
+   branch prediction, 204/204). Which rung *predicted* it? Which rung *settled* it? Could the
    binary alone have settled it — why or why not? Classify the final state (CONFIRMED /
    INFERRED / UNDETERMINED) and defend the label.
 

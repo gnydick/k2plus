@@ -634,6 +634,9 @@ thunk map (`evidence/2026-05-28_plt_thunks.tsv`), and a directory of raw decomp
 > annotation* across an entire decomp tree — matching only the syntactic form you mean,
 > keying in the address space the text uses, escaping hostile string content, and keeping
 > the raw decomp as immutable ground truth. The 557-file `_annotated/` tree this produces
-> is the readable substrate the next volume stands on. Next chapter: resolving the `FUN_`
-> *helper bodies* against the real CPython source — turning a thunk ID from HYPOTHESIS into
-> CONFIRMED before you let the annotator stamp it 8,511 times.
+> is the readable substrate the next volume stands on. Next chapter: what to do when the
+> map itself is in jeopardy — the `DAT_` half of it depends on a string table that
+> Ghidra's tool-assisted extractor returned **zero** entries for. Chapter 8 is the
+> back-story to Chapter 3's reloc-walk: how to recognize a disassembler's data-view
+> failure and fall back to parsing the ELF section-header and relocation tables yourself,
+> the structural method that guaranteed the name map this pipeline stamps was complete.

@@ -414,7 +414,7 @@ So what *can* we say about the calling convention from this evidence?
   itself evidence of the soft-float ABI: a hardware-FPU build would have used VFP
   instructions inline and emitted no such calls. This corroborates the `-mfloat-abi=soft`
   flag from the producer string.
-- **CONVENTION (from the documented ABI, not this binary's body):** the `__aeabi_*` helper
+- **INFERRED (from the documented ABI, not this binary's body):** the `__aeabi_*` helper
   names *are* the Run-time ABI for the Arm Architecture (the "RTABI" half of AAPCS). The
   name encodes the signature: `f2d` = `float`→`double`, i.e. it takes a 32-bit `float`
   argument in `r0` and returns a 64-bit `double` in `r0:r1`. That return-register *pair* is
@@ -604,5 +604,6 @@ data dictionary `evidence/2026-05-28_noz_mcu_F008.dict.json`.
 > contract — `param_1` is `r0`, `return uVarX` is `r0`, a 64-bit return is `r0:r1` — and you
 > can identify a Klipper command handler by its `void command_X(uint32_t *args)` shape,
 > with `args[0]` the oid and `args[1..N]` the dictionary's parameters in order. Next chapter
-> takes these *named* handlers and reads the CS1237 ADC routines they call, reconstructing
-> the device's wire protocol from the bytes and the datasheet.
+> (Ch. 3) takes these *named*, ISA-decoded handlers and reads their **typeless** bodies — the
+> `*(int *)(base + k)` field accesses, the `p += S` stride loops, the ring-buffer shifts —
+> to rebuild the `pr_pres` record those `args[]` unpack into, without any debug types.

@@ -580,6 +580,5 @@ Use only files already in this repo; do not flash or command the device.
 > the compiled v3), config keys and their *active* values from the shipped `printer.cfg`,
 > and the union of *possible* keys from the `.so` dump. You can split active values
 > (oracles) from name-only keys (unknown defaults), and you've turned one operator comment
-> into a complete CS1237 rate/gain decode. Next: the readable layer ends where the
-> compiled `.so` begins — Volume 201 takes the MCU side and the CS1237 wire protocol, and
-> Volume 301 recovers the names the `strings` dump only *hinted* at.
+> into a complete CS1237 rate/gain decode. Next chapter: the host↔MCU vocabulary — grepping
+> the registration idioms to recover the wire commands the firmware speaks (Ch. 8).

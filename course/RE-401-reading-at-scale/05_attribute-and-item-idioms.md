@@ -16,8 +16,8 @@
 
 In RE 301 you learned that the runtime helpers Cython emits — `FUN_00026ad8`,
 `FUN_000265b0`, `FUN_0002d990` — had their identities recovered *by decompiling the
-helper body once* (Ch. 8) and were then written back into the decompilation as inline
-`/*=name*/` comments. RE 401 Ch. 1 used those annotations to skim a 32k-line frame. This
+helper body once* (RE 301 Ch. 5, seeded by the PLT-thunk recovery in Ch. 4) and were
+then written back into the decompilation as inline `/*=name*/` comments. RE 401 Ch. 1 used those annotations to skim a 32k-line frame. This
 chapter cashes them in for *meaning*: once you trust the legend, a whole class of lines
 stops being indirection and becomes ordinary attribute and subscript access.
 
@@ -505,7 +505,8 @@ The helper *names* are Cython-specific; the *move* — "accessor name = operatio
 direction; operand-name argument = data-model field" — is universal.
 
 1. **Establish the legend, verified.** Identify the runtime's accessor helpers and
-   confirm each against its body once (RE 301 Ch. 8), not by name alone. For Cython:
+   confirm each against its body once (RE 301 Ch. 4–5 — PLT-thunk recovery then
+   helper-body identification against CPython source), not by name alone. For Cython:
    `__Pyx_GetAttrStr`/`__Pyx_SetAttrStr`/`__Pyx_GetItemInt`/`__Pyx_SetItemInt`. Record
    *which were body-confirmed* vs guessed (the §2 `SetItemInt`→`Call2Args` correction is
    why).
@@ -608,6 +609,7 @@ You have `evidence/2026-05-28_handle_resault_impl_annotated/FUN_0003ac20@0003ac2
 > **Checkpoint:** you can now read the `GetAttrStr`/`SetAttrStr`/`GetItemInt`/`SetItemInt`
 > family on sight, rewrite each as `obj.attr`, `obj.attr = v`, or `seq[i]`, tell a read
 > from a write by both the helper prefix and its error contract, and harvest the full set
-> of accessed attribute names into a reconstructed class layout. Next chapter: following
-> indirection — how a `PyMethodDef` table and the `__pyx_pw → __pyx_pf` hop route a gcode
-> command to the hidden implementation body you just learned to read.
+> of accessed attribute names into a reconstructed class layout. Next chapter: reading the
+> compiled **branch and guard idioms** at the attribute reads you just learned to decode —
+> the `==` dispatch ladder, the `IsTrue` truthiness gate, the `Py_IS_TYPE` exact-type
+> check, and the `RichCompare` operator selector.

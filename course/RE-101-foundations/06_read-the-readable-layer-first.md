@@ -39,8 +39,9 @@ parts) over a serial protocol. Even when a vendor compiles the *juicy* logic int
 - the **object graph** (which helper objects the module looks up and wires together), and
 - very often, an **older, fully-readable version of the same module**.
 
-This chapter is the deep version of the project's own chapter-3 source note, which states
-the rule and the central trick. Verbatim from `course/03_python_host_side.md:1-11`:
+This chapter is the deep version of the project's source note 03
+(`course/03_python_host_side.md`), which states the rule and the central trick. Verbatim
+from `course/03_python_host_side.md:1-11`:
 
 ```text
 # Chapter 3 — Always read the host side first (Python)

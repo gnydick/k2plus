@@ -17,7 +17,8 @@
 Chapter 1 taught you to *assign* a grade by counting independent evidence classes. That
 is the **producer** side: you have the binary open, you do the triangulation, you decide
 CONFIRMED / INFERRED / HYPOTHESIS. This chapter is the **consumer** side, and it is a
-different skill. Most of the time you are not the one who reverse-engineered the
+different skill — the one that sits between Chapter 1's grading rule and Chapter 3's
+adversarial *production* of grades at scale. Most of the time you are not the one who reverse-engineered the
 function — you are the porter, the security reviewer, the next-quarter-you who inherited
 a 700-line findings doc and has to *act* on it. You cannot re-derive every claim. You
 have to **read the grades that are already written down and weight your actions by them.**
@@ -46,7 +47,8 @@ to the grade when the claim crosses out of the findings doc and into shipping Py
 
 A consumer's reading loop, which the rest of the chapter trains:
 
-1. Find the claim's **grade tag** (CONFIRMED / INFERRED / RESOLVED / CORRECTED / HYPOTHESIS).
+1. Find the claim's **grade tag** (CONFIRMED / INFERRED / RESOLVED / CORRECTED /
+   HYPOTHESIS / DEFERRED).
 2. Ask **what granularity** it covers — the whole formula, or one operand?
 3. For anything below CONFIRMED, find the **stated reason** it isn't fact, and the
    **named experiment** that would promote it.
@@ -58,8 +60,11 @@ A consumer's reading loop, which the rest of the chapter trains:
 ## 2. The grade vocabulary, read at operator resolution
 
 Before the worked examples, fix the vocabulary as a *reader* sees it in this project —
-not just the three textbook grades, but the two transitional tags the findings doc uses
-that a consumer must not skim past:
+not just the three textbook grades, but the other core grades (CORRECTED, RESOLVED,
+DEFERRED) and the PARTIALLY RESOLVED transitional tag the findings doc uses that a
+consumer must not skim past. This is the volume's single authoritative legend, covering
+all six canonical grades — CONFIRMED / INFERRED / HYPOTHESIS / CORRECTED / RESOLVED /
+DEFERRED:
 
 - **CONFIRMED** — two independent classes agree, line-cited. The consumer treats it as
   fact: hard-code it.
@@ -74,7 +79,15 @@ that a consumer must not skim past:
   *known* and named. A consumer who sees CORRECTED should be *more* careful here, not
   less — the trap has already caught someone.
 - **RESOLVED / PARTIALLY RESOLVED** — existence/wiring is fact, but the *meaning* may
-  still be HYPOTHESIS. Chapter 1 dissected `CUT_CONT (RESOLVED)` exactly here.
+  still be HYPOTHESIS. Chapter 1 dissected `CUT_CONT (RESOLVED)` exactly here. (PARTIALLY
+  RESOLVED is a transitional tag, not a core grade: existence RESOLVED, meaning
+  HYPOTHESIS.)
+- **DEFERRED** — navigable/spec-complete, but numeric or behavioral closure was not
+  achieved or not attempted; graded *separately* from the spec grade. The consumer treats
+  the structure at its stated grade but knows the *numbers* are unvalidated until a bench
+  or numeric reproduction closes them (the `get_bst_time` "numeric repro DEFERRED" at §6,
+  and ch.6 §6's "byte-repro honestly DEFERRED"). This completes the six canonical grades —
+  CONFIRMED / INFERRED / HYPOTHESIS / CORRECTED / RESOLVED / DEFERRED.
 
 The reason these matter at *operator* resolution is that a real formula mixes them. The
 findings doc's bisection-midpoint claim is CONFIRMED *per arithmetic op*. The outlier
@@ -569,6 +582,7 @@ Use only files in this repo; cite line numbers as you go.
 > structurally-inferred from labeled-guess *at the granularity of each operator and
 > constant* — and you can write a port comment that carries each grade forward so a
 > downstream maintainer inherits the uncertainty instead of shipping it as a bug. Next
-> chapter: scaling the *production* of these grades with adversarial multi-agent
-> verification — the machinery that produced the "verifier caught 6 major errors" and the
-> CORRECTED min/max flip you just learned to read.
+> chapter: scaling the *production* of these grades with adversarial self-review (and, in
+> Chapter 4, the multi-agent pipeline that runs it at scale) — the machinery that produced
+> the "verifier caught 6 major errors" and the CORRECTED min/max flip you just learned to
+> read.

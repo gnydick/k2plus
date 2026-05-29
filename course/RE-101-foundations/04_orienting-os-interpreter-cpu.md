@@ -13,7 +13,7 @@
 
 ## 1. Concept — the three facts that pre-decide every tool
 
-Chapter 2 got you a tree of files on disk: an unpacked rootfs and the MCU binaries pulled
+Chapter 3 got you a tree of files on disk: an unpacked rootfs and the MCU binaries pulled
 out into `binaries/`. That is raw material, not orientation. Before you reach for a
 disassembler you have to answer one compound question: **what OS and interpreter am I
 dealing with, on what CPU?** Three facts, and each one forks the road downstream:
@@ -349,7 +349,7 @@ byte-order assumption you will rely on in RE 301's table-reading.
 You now hold three CONFIRMED facts: **OpenWrt 21.02-SNAPSHOT / board t113_i-CR0CN240110C10**,
 **Python 3.9.12**, **32-bit little-endian ARM (host)**. Their entire purpose is to
 pre-decide the next tool. Two more `file` outputs make the artifact-type branch concrete —
-captured verbatim for the two binaries Chapter 2 pulled into `binaries/`:
+captured verbatim for the two binaries Chapter 3 pulled into `binaries/`:
 
 ```text
 $ file binaries/prtouch_v3_wrapper.cpython-39.so binaries/prtouch_v3.o

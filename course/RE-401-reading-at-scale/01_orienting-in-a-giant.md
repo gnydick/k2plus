@@ -51,8 +51,8 @@ sides (the golden rule): the `__pyx_pw_` arg-parse wrapper `FUN_001025e4` parses
 `self`+`gcmd`, emits the literal `"cmd_BED_MESH_CALIBRATE"` arg-count error string, then
 tail-calls `FUN_000ddc1c(self, gcmd)` (deliverable `prtouch_v3.md:514-530`); and the
 host registers `BED_MESH_CALIBRATE` as a gcode command whose arg parsing the function
-performs (`course/09_giant_functions.md:9-16`). Two sources agree → it really is the
-calibrate handler.
+performs (the `BED_MESH_CALIBRATE` gcode registration, deliverable `prtouch_v3.md`).
+Two sources agree → it really is the calibrate handler.
 
 How big is it? Measure, don't guess:
 
@@ -500,7 +500,8 @@ propagation banner and won't escalate pointer stars — same frame, cleaner type
 - **Treating a line number as an absolute address into the algorithm.** A local like
   `local_50` at L116 and at L6611 may be *different logical quantities* — these functions
   reuse stack slots across phases (this is exactly what defeated the numeric reproduction
-  of `get_bst_time`; see `course/09_giant_functions.md:65-70` and
+  of `get_bst_time`; the slot-reuse / numeric-repro limit is taught in depth in Ch. 8,
+  *In-Place Mutation Across Stages*, and recorded at
   `workflow_findings_2026-05-28.md:229-235`). Symptom: "but `local_50` was the mesh
   earlier!" Fix: track a *value's* lifetime between landmarks, not a *slot's* name across
   the whole function.
@@ -553,5 +554,6 @@ and the `cmd_AUTO_APAX` dump
 > prologue, and epilogue in minutes, and turn a bare line number into a located position
 > in a coordinate system you control. You are no longer *inside* the giant lost — you are
 > standing at its edge with a map. Next chapter: **navigating the body** — reading 30k
-> lines by landmarks (strings, named calls, loop backbones, MCU sends) instead of by
-> brute force.
+> lines by landmarks, building a table of contents from the function's string literals
+> and its ordered set of recovered call names, instead of by brute force. (Loop backbones
+> come later, in Ch. 7.)

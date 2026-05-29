@@ -13,12 +13,15 @@
 
 ## 1. Concept — a refutation leaves a vacuum; fill it with bounds, not a new guess
 
-Chapter 1 ranked sources by authority and watched one claim — `high_low_temp_leveling` —
-climb the whole ladder, with the binary *winning* the existence question and *losing* the
-behavior question to a bench A/B. That chapter taught you *when the decompiler stops being
-the top source*. This chapter teaches the move that sits **between refutation and the
-experiment**: the act the curriculum names "infer" in the four-act arc *refute → infer →
-refute → undetermined*.
+Chapter 4 just refuted a finished-looking model with one cheap grep, and left a vacuum: if
+the feature is *not* what the story said, what *is* it? This chapter teaches the constructive
+move that fills that vacuum — the act the curriculum names "infer" in the four-act arc
+*refute → infer → refute → undetermined*. (The arc's *logical* order is refute → bound → name
+the experiment; the volume *presents* the experiment's design earlier, in Ch. 2, and details
+its runs in Ch. 6/Ch. 7 — so the "experiment" this chapter points forward to is one the volume
+has already shown you how to build.) Chapter 1's ladder is the backdrop: the binary *won* the
+existence question for `high_low_temp_leveling` and *lost* the behavior question to a bench
+A/B, which is *when the decompiler stops being the top source*.
 
 The situation is universal. You had a tidy model of what a feature does. You checked it
 against the binary and it **failed** — the code does not do what your model said. Good:
@@ -160,7 +163,7 @@ constants on the cleanup paths. Read them and the ~700-line refcount swamp colla
 ### 4.1 The read site — py line 1857
 
 Here is the lone consumer, verbatim, with lead-in (the `Py_DECREF` chain that precedes it)
-so you can orient inside the 32k-line function. The flag is fetched at L13008–13010 and the
+so you can orient inside the 32k-line function. The flag is fetched at L13010 and the
 *failure* path sets the line constant at L13013:
 
 Source: `evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c:13003-13048`
@@ -186,7 +189,7 @@ LAB_000e15d4:
 ```
 
 `DAT_0015cfbc` is the recovered identifier — not a guess; it is row 775 of the string-tab
-map produced by the §RE-301 method:
+map produced by the RE 301 Ch. 3 method:
 
 Source: `evidence/2026-05-27_prtouch_v3_so_strtab.tsv:775`
 
@@ -194,9 +197,10 @@ Source: `evidence/2026-05-27_prtouch_v3_so_strtab.tsv:775`
 0x0015cfbc	0x0014cfbc	0x0012ecca	23	high_low_temp_leveling
 ```
 
-So L13008–13010 is `getattr(self, "high_low_temp_leveling")`, and L13048
-(`__Pyx_PyObject_IsTrue`) coerces it to a boolean — `if high_low_temp_leveling:`. The
-landmark for *this* section is **`local_144 = 0x741`** on the read's failure path (L13013).
+So L13010 is `getattr(self, "high_low_temp_leveling")`, and L13048
+(`__Pyx_PyObject_IsTrue`) coerces it to a boolean — `if high_low_temp_leveling:` — the same
+lone read Ch. 1 §3 established. What's new *here* is the source-line decode: the landmark for
+this section is **`local_144 = 0x741`** on the read's failure path (L13013).
 `local_144` is the local Cython stuffs the current source line into before calling its
 exception-propagation helper. And `0x741 = 1857`. So the *read* of the flag happens at
 **py source line 1857.**
@@ -284,7 +288,7 @@ the original, without recovering the original.** That is the whole trick of Sour
 
 > **The address-space and base reminder (it bites here too).** The decomp addresses are
 > Ghidra-rebased (`DAT_0015cfbc`); the strtab row's ELF column is `0x0014cfbc`, `+0x10000`
-> apart (§RE-301 §7). And the line constants are **hex** (`0x748`), the py lines are
+> apart (RE 301 Ch. 3 §7). And the line constants are **hex** (`0x748`), the py lines are
 > **decimal** (1864). Convert before you cite — quoting `0x748` as "line 0x748" is how a
 > source-line bound silently goes wrong.
 
@@ -312,7 +316,7 @@ Decompose that into the three parts every bound must have:
   truthy, selects a probe region/row set via `start_y`/`end_y` and a modulo. Domain fixed by
   Source A (region/leveling cluster), shape fixed by Source B (py 1857→1864→1866, Y-bounds +
   modulo).
-- **What it ISN'T (refuted, CONFIRMED-negative):** a two-temperature double-mesh. Refuted
+- **What it ISN'T (refuted; CONFIRMED as a negative claim):** a two-temperature double-mesh. Refuted
   twice independently — by the *absence* in the decomp (no temp-set, no second pass) and by
   the config *placement* (not in the temperature neighborhood). A confident negative is
   often easier to defend than a positive, and is worth stating loudly.
@@ -329,7 +333,8 @@ Decompose that into the three parts every bound must have:
 The residual is *bounded too*: it is not "what does this flag do" (wide open) but "which of
 {restrict Y-band, change row parity, widen region} does True pick" (three named
 alternatives). A bounded residual is what lets you write down the **one experiment** that
-closes it — exactly the bench A/B Chapter 1 then ran (and which, as §8 discusses, overturned
+closes it — exactly the bench A/B the volume designs in Ch. 2 and runs out across Ch. 2
+(cold), Ch. 6 (hot), and Ch. 7 (the print toggle) (and which, as §8 discusses, overturned
 the inference and landed the feature at `UNDETERMINED`).
 
 The course's casual note frames the whole sequence in one breath
@@ -371,11 +376,11 @@ Walk the artifacts as signposts, in the order you'd actually use them:
    path. Recognizing `local_144 = <hex>` as "the source line about to be reported" is the
    transferable eye-training. (How to confirm what `local_144` is: it's the argument that
    flows into Cython's traceback-adding helper alongside the qualname and `.py` filename —
-   the same pattern §RE-301 §2 showed in `FUN_00028ae4(qualname, line, filename)`.)
+   the same pattern RE 301 Ch. 3 showed in `FUN_00028ae4(qualname, line, filename)`.)
 4. **`FUN_00026758("start_y")` / `("end_y")` — operations named by their string arguments.**
    You don't need the helper's identity to know the branch touches `start_y`/`end_y`: the
    *literal attribute names* are right there as arguments. This is the same "inline string
-   literals are free names" principle from §RE-301 §2, applied to *operands* rather than
+   literals are free names" principle from RE 301 Ch. 3, applied to *operands* rather than
    the function itself.
 5. **`FUN_0002d5b4(pppppppuVar23, DAT_0015d0b4)` — the modulo, with an unresolved CONST.**
    This is the honest edge of the bound. The helper is a two-arg numeric op with a NULL-check
@@ -491,7 +496,7 @@ binary:
    helpers with a NULL-checked epilogue name the *kind* of op (`PyNumber_*`-style). Use these
    to bound *what kind of computation* the block does.
 6. **Write the three-part bound: IS / ISN'T / RESIDUAL.** State what the feature is (INFERRED,
-   from A+B), what it is not (CONFIRMED-negative, from the refutation + A), and the residual —
+   from A+B), what it is not (CONFIRMED as a negative claim, from the refutation + A), and the residual —
    *and bound the residual too* (a short list of named alternatives, not "unknown").
 7. **Name the one experiment that closes the residual.** Derive it *from* the bound: the
    experiment should distinguish exactly the named alternatives in step 6. If you can't name
@@ -554,7 +559,7 @@ strtab TSV (`evidence/2026-05-27_prtouch_v3_so_strtab.tsv`), the shipped
    L13410. Read each `local_144 = 0x…` constant, convert hex→decimal, and confirm you get
    **1857, 1864, 1866**. Then verify they are monotonic (the single-block sanity check).
    State in one sentence why these constants are *source lines* and not addresses or error
-   codes — cite the helper-argument pattern from §RE-301 §2.
+   codes — cite the helper-argument pattern from RE 301 Ch. 3.
 2. **Bound the domain from Source A.** In `printer.cfg`, list the flag's two neighbors above
    and two below (lines 348–355). Argue from *placement alone* what domain the flag is in,
    and write the one-sentence **negative** bound (what it is *not*) that the placement
@@ -571,10 +576,10 @@ strtab TSV (`evidence/2026-05-27_prtouch_v3_so_strtab.tsv`), the shipped
    terminal verb rather than `REFUTED` or `CONFIRMED`?
 
 > **Checkpoint:** given a refuted model, you can fill the vacuum with a three-part bound —
-> IS (INFERRED, from config neighborhood + source-line shape), ISN'T (CONFIRMED-negative,
-> from the refutation), RESIDUAL (named, bounded, and unresolved) — read source-line numbers
+> IS (INFERRED, from config neighborhood + source-line shape), ISN'T (CONFIRMED as a negative
+> claim, from the refutation), RESIDUAL (named, bounded, and unresolved) — read source-line numbers
 > out of a runtime's error machinery to collapse cleanup noise to a line span, and derive
 > the one experiment that closes the residual. You've now done act two of the *refute →
-> infer → refute → undetermined* arc deliberately and on purpose. Next: designing that
-> experiment so it isolates exactly one variable, and reading its result even when it
-> overturns the inference you just made.
+> infer → refute → undetermined* arc deliberately and on purpose. Next: running that bounded
+> experiment up a stimulus ladder — cold, hot, real workload — and reading a difference's
+> *shape in space* to tell a real effect from the confound each escalation drags in.

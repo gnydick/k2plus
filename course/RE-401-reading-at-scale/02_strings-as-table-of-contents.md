@@ -150,7 +150,7 @@ that code. Stripping removes `.symtab`; it does not — *cannot* — remove the 
 the program's own I/O. So these strings are present in *every* build, optimized or not,
 and Ghidra inlines them right at the call site. A log string is a phase label the author
 wrote and the toolchain was forced to preserve. (This is the same "compilers leave
-tables" principle from RE 301 §1, applied to `.rodata` instead of `.rel.dyn`.)
+tables" principle from RE 301 Ch. 3 §1, applied to `.rodata` instead of `.rel.dyn`.)
 
 > **Why we grep the `[BED_MESH_FALL_COMP]` *prefix*.** Creality prefixes its diagnostic
 > logs with a bracketed subsystem tag. That convention turns one grep
@@ -291,7 +291,9 @@ learned the phase exists, and roughly how long it is, without reading the math i
 The `!!!` log sits inside an `if (local_54 == 0)` branch immediately before the two
 `bed_mesh_fall_comp_*` calls below it. It is the *gate log* — the printer announcing
 "use comp mesh" right at the decision to apply fall-comp. A gate log like this is gold:
-it tells you the very next named calls are the thing the gate gates.
+it tells you the very next named calls are the thing the gate gates. (That `if` is the
+linchpin of the next chapter's execution-order caveat — Ch. 3 §3.3 reads this same gate
+span as the proof that the fall-comp tail is *conditional*, not unconditional.)
 
 ### 4.6 The fall-comp pair — diagonal (L20187) then axis (L20304)
 
@@ -382,7 +384,9 @@ whole skeleton is legible. Now compare to the shipped table.
 
 The outline you just built by grep is, line-for-line, the orchestration table that
 shipped in the findings doc — the canonical "line → step" map this chapter teaches you
-to regenerate:
+to regenerate (the next chapter, Ch. 3 §4, takes this same shipped table and classifies
+every edge — method dispatch vs nested-closure call — so here we use it only to confirm
+the grep'd outline matches what shipped):
 
 ```text
 | line | step |
@@ -568,11 +572,11 @@ nothing else — no findings doc open.
    `isCalibrateFlg` bracket, `True`@L6613 … `False`@L25603, so both run within one
    calibration region — and diagonal@L20187 precedes axis@L20304.)
 
-3. **Compare to the shipped deliverable.** Open `deliverables/prtouch_v3.md:184-199`
-   *(note: the canonical line→step table lives in the findings doc it points to,
-   `scratch/transcriptions/workflow_findings_2026-05-28.md:184-199`)* and confirm your
+3. **Compare to the shipped deliverable.** Open the canonical line→step table at
+   `scratch/transcriptions/workflow_findings_2026-05-28.md:184-199` and confirm your
    reconstructed table matches the orchestration sequence row-for-row. Then read
-   `prtouch_v3.md:703-707` and state, in one sentence, why this ordering was the *only*
+   `prtouch_v3.md:703-707` for the *consequence* of that ordering and state, in one
+   sentence, why this ordering was the *only*
    thing the port needed from a 32,592-line function (answer: the port reproduces the
    sub-steps as independent opt-in extras, so the single binding constraint is their
    *order* — outlier→fall-comp, diagonal→axis — which the hook chain preserves).
@@ -587,7 +591,7 @@ nothing else — no findings doc open.
 > function — phase boundaries from log strings, abort edges from error strings, side
 > effects from emitted commands, and the algorithm skeleton from the ordered set of
 > recovered call names — and you know to *confirm* the orderings your spec leans on
-> rather than trusting call order blind. Next chapter: **decoding the compiler idioms**
-> inside the spans this outline told you to read — the `undefined4 *******` arithmetic,
-> the `__Pyx_*` accessor patterns, and the loop backbones that the table of contents
-> pointed you at but did not yet explain.
+> rather than trusting call order blind. Next chapter: **turning that landmark outline
+> into a line-ordered call-graph spec** — classifying each edge as a method dispatch or a
+> nested-closure call, and stating honestly the one thing source-line order cannot prove:
+> execution order through deeply nested branches.

@@ -57,8 +57,10 @@ applied together, the wrapper from Chapter 3 stops being opaque and reads back a
 ## 2. The free half — names the loader cannot strip
 
 Before any tooling, dump the survivors. The `.dynsym`-borne imports show up plainly in
-`strings`, and Chapter 1 already captured them. Here is the head of the real `.so`'s
-strings, verbatim (`evidence/2026-05-27_prtouch_v3_wrapper_strings.txt:1-40`):
+`strings`, and Chapter 1 §4 (Landmark C) already captured and explained them — the same
+strings head, read there as proof the `.so` is native code bound to CPython 3.9. Here it
+is again, now read for its *call-side* content
+(`evidence/2026-05-27_prtouch_v3_wrapper_strings.txt:1-40`):
 
 ```text
 __gmon_start__
@@ -102,14 +104,14 @@ PyTuple_Pack
 PySlice_New
 ```
 
-Read this block as two things at once. First, the three `DT_NEEDED` lines
-(`librt.so.1`, `libpthread.so.0`, `libpython3.9.so.1.0`) tell you *which library every
-imported name will resolve into* — the load-time dependency list. Second, every `Py*`
-line below them is an **undefined symbol** this module imports out of
-`libpython3.9.so.1.0`: `PyErr_SetString`, `PyObject_SetAttr`, `PyDict_Size`,
-`PyObject_GetAttr`, `PyUnicode_FromString`, `PyTuple_Pack`, … These names survive
-*because the loader needs them to bind the GOT.* They are the call side's "free" half,
-the linkage-table equivalent of Chapter 3's inline string literals.
+Chapter 1 §4 already established *why* this block survives stripping — the loader binds
+these names at load time, so the toolchain cannot remove them. Here we read it for a
+different purpose: as the call-side vocabulary. The three `DT_NEEDED` lines (`librt.so.1`,
+`libpthread.so.0`, `libpython3.9.so.1.0`) name *which library every imported symbol
+resolves into*; every `Py*` line below them is an **undefined symbol** this module imports
+out of `libpython3.9.so.1.0`: `PyErr_SetString`, `PyObject_SetAttr`, `PyDict_Size`,
+`PyObject_GetAttr`, `PyUnicode_FromString`, `PyTuple_Pack`, … These are the call side's
+"free" half, the linkage-table equivalent of Chapter 3's inline string literals.
 
 So before we touch Ghidra we already know the operation vocabulary: this module raises
 `TypeError`/`ValueError`/`AttributeError`, reads attributes, sizes and indexes dicts,
@@ -213,8 +215,11 @@ Four lines do the load-bearing work, and they are the landmarks of this chapter:
    call side, not the whole program.
 
 The script is two-phase: Phase 2 (lines 98–157, not shown here) re-decompiles the giant
-functions at a raised budget and is the subject of Chapter 6 / Volume 401. We invoke
-only Phase 1 logic for the census; Phase 2 just happens to ride along in the same run.
+functions at a raised budget. The raised-budget mechanism itself — the 512 MB payload cap
+and 1800 s timeout that keep a 32k-line function from failing — is Chapter 2's subject
+(§7, the buffer-cap trap); Chapter 5 runs Phase 2 in earnest to recover the helper bodies;
+and reading the resulting giant body is Volume 401. We invoke only Phase 1 logic for the
+census here; Phase 2 just happens to ride along in the same run.
 
 ### The reproducible census
 
@@ -520,6 +525,13 @@ Chapter 0 warns about: a plausible label, believed too early. The fix was mechan
 verification, not cleverness.
 ```
 
+The source note's "Chapter 0" is its own draft numbering; in this curriculum the
+believe-a-label-too-early hazard is the **evidence rule** introduced in RE 101 Chapter 1
+(`01_why-re-and-the-evidence-rule.md`) — that is the real target the quote points at. The
+body-matching discipline itself is taken up rigorously in the next chapter (Chapter 5),
+which reads each of these helper bodies against CPython 3.9.12 source; §6 here only
+introduces enough of it to justify the `CONFIRMED` grades.
+
 > One helper *calls another* — see `__Pyx_PyObject_CallOneArg` at `0x00030290`, whose
 > body opens `iVar1 = FUN_00027688(uVar4,&PyFunction_Type, …)` then branches on
 > `&PyCFunction_Type` and the method flags `0x8`/`0x80` (`METH_O`/`METH_FASTCALL`). That
@@ -786,6 +798,11 @@ Use any stripped, dynamically linked Linux library on your machine that bears a
 > authoritative `stub_addr → bound_symbol` table, recognize and separately recover a
 > statically compiled runtime-helper layer by body-matching, and propagate every name to
 > its call sites so the decompilation reads in library calls instead of opaque pointers.
-> Chapter 3 gave you the `DAT_` side; this chapter gave you the `FUN_` side. The two
-> annotated together are the input to Volume 401, where we read the 32,592-line
+> Chapter 3 gave you the `DAT_` side; this chapter gave you the `FUN_` side.
+>
+> The helper bodies introduced in §6 — the `0x2xxxx` Cython runtime-helper layer — were
+> graded `CONFIRMED` here on a handful of fingerprints; **Chapter 5** earns that grade
+> rigorously, reading each body against CPython 3.9.12 source before the **Chapter 7**
+> annotation pipeline stamps them across the tree. The `DAT_` and `FUN_` maps annotated
+> together are then the input to Volume 401, where we read the 32,592-line
 > `cmd_BED_MESH_CALIBRATE` with both maps already applied.
