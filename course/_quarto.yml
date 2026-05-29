@@ -16,9 +16,32 @@ book:
     - part: "RE 101 — Foundations & First Contact"
       chapters:
         - RE-101-foundations/01_why-re-and-the-evidence-rule.md
+        - RE-101-foundations/02_scoping-the-target.md
+        - RE-101-foundations/03_unpacking-the-image.md
+        - RE-101-foundations/04_orienting-os-interpreter-cpu.md
+        - RE-101-foundations/05_file-type-triage.md
+        - RE-101-foundations/06_read-the-readable-layer-first.md
+        - RE-101-foundations/07_mapping-the-public-surface.md
+        - RE-101-foundations/08_host-mcu-vocabulary.md
+        - RE-101-foundations/09_mcu-data-dictionary.md
+        - RE-101-foundations/10_diff-against-upstream.md
+        - RE-101-foundations/11_read-the-old-version.md
+        - RE-101-foundations/12_gotchas-address-spaces-and-encoding.md
+        - RE-101-foundations/13_synthesis-the-first-contact-map.md
     - part: "RE 201 — Static Analysis & Interfaces"
       chapters:
         - RE-201-static-analysis/01_elf-anatomy.md
+        - RE-201-static-analysis/02_isa-and-calling-convention.md
+        - RE-201-static-analysis/03_reading-decomp-struct-offsets.md
+        - RE-201-static-analysis/04_klipper-data-dict.md
+        - RE-201-static-analysis/05_command-handler-id.md
+        - RE-201-static-analysis/06_datasheet-driven-register-decode.md
+        - RE-201-static-analysis/07_sample-path-timing.md
+        - RE-201-static-analysis/08_wire-format-delta-compression.md
+        - RE-201-static-analysis/09_cross-mcu-state-machine.md
+        - RE-201-static-analysis/10_fixedpoint-filter-chain.md
+        - RE-201-static-analysis/11_triangulation-discipline.md
+        - RE-201-static-analysis/12_capstone-protocol-spec.md
     - part: "RE 301 — Defeating Compiled Protections"
       chapters:
         - RE-301-compiled-protections/01_compiled-python-triage.md
@@ -33,7 +56,6 @@ book:
       chapters:
         - RE-PhD-ground-truth/01_authority-ladder.md
 
-# Semantic-thread highlighting: one color per tracked object, everywhere.
 filters:
   - _filters/threads.lua
 

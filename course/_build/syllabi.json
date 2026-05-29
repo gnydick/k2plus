@@ -59,7 +59,7 @@
       "nozzle_mcu",
       "PRTouchEndstopWrapper"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 3,
@@ -82,7 +82,7 @@
      "diagram": "A layered-extraction flow: firmware.img -> (container parse) -> squashfs partition -> unsquashfs -> rootfs/ tree (usr/share/klipper/...) plus a parallel branch for MCU *.bin/*.o -> binaries/.",
      "exercise": "On the provided rootfs, locate the klippy/extras directory and list every file whose name contains 'prtouch'. Confirm you find a loader .py, a .pyc, and a .cpython-39.so for each of v1/v2/v3 (nine files). For a target of your own: download a router/printer firmware image and identify (with the relevant unpacker) whether its rootfs is squashfs, jffs2, or ubifs.",
      "threads": [],
-     "authored": false
+     "authored": true
     },
     {
      "num": 4,
@@ -106,7 +106,7 @@
      "diagram": "A decision tree: read os-release -> distro+board+arch; read interpreter manifest -> Py3.9; from {arch, interpreter, file-type-of-artifact} branch to the correct downstream tool (decompyle3 for .pyc / Ghidra-ARM-LE for native / readelf-arm for ELF).",
      "exercise": "From rootfs/etc/os-release alone, write down distro, version, board id, and arch. Then explain in one sentence why 'arm_cortex-a7_neon' plus '32-bit' matters for the Ghidra image base and the u32 endianness assumption you'll make in RE 301. Pitfall drill: cite the exact line that could mislead you into writing 'Tina Linux' and state the file that corrects it.",
      "threads": [],
-     "authored": false
+     "authored": true
     },
     {
      "num": 5,
@@ -133,7 +133,7 @@
       "prtouch_v3_wrapper.cpython-39.so",
       "prtouch_v3.o"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 6,
@@ -161,7 +161,7 @@
       "dirzctl",
       "PRTouchEndstopWrapper"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 7,
@@ -189,7 +189,7 @@
       "cmd_NOZZLE_CLEAR",
       "cmd_BED_MESH_CALIBRATE"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 8,
@@ -217,7 +217,7 @@
       "config_prtouch_pres",
       "start_prtouch_pres"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 9,
@@ -245,7 +245,7 @@
       "start_prtouch_pres",
       "GD32F303"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 10,
@@ -273,7 +273,7 @@
       "regional_prtouch_switch",
       "cmd_BED_MESH_CALIBRATE"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 11,
@@ -301,7 +301,7 @@
       "cmd_NOZZLE_CLEAR",
       "prtouch_v3_wrapper.cpython-39.so"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 12,
@@ -327,7 +327,7 @@
      "threads": [
       "prtouch_v3.o"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 13,
@@ -356,7 +356,7 @@
       "cmd_BED_MESH_CALIBRATE",
       "GD32F303"
      ],
-     "authored": false
+     "authored": true
     }
    ]
   },
@@ -420,7 +420,7 @@
       "oid",
       "uint32_t *args handler shape"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 3,
@@ -450,7 +450,7 @@
       "ch",
       "0x3f"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 4,
@@ -481,7 +481,7 @@
       "gd32f303xb",
       "gd32f303xe"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 5,
@@ -512,7 +512,7 @@
       "command_sendf",
       "ctr_lookup_encoder"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 6,
@@ -545,7 +545,7 @@
       "pres_csx_w_cfg",
       "pres_csx_r_cfg"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 7,
@@ -577,7 +577,7 @@
       "use_adcx",
       "sdi_pin"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 8,
@@ -610,7 +610,7 @@
       "lst_data",
       "idx_tile"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 9,
@@ -642,7 +642,7 @@
       "pres_tri_check",
       "ch"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 10,
@@ -674,7 +674,7 @@
       "sum_hftr",
       "0x3f800000"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 11,
@@ -704,7 +704,7 @@
       "0x3C",
       "cfg_regs"
      ],
-     "authored": false
+     "authored": true
     },
     {
      "num": 12,
@@ -741,7 +741,7 @@
       "pr_pres",
       "27 clocks"
      ],
-     "authored": false
+     "authored": true
     }
    ]
   },

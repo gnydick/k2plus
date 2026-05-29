@@ -78,3 +78,20 @@ threads:
   pr_pres:                    # the per-channel CS1237 load-cell state global (MCU)
     color:  "#007766"
     forms:  ["pr_pres"]
+
+  # ── added from wave-2 authoring agents' threads_proposed (curated) ──
+  the_so:                     # the host-branch native artifact (101 triage -> 301 name recovery)
+    color:  "#5588BB"
+    forms:  ["prtouch_v3_wrapper.cpython-39.so", "prtouch_v3_wrapper"]
+
+  the_o:                      # the MCU-branch relocatable (101 -> 201)
+    color:  "#CC9933"
+    forms:  ["prtouch_v3.o"]
+
+  mcu_nozzle:                 # the nozzle/toolhead MCU the load cell hangs off
+    color:  "#774422"
+    forms:  ["nozzle_mcu", "/dev/ttyS3"]
+
+  hx711s:                     # the HX711 fallback ADC driver family
+    color:  "#AA4488"
+    forms:  ["config_hx711s", "add_hx711s", "query_hx711s", "result_hx711s", "hx711s"]
