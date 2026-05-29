@@ -290,6 +290,18 @@ supreme on that); the residual — *what does that real branch affect, somewhere
 in the mesh* — is honestly marked **UNDETERMINED**. The toggle settled the *causal
 direction of the gate* and nothing more. That is exactly the right amount of conclusion.
 
+> **UPDATE (2026-05-29) — the residual was later RESOLVED, and it confirms this chapter.**
+> A line-by-line read of the branch (full mechanism in Ch. 12 §7a) showed F
+> (`high_low_temp_leveling`) is a **probe-traversal-ORDER toggle** — Y-major vs X-major
+> serpentine. That is *exactly consistent with this chapter's verdict*: an order toggle is
+> **not** a gate, so "F does not gate regional" stands and is reinforced. The "something
+> not visible in the mesh" turned out to be probe *visit order* — invisible to a point-set
+> comparison because a serpentine and its transpose probe the **same** points. The lesson
+> is undamaged and sharper: by marking F `UNDETERMINED` instead of inventing a positive
+> story, we left the slot open for the *correct* answer (order), which matched neither the
+> two-temp story nor the gate story. A confident guess here would have been a third
+> fabrication.
+
 ---
 
 ## 6. The landmark walkthrough — five signposts of a confound-killed inference

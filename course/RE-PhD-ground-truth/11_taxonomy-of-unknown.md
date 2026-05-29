@@ -430,6 +430,35 @@ which the bench never measured), or (b) a *modify-the-target* experiment (patch 
 to NOP and diff every observable), which the project's read-only authorization forbids. The
 honest residual names both, and stops.
 
+> **UPDATE (2026-05-29) — this member moved out of Category 4.** A later session
+> resolved `high_low_temp_leveling` (full mechanism in Ch. 12 §7a): it is a
+> **probe-traversal-ORDER toggle** (Y-major vs X-major serpentine; the true arm gated on
+> `heater_bed.target_temp < 80`, else it runs the identical false-arm code). Three lessons
+> land on *this* chapter:
+>
+> 1. **The resolution path was a third option neither (a) nor (b) above.** I listed "find
+>    the other observable" and "NOP-patch (forbidden)." The answer was *neither*: it was a
+>    more thorough **transcription of evidence already in hand** — reading both branch arms
+>    line-by-line instead of inferring from the bounding-stage skim. The resolution-path
+>    list at an honest endpoint is itself fallible; "read what you already have, harder" is
+>    a path worth always adding. (This member therefore migrated toward Category 5 —
+>    *located but not transcribed* — once we admitted the branch had been located but never
+>    fully read.)
+> 2. **The honest residual above was directionally wrong but the discipline was right.** I
+>    wrote that the branch "affects something not visible in the mesh" and guessed it
+>    "manipulates `start_y`/`end_y` and a modulo … perhaps touches an observable outside
+>    bed meshing." It *does* touch `start_y`/`end_y` and a modulo — but the modulo is `% 2`
+>    (a direction-parity test, not a region selector), and the effect is probe *order*,
+>    which is invisible to a point-set comparison precisely *because* it stays inside bed
+>    meshing. The residual correctly refused to assert what it does; it only mis-guessed the
+>    flavor of invisibility.
+> 3. **Category 4 membership is provisional.** `UNDETERMINED` was the correct verdict for
+>    the evidence then exhausted, and — critically — the recovered role (probe *order*)
+>    matched **neither** rejected story, so any earlier confident guess would have shipped a
+>    *third* wrong answer. The honest endpoint was the placeholder that kept the slot open
+>    for the truth. An entry can leave this bucket; that is a feature of the taxonomy, not a
+>    defeat of it.
+
 ---
 
 ## 7. Category 5 — `located but not transcribed`: closeable on demand

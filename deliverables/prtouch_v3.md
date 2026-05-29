@@ -432,16 +432,21 @@ running the firmware lineage covered by this RE.
      `apax_*_pin` / `oid_estp` config keys. apax reuses the same CS1237 hardware on
      **nozzle MCU**; the `oid_estp` is the extruder stepper's OID, not a separate apax
      OID.
-   - **`CUT_CONT` arg** — PARTIALLY RESOLVED. Format string
-     `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d` `[STR]` confirms it's an integer gcode arg
+   - **`CUT_CONT` arg** — RESOLVED 2026-05-29 (see §10.1; was PARTIALLY RESOLVED). Format
+     string `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d` `[STR]` confirms it's an integer gcode arg
      to `AUTO_APAX`. Decomp anchor points
      (`FUN_0011a248@0011a248.c` L1003/1053/1108/1158) show `CUT_CONT`'s string value
      written into the result-buffer offsets `local_48[iVar9+3]` and `local_34[0]`
      (the array+3 offset means it's stored alongside `pas` and `i` per `FUN_00019410@00019410.c:320`
-     — `(cut_cont, pas, i)` triples are the per-iteration record). HYPOTHESIS:
-     `CUT_CONT` = number of extrusion "cuts" (priming passes) to perform per PA
-     candidate; default 0 → single pass. v1 prtouch.py has no apax precedent to
-     cross-check against.
+     — `(cut_cont, pas, i)` triples are the per-iteration record). **Semantics now CONFIRMED
+     (no longer HYPOTHESIS):** `CUT_CONT`→`self.run_cont` is a **scalar integer = the number
+     of extrusion/measurement passes**, consumed as `range(self.run_cont)` (L18913→L18955)
+     driving an `M82`-extrude/settle/capture loop, also `range(ceil(run_cont/k))` (L14096)
+     and reported as `run_cnt=%d` (L9301/27035). The promotion came from a *second
+     independent lane within the decomp* — the value's **consumption sites** (the `range()`
+     loop + the `%d` count report + the division), distinct from the `gcmd.get_int` relay
+     that was the only lane the earlier bounding had read. (The "v1 prtouch.py has no apax
+     precedent" note remains true but was never the only possible second source.)
    Residual: the host PA-search math (`_handle_resault`/`get_bst_time`) line-by-line —
    annotated decomp is the source of truth at the giant-function scale.
 2. **F008 == K2 Plus** — RESOLVED (see §1): `/etc/init.d/klipper:copy_config()` maps

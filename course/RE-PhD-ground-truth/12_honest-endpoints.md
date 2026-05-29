@@ -465,6 +465,22 @@ path stated ("v1 prtouch.py has no apax precedent to cross-check"). That is the
 anti-fabrication rule (CLAUDE.md §3, "No 'this probably does X'") executed at the endpoint:
 the unknown is *labelled*, not smoothed over.
 
+> **UPDATE (2026-05-29):** `CUT_CONT`'s semantics were later **RESOLVED** — and the
+> resolution carries the same lesson as §7a below. `CUT_CONT`→`self.run_cont` is a scalar
+> integer = the **number of extrusion/measurement passes**, consumed as `range(self.run_cont)`
+> driving an `M82`-extrude loop (`FUN_0011a248` L18913→L18955), also `range(ceil(run_cont/k))`
+> (L14096) and reported as `run_cnt=%d`. Critically, the promotion did **not** require the
+> missing v1 precedent. It came from a **second independent lane *inside the same source
+> class*** — the value's **consumption sites** (the `range()` loop, the `%d` count report,
+> the division) — which the bounding-stage read had simply not yet visited; it had read only
+> the `gcmd.get_int` *relay*. The lesson for this chapter: **"no second source" is itself a
+> claim you must keep testing.** A value's *consumption* site is an independent lane from its
+> *definition* site, even when both live in the same binary. The `HYPOTHESIS:` tag above was
+> the correct *historical* snapshot of the endpoint at the time — and, as in §7a, it kept the
+> slot honest until the real answer (a pass count, not a "priming cut per candidate") could
+> land. (Full transcription: deliverable §10.1; the earlier `down_cnt = len(run_cont)-1`
+> note was a misread — that `len-1` is on the candidate-PA lists, not `run_cont`.)
+
 And the most instructive out-of-reach of all — the one that is OUT OF REACH *even with all
 three channels run* — is `high_low_temp_leveling`'s **true role**. Ch. 1 ranked its arc and
 Ch. 7 ran the decisive toggle that settled it (refute → infer → refute → undetermined); here
@@ -489,6 +505,66 @@ this flag, and the flag's branch affects "something we never made visible" — s
 *outside* what `klippy.log` reports for bed meshing. `UNDETERMINED` is the correct
 terminal state, and "*a confident wrong answer would have been worse than this honest
 one*" is the chapter's thesis in one line.
+
+---
+
+## 7a. Postscript (2026-05-29): when an honest endpoint reopens
+
+Months of this book ended `high_low_temp_leveling` at `UNDETERMINED`. Then a standing rule
+— *"if you have a legitimate chance to figure something out with transcription, always do
+it"* — sent us back to the one channel we had not exhausted: a **line-by-line read of both
+arms of the branch**, not the mesh log. The role fell out. **`high_low_temp_leveling` is a
+probe-traversal-ORDER toggle.** It does not gate leveling and does not change which points
+are probed; it picks the serpentine raster *orientation*:
+
+- **Flag false** → Y-major serpentine: outer `range(start_y, end_y+1)`, each row's X
+  direction alternating by `row % 2`.
+- **Flag true** → reads `self.heater_bed.target_temp` and tests `target_temp < 80`; only
+  when that holds does it run the **X-major** serpentine (axes transposed). On a hot bed
+  (`≥ 80`) it jumps straight back into the false-arm code.
+
+The decisive two lines (verbatim, `evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c`):
+
+```c
+                                  PyObject_RichCompare(/*target_temp*/, DAT_0015dbe0,0);   // op 0 = Py_LT  → target_temp < 80
+  /* … */ iVar3 = FUN_00026a6c/*=__Pyx_PyObject_IsTrue*/(pppppppuVar2);
+                                  if (iVar3 == 0) goto LAB_000e29a8;                        // bed ≥ 80 → run the IDENTICAL false-arm code
+```
+
+and the constant, from module-init `FUN_0001e2cc:161`: `DAT_0015dbe0 = PyLong_FromLong(0x50);` (= **80**).
+
+**This does not falsify §7's thesis — it sharpens it three ways:**
+
+1. **`UNDETERMINED` is scoped to the methods you have exhausted, not a claim of
+   unknowability.** We had run three bench tests and a *partial* static read. The honest
+   label was correct *at that endpoint*. It was never "the truth is unknowable" — it was
+   "the channels I exhausted cannot expose it." A different channel (exhaustive
+   transcription) could, and did. **An honest endpoint is provisional with respect to
+   method.** Revisit your `UNDETERMINED`s when you acquire a new tool, a new rule, or the
+   patience for a read you skipped.
+
+2. **The resolution *vindicated* the refusal to guess.** The real role — probe *order* —
+   matched **neither** rejected story: not the two-temperature double-mesh (refuted in
+   Ch. 4), not the regional enable-gate (re-inferred then refuted in Ch. 7). Every guess on
+   the table was wrong. Had we "smoothed `UNDETERMINED` into a confident answer" — the
+   exact failure §6 warns against — we would have shipped a third wrong story. The honest
+   `UNDETERMINED` was the *placeholder that kept the slot empty* until the right answer
+   could land in it. That is the payoff of Cat-4 discipline, not a refutation of it.
+
+3. **It also explains *why* the channel was blind.** §7 said the branch "affects something
+   we never made visible." Now we know exactly what: probe *visit order*. A serpentine and
+   its transpose enumerate the **same** set of (x, y) points, so the 81-point grid and the
+   regional snap — everything `klippy.log` reports — are invariant to the flag. And on any
+   hot-bed leg the true arm *is* the false code. The bench saw nothing because there was
+   nothing in *its* observable to see; the only thing the flag can change is the *order*
+   probes are taken, which a point-set comparison can never reveal.
+
+The endpoint is now `RESOLVED` (mechanism), with one residual `DEFERRED` bit: a read-only
+confirmation would capture `heater_bed.target_temp` at calibrate time to verify which arm
+ran. Full transcription: deliverable `prtouch_v3.md` §10 item 7; findings doc §5d. The
+taxonomy entry (Ch. 11 §6) is updated to record that this member **moved categories** —
+out of "role undetermined after experiments" and into "recovered by a method not yet
+applied." Category 4 membership, like every honest endpoint, is itself provisional.
 
 ---
 
