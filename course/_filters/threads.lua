@@ -76,8 +76,21 @@ end
 local function html_escape(s)
   return (s:gsub("[&<>]", { ["&"] = "&amp;", ["<"] = "&lt;", [">"] = "&gt;" }))
 end
-local function latex_escape(s)   -- inside Verbatim[commandchars=\\\{\}]
+-- Verbatim context (fancyvrb commandchars=\\\{\}): only \ { } are special; every other
+-- char (incl. _ # $ % & ~ ^) is LITERAL, so leave them alone.
+local function latex_escape_verbatim(s)
   return (s:gsub("[\\{}]", { ["\\"] = "\\textbackslash{}", ["{"] = "\\{", ["}"] = "\\}" }))
+end
+-- Normal text mode (\texttt{...} and \textcolor{}{...}): every TeX special must be escaped.
+-- One left-to-right table pass, so chars introduced by a replacement aren't re-processed.
+-- The common case here is the underscore in identifiers (DAT_0015d314, high_low_temp_leveling).
+local TEX_TEXT = {
+  ["\\"] = "\\textbackslash{}", ["{"] = "\\{", ["}"] = "\\}",
+  ["_"] = "\\_", ["#"] = "\\#", ["$"] = "\\$", ["%"] = "\\%", ["&"] = "\\&",
+  ["~"] = "\\textasciitilde{}", ["^"] = "\\textasciicircum{}",
+}
+local function latex_escape_text(s)
+  return (s:gsub("[\\{}_#$&~^%%]", TEX_TEXT))
 end
 local function hexof(class) return (TT.colors[class] or "#000000"):gsub("#", "") end
 
@@ -89,10 +102,12 @@ local function to_html(text, tag)
   end
   return table.concat(out)
 end
-local function to_latex_inline(text)
+-- `esc` selects the escaper for the surrounding context: latex_escape_verbatim inside a
+-- Verbatim code block, latex_escape_text inside \texttt{}.
+local function to_latex(text, esc)
   local out = {}
   for _, seg in ipairs(segments(text)) do
-    local e = latex_escape(seg.text)
+    local e = esc(seg.text)
     out[#out + 1] = seg.class and ('\\textcolor[HTML]{' .. hexof(seg.class) .. '}{' .. e .. '}') or e
   end
   return table.concat(out)
@@ -108,7 +123,7 @@ function CodeBlock(el)
     return pandoc.RawBlock("html", '<pre class="thread-code"><code>' .. to_html(el.text) .. '</code></pre>')
   elseif is_latex() then
     return pandoc.RawBlock("latex",
-      "\\begin{Verbatim}[commandchars=\\\\\\{\\}]\n" .. to_latex_inline(el.text) .. "\n\\end{Verbatim}")
+      "\\begin{Verbatim}[commandchars=\\\\\\{\\}]\n" .. to_latex(el.text, latex_escape_verbatim) .. "\n\\end{Verbatim}")
   end
   return nil
 end
@@ -118,7 +133,7 @@ function Code(el)   -- inline `code`
   if is_html() then
     return pandoc.RawInline("html", '<code>' .. to_html(el.text) .. '</code>')
   elseif is_latex() then
-    return pandoc.RawInline("latex", '\\texttt{' .. to_latex_inline(el.text) .. '}')
+    return pandoc.RawInline("latex", '\\texttt{' .. to_latex(el.text, latex_escape_text) .. '}')
   end
   return nil
 end
@@ -131,7 +146,7 @@ function Str(el)    -- prose words
       inlines[#inlines + 1] = pandoc.Str(seg.text)
     elseif is_latex() then
       inlines[#inlines + 1] = pandoc.RawInline("latex",
-        '\\textcolor[HTML]{' .. hexof(seg.class) .. '}{' .. latex_escape(seg.text) .. '}')
+        '\\textcolor[HTML]{' .. hexof(seg.class) .. '}{' .. latex_escape_text(seg.text) .. '}')
     else
       inlines[#inlines + 1] = pandoc.Span(pandoc.Str(seg.text), pandoc.Attr("", { seg.class }))
     end
