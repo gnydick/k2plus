@@ -399,7 +399,7 @@ dashed horizontal arrows map each Creality stage to the port event that reproduc
 The dashed box marks the one place order is *not* free (two stages under one hook) and
 must be coded.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph CR["Creality orchestrator — FUN_000ddc1c (inline, by line)"]
     direction TB

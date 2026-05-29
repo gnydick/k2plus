@@ -314,7 +314,7 @@ other. **You cannot port this loop by copying the `10`.**
 
 ## 4. Diagram — the two paths of `pres_get_datas`
 
-```mermaid
+```{mermaid}
 stateDiagram-v2
   [*] --> SelectMethod
   SelectMethod --> BitBang : pr_pres.use_adcx == 0

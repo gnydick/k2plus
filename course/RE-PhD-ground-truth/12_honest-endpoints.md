@@ -570,7 +570,7 @@ applied." Category 4 membership, like every honest endpoint, is itself provision
 
 ## 8. The three frontiers, drawn
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph CH["THE READ-ONLY CHANNEL — what it can / cannot prove"]
         direction LR

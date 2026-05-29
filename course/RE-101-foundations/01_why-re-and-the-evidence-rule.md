@@ -246,7 +246,7 @@ This is the algorithm you run, in your head, on *every* candidate finding. The f
 feeder classes from §2 sit on the left, ranked by authority; a finding flows through a
 count of independent supporting sources and exits with exactly one label.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph FEEDERS["The five source classes (by authority)"]
     direction TB

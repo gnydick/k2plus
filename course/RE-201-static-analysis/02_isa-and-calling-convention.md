@@ -436,7 +436,7 @@ So what *can* we say about the calling convention from this evidence?
 
 ## 7. Diagram — register coordinates ↔ decompiler names ↔ the handler shape
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph ABI["AAPCS on Cortex-M4 / Thumb-2 (GD32F303, -mfloat-abi=soft)"]
     direction TB

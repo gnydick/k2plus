@@ -343,7 +343,7 @@ defined) is the final proof you are on the native road.
 
 ## 5. Diagram — the triage decision tree
 
-```mermaid
+```{mermaid}
 flowchart TD
   A["artifact someone calls<br/>'compiled Python'"] --> F["run: <b>file ARTIFACT</b>"]
 

@@ -187,7 +187,7 @@ Two adjacent relocations, with the right *target sections*, plus a length that m
 the bytes they point at — that triad is a string-tab entry with a vanishingly small
 false-positive rate.
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph SO[".so — PIE, stripped"]
     direction TB

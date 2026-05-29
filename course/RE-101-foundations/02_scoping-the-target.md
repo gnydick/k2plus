@@ -338,7 +338,7 @@ This is the scope as a picture: the layers (§2), the one subsystem spanning the
 the entry point that proves where the host work begins (§4). The `prtouch_v3` artifacts
 are marked `((…))`; everything else is the surrounding device.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph HOST["HOST SBC — Allwinner T113 (dual Cortex-A7) · OpenWrt 21.02 · Python 3.9 · Klipper host"]
     direction TB

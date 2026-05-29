@@ -460,7 +460,7 @@ the arrows record the direction(s) observed (R = read via `GetAttrStr`, W = writ
 field seen only R is read from elsewhere (config/init); a Set-then-Get baseline is
 called out.
 
-```mermaid
+```{mermaid}
 classDiagram
     class PrtouchApax_cmd_AUTO_APAX {
         +run_cont   : R/W  (continue-iter bound; read old, write gcmd default)

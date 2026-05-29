@@ -349,7 +349,7 @@ pipeline run on `pres_data` further along, each with its own in-place write-back
 
 ## 6. Diagram — one buffer, four meanings, and the unlogged operand
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph LIFE["self.pres_data[ch] — ONE storage, FOUR logical meanings over get_bst_time's lifetime"]
         direction TB

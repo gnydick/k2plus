@@ -363,7 +363,7 @@ Ghidra with the **ARM:LE:32** processor and `u32`s are little-endian; the `.so` 
 `stripped` (RE 301's whole name-recovery problem) while the MCU `.o` is `not stripped, with
 debug_info` (RE 201 gets symbols for free). The decision tree:
 
-```mermaid
+```{mermaid}
 flowchart TB
   START["Freshly unpacked rootfs<br/>(Ch.2 done)"]
 

@@ -539,7 +539,7 @@ for its class; surviving two independent ones promotes it to CONFIRMED. The esca
 when no source can close it — routes to DEFERRED (cost) or UNDETERMINED (silence), the two
 honest non-closures.
 
-```mermaid
+```{mermaid}
 flowchart TD
   CLAIM(["RECOVERED CLAIM<br/>(a name / table / algorithm)<br/>— a hypothesis, not a fact"])
 

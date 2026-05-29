@@ -396,7 +396,7 @@ by its owning class (recovered from the qualified names in §4); on the right, t
 keys grouped by function (from §3). Edges connect a command to the config keys it consumes
 — the dependency that turns "a list of names" into "an interface."
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph CMDS["gcode commands — by owning class"]
     direction TB

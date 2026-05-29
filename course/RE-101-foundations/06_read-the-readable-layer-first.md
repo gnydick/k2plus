@@ -537,7 +537,7 @@ reading the readable layer first.
 Every edge below was read directly out of `find_objs` / `__init__` (§4–5); each arrow is
 annotated with the line that establishes it. Nothing here required the binary.
 
-```mermaid
+```{mermaid}
 flowchart TB
   W["PRTouchEndstopWrapper<br/>(:106 — the registered module)"]
 

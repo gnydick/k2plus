@@ -401,7 +401,7 @@ after a self-refutation: kill the behavior, keep the record, downgrade the claim
 
 ## 6. The refutation matrix, drawn
 
-```mermaid
+```{mermaid}
 flowchart TB
     STORY["THE STORY (one source: my own head)<br/>high_low_temp_leveling.py:<br/>'mesh cold + mesh hot + fold the per-cell delta'<br/>internally coherent · tested · SHIPPED"]
 

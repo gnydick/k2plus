@@ -548,7 +548,7 @@ that story.
 
 ## 6. Diagram — the helper-ID loop
 
-```mermaid
+```{mermaid}
 flowchart TD
   PICK["pick a FUN_ in the 0x2xxxx range<br/>(hot + tiny: from the call-count column)"]
   DEC["Phase-2 decompile the body<br/>(DumpThunksAndRetryDecomp, 1800s)<br/>→ RETRY_FUN_addr@addr.c"]

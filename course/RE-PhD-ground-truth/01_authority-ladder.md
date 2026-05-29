@@ -409,7 +409,7 @@ PhD-grade writeup reports exactly that, and no more.
 
 ## 7. The ladder, drawn
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph LADDER["The Authority Ladder — ranked per claim-class"]
         direction TB

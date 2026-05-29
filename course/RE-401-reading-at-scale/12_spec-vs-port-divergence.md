@@ -599,7 +599,7 @@ produces. Edges are colored by the verdict the table assigns: confirmed `match`,
 former `critical` divergence (now fixed), and the carried `behavioral` residual on the
 diagonal twin.
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph DECOMP["DECOMP — FUN_00054250 (bed_mesh_fall_comp_axis), ground truth"]
         D1["L315  __Pyx_GetAttrStr(z, 'shape')"]

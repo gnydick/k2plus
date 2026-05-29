@@ -416,7 +416,7 @@ lookup; the *shape* of the work is identical. That is the transfer.
 
 ## 5. Diagram — toolchain fan-out to the same five-step loop
 
-```mermaid
+```{mermaid}
 flowchart TD
   T["stripped target binary"] --> FT["<b>file</b> / triage<br/>(Ch.1): arch, bitness,<br/>endianness, PIE?, toolchain"]
 

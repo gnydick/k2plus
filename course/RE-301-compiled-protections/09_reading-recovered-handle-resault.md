@@ -508,7 +508,7 @@ record which lines have earned the upgrade.
 
 ## 7. Diagram — layered de-fog of one function
 
-```mermaid
+```{mermaid}
 flowchart TD
   subgraph RAW["FUN_00041f84(param_1, param_2, param_3)  +  computed call → FUN_0003ac20"]
     W["wrapper: ob_size@+8 dispatch<br/>slots args[0],args[1] / kwargs DAT_0015d314,DAT_0015d348"]

@@ -440,7 +440,7 @@ quantitative form of "the probe set and order are identical; only `z_compensatio
 
 ## 9. The experiment-design template, drawn
 
-```mermaid
+```{mermaid}
 flowchart TB
     Q["VAGUE QUESTION:<br/>'what does high_low_temp_leveling do?'<br/>(Claim S settled: a start_y/end_y branch EXISTS — Ch.1)<br/>Claim B open: does toggling it change the mesh?"]
 

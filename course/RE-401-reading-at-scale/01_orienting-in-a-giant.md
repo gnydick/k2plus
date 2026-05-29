@@ -417,7 +417,7 @@ A 32,592-line function drawn to (rough) scale, so the signal-to-scratch ratio is
 visible. The declaration wall and epilogue are tiny slivers; the body is everything;
 and the *only* lines that helped you orient are the handful marked.
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph SKY["FUN_000ddc1c — 32,592 lines (drawn ~to scale)"]
         direction TB

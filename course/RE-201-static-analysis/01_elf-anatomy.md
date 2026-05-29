@@ -584,7 +584,7 @@ object was built with **GCC 9.2.1 (Arm Embedded 9-2019-q4-major), binutils 2.33.
 
 ## 7. Diagram — the ELF layout and who consumes which fields
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph FILE["prtouch_v3.o — ET_REL (relocatable object), 332,580 bytes"]
     direction TB

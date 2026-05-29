@@ -116,7 +116,7 @@ inflate from there. A real zlib stream will inflate; a coincidental `0x78 0x9C` 
 unrelated data will throw a `zlib.error` almost immediately (the Adler-32 and DEFLATE
 block structure won't validate), so false positives are cheap to reject.
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph BIN["MCU firmware .bin"]
     B0["… arbitrary bytes …"]

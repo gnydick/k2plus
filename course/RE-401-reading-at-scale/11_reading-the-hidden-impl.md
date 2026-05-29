@@ -498,7 +498,7 @@ input, because nothing is overwritten between read and store.
 
 ## 8. Diagram — the data flow of `_handle_resault`, MCU field to host buffer
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph MCU["nozzle MCU — resault_prtouch_apax (dict id 94)"]
       direction LR

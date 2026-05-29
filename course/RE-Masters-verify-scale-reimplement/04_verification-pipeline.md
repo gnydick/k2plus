@@ -487,7 +487,7 @@ and the per-section `(CORRECTED …)` tags), and the divergence table.
 
 ## 6. Diagram — three stages fanned across N targets
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph DECL["meta.phases (declared once, scratch/apax_extract_workflow.js:4-8)"]
     P1["Extract"] --> P2["Verify"] --> P3["PortCheck"]

@@ -455,7 +455,7 @@ the public surface. Right: the host↔MCU vocabulary. Bottom: the protection spl
 ranked RE-target list — which is the arrow into the next volume. Every box carries its
 evidence tag and confidence.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph STACK["① STACK  —  what is this thing?  (file-type triage)"]
     direction LR

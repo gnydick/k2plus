@@ -469,7 +469,7 @@ body (§3) rather than its name.
 The control flow you reconstructed in §3–6.1, drawn as the decision graph it really is.
 Every edge carries its line cite so the diagram is checkable against the decomp.
 
-```mermaid
+```{mermaid}
 flowchart TB
     START["cmd_AUTO_APAX(self, gcmd)<br/>RUN_TYPE = gcmd.get_int('RUN_TYPE', default=0)<br/>default const = DAT_0015cc98 (=0), set at L196"]
 

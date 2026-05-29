@@ -401,7 +401,7 @@ the second and your re-implementation talks to the wrong silicon.
 
 ## 5. Diagram — presence in two dicts vs ownership from one config line
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph NOZ["noz dict — evidence/2026-05-28_noz_mcu_F008.dict.json"]
     direction TB

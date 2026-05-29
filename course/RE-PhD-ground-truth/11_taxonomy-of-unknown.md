@@ -564,7 +564,7 @@ of what kind) routes it to a category; each category names its **example residua
 project** and its **resolution path** (the experiment or transcription that graduates it
 upward).
 
-```mermaid
+```{mermaid}
 flowchart TB
     R["A residual:<br/>something not fully known<br/>about the subsystem"]
 

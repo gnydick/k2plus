@@ -524,7 +524,7 @@ word). Re-assemble `hi:lo = 0x3f50624d : 0xd2f1a9fc` before decoding.
 
 ## 9. Diagram — the on-MCU signal chain
 
-```mermaid
+```{mermaid}
 flowchart TB
   RAW["new sample 'data'<br/>written to ftr_data[ch][0x3f]  (:43)"]
 

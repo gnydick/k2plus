@@ -488,7 +488,7 @@ cannot defend, worse than the honest gap.
 
 ## 8. The pipeline, drawn — with the gap marked
 
-```mermaid
+```{mermaid}
 flowchart LR
     SRC["SRC waveform<br/>raw pres_data[ch]<br/>★ LOGGED (PRES_DATA_CH0_SRC_WAVE)"]
     S1["① min-max scale<br/>(feature scaling)"]

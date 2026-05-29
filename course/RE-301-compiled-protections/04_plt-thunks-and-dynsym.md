@@ -682,7 +682,7 @@ then DAT strings, per `course/08_thunks_and_helpers.md:97-100`.)
 
 ## 9. Diagram — the linkage chain and the two layers
 
-```mermaid
+```{mermaid}
 flowchart TD
   subgraph MOD["prtouch_v3_wrapper.cpython-39.so (stripped, PIE)"]
     direction TB

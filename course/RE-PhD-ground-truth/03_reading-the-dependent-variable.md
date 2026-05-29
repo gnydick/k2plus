@@ -464,7 +464,7 @@ differs" muddied the picture). The normalization is what let the experiment of C
 
 ## 7. The funnel, drawn
 
-```mermaid
+```{mermaid}
 flowchart TB
     RAW["RAW INTERLEAVED LOG (klippy.log, 247 MB live / ~370 MB/day rotated)<br/>probe-at lines · PROBE_STEP_INFO · STEP_DATA waveforms ·<br/>Serial_485 polls · GET_BOX_STATE · GET_REMAIN_LEN · RFID JSON (T1..T4)"]
     PULL["catfetch.py: bound TRANSFER server-side with tail (A7-cheap),<br/>then grep LOCALLY (never grep the 247 MB firehose over the wire)"]

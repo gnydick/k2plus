@@ -625,7 +625,7 @@ relocated table pointer does.** Knowing which gap you're in tells you which to r
 
 ## 7. Diagram — the indirection chase, end to end
 
-```mermaid
+```{mermaid}
 flowchart TD
   MI["module-init<br/><b>FUN_0001ed38</b> (PyInit_*)<br/>re-init guard = the root signpost"]
   MI -->|"L1921: FUN_0002d54c(<b>&DAT_001559f4</b>, ...)<br/>(__Pyx_CyFunction_New)"| TAB["PyMethodDef array<br/>@ <b>0x001559f4</b>"]

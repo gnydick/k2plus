@@ -348,7 +348,7 @@ The whole point of the caveat is that the left column (what you reconstructed) a
 right column (what actually runs) are *not the same picture*. Draw them side by side so
 the divergence is visible, not just asserted.
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph TXT["TEXTUAL line order (what the line-ordered scan gives you)"]
         direction TB

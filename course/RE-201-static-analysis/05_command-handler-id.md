@@ -104,7 +104,7 @@ This chapter executes that procedure and then keeps going *into* the handler.
 The bridge from a name in `.rodata` to a function in `.text.<fn>` is one indirection
 through a record that holds both pointers:
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph RO[".rodata.command_start_prtouch_pres"]
     STR["C string bytes:<br/>'start_prtouch_pres oid=%c cfg_regs=%c<br/>acq_tick=%u ned_tftr=%c ned_hftr=%c<br/>ned_lftr=%u min_hold=%i max_hold=%i<br/>add_hold=%i lmt_dead=%u'"]

@@ -374,7 +374,7 @@ verifier re-reads the *same* decomp lines, blind to the extractor's *reasoning* 
 its *claims and cites*; it emits a verdict with `fabrications` and `corrections`; the
 corrections fold back into the findings, and `confirmed` claims pass through.
 
-```mermaid
+```{mermaid}
 flowchart TD
   DECOMP["Same decomp region<br/>FUN_0010d360@…c  L{lo}–{hi}<br/>(get_bst_time)"]
 

@@ -536,7 +536,7 @@ positions the three observed values *forced*. Encode 1280/128 with it: `3 << 4 =
 
 ## 6. Diagram — the config byte and the write-register wire sequence
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph BYTE["CS1237 config register — one byte, MSB→LSB"]
     direction LR

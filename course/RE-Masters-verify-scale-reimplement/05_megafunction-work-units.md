@@ -606,7 +606,7 @@ ordering, which is precisely what an orchestrator's spec needs.
 
 ## 8. Diagram — two giants, two techniques
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph APAX["cmd_AUTO_APAX — FUN_0011a248 — 27,874 lines"]
     direction TB

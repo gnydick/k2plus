@@ -525,7 +525,7 @@ The payoff of this chapter is a *subtraction*. On the left, the ~30 decompiled l
 the first guard in §2 (the `local_64 == NULL` check) exactly as Ghidra emits them. On the
 right, the three lines of Python they actually represent, with the boilerplate greyed out.
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph L["DECOMPILED — FUN_0003ac20 L41–68 (~28 lines)"]
     direction TB

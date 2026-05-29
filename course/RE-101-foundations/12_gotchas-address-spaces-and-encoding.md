@@ -376,7 +376,7 @@ string-tab entry, RE 301 §4) through all four address spaces, with the transfor
 arrow. The bottom half shows the same non-ASCII string decoded two ways: the careless path
 loses the count, the deterministic path preserves it.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph ADDR["One physical byte — four coordinates"]
     direction LR

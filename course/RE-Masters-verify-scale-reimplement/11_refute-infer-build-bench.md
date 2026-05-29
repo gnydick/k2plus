@@ -769,7 +769,7 @@ Each transition is labeled with the *evidence* that fired it — the same lattic
 Chapter 1, but unrolled along time: a belief enters each state, and only a specific class
 of evidence can move it to the next.
 
-```mermaid
+```{mermaid}
 flowchart TD
   FICTION["<b>FICTION</b> (a model we wrote)<br/>two-temperature double-mesh<br/>mesh cold + mesh hot + fold the delta"]
 

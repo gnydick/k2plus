@@ -479,7 +479,7 @@ The flat C is a post-order walk of this tree; the temporaries (`puVar8`, `puVar1
 `puVar17`) are the internal edges. Read bottom-up to see the operators nest, and note the
 clamp hanging off the assignment.
 
-```mermaid
+```{mermaid}
 flowchart TB
     A["a  (up-bound, puVar17)"]
     B["b  (candidate, puVar11)"]

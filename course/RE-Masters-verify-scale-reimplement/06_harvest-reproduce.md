@@ -491,7 +491,7 @@ certifies the byte-reproducible findings — two independent extractors emit a 1
 and a byte-diff of zero (identical SHA-256) certifies the ELF arithmetic. The `get_bst_time`
 node hangs off the finding set as the pole that *cannot* be reproduced (DEFERRED).
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph HARVEST["Harvest & dedupe  (run wf_21d6d647-19d)"]
     direction TB

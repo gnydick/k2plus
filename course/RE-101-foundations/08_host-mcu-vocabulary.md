@@ -460,7 +460,7 @@ column is greyed because in RE 101 it is still *unsearched*; finding it there is
 The bottom group is the v3 `prtouch_pres` family, whose names came from the device's own dictionary
 (solid arrow = authoritative) rather than from host idioms.
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph HOST["Host Python idiom (readable — RE 101)"]
     direction TB

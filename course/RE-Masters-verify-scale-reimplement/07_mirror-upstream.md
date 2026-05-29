@@ -547,7 +547,7 @@ arrow is annotated with the verified upstream `file:line` and the hook *kind*. R
 diagram as the version-bump checklist made visual: the four annotated arrows are the four
 receipts you re-check on every upstream bump.
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph UP["Upstream Klipper — stock, unforked (pinned @ b7c0329f)"]
     direction TB

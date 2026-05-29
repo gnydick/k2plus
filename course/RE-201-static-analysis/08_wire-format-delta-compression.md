@@ -461,7 +461,7 @@ of them; the frame parser just runs it N times.
 
 ## 6. Diagram — the frame, and a zoom into the compressor
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph FRAME["resault_prtouch_apax frame (command_sendf, apax_task@11428:80)"]
     direction LR

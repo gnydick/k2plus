@@ -576,7 +576,7 @@ the buffer cap never moved. The discriminator is the **error string**, not the w
 
 ## 8. Diagram — the pipeline and the two-run comparison
 
-```mermaid
+```{mermaid}
 flowchart TD
   subgraph DRIVER["one-shot .sh driver (writes [start]…[end] banner + > log 2>&1)"]
     W["scripts/ghidra_headless.sh<br/>(exec analyzeHeadless, DRIVE:/fwd/slashes)"]

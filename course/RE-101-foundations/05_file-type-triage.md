@@ -408,7 +408,7 @@ on the *right two files*.
 
 ## 7. Diagram — the triage flowchart, keyed on `file`
 
-```mermaid
+```{mermaid}
 flowchart TB
   START["An artifact on disk<br/>(ignore its name/extension)"] --> FILE["run: file artifact<br/>+ peek header: xxd -l 20"]
 

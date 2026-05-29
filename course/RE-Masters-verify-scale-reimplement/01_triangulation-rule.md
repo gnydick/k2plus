@@ -377,7 +377,7 @@ independent edges fired. The three worked examples are overlaid: `RUN_TYPE` (2 e
 CONFIRMED), the `0.1` cap (structure 1 edge but the *constant* unverified → INFERRED),
 and `CUT_CONT` semantics (1 edge, with the v1/v2 class *empty* → HYPOTHESIS).
 
-```mermaid
+```{mermaid}
 flowchart TD
   subgraph CLASSES["Five independent evidence classes (each fails differently)"]
     DEC["Decompiled code<br/>[GH] / [PRIOR]"]

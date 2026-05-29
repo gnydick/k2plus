@@ -496,7 +496,7 @@ FUN_00012a40/*=PyList_Append*/(local_2c, FUN_00013b10/*=__Pyx_GetItemInt*/(p, 1)
 
 ## 8. Diagram — the two-pass dataflow
 
-```mermaid
+```{mermaid}
 flowchart LR
   RAW["raw_decomp/<br/>557 .c files<br/>(immutable Ghidra output)"]
   THTSV["plt_thunks.tsv<br/>FUN_addr → API name<br/>(Ch.4–5 map)"]

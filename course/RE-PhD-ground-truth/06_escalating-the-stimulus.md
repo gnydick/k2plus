@@ -382,7 +382,7 @@ standalone rungs were always going to be null.
 
 ## 7. Diagram — the stimulus ladder and the confound decision
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph LADDER["The stimulus ladder — escalate until a guard is satisfied"]
         direction TB

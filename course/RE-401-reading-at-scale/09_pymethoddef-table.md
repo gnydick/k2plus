@@ -474,7 +474,7 @@ body to read at all*. The table delivered it.
 
 ## 7. Diagram — the build site, the struct, and the two functions
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph INIT["module-init FUN_0001ed38 — the table-builder (build sites in source order)"]
         direction TB

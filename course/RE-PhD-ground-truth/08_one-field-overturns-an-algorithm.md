@@ -472,7 +472,7 @@ before you ever flashed anything.
 
 ## 7. The discriminating-observation diagram
 
-```mermaid
+```{mermaid}
 flowchart TB
     DEC["Decompiler (Claim-S, settled):<br/>regional meshing reads the model box from<br/>; MINX/MINY/MAXX/MAXY headers, clamps to<br/>[bed_mesh] bounds, meshes a smaller region"]
 

@@ -668,7 +668,7 @@ divergence. That is what a graded validation table looks like.
 Each block is tagged with the evidence file that backs it — the spec *is* the diagram
 made rigorous.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph HOST["HOST (Klipper, Python 3.9)"]
     PIN["printer.cfg pin→MCU binding<br/>pres_cs0_pin: nozzle_mcu:PB13/PB14<br/><i>deliverables/prtouch_v3.md:144</i>"]

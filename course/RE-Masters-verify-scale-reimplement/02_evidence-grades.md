@@ -433,7 +433,7 @@ line of code; an INFERRED constant becomes a config-tunable plus a NOTE; a HYPOT
 becomes a deferred/bench-flagged item. The three worked examples are overlaid on their
 three lanes.
 
-```mermaid
+```{mermaid}
 flowchart TD
   subgraph EV["Decomp evidence (operator-resolution)"]
     A["bisection midpoint<br/>Add L8851 / TrueDivide L8863<br/>/ Add oft_rest L8887 / RichCompare L8922"]

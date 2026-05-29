@@ -379,7 +379,7 @@ renders the table as a matrix — feature × {Creality verified, port behavior, 
 status} — with each row's color set by severity, and an arrow from each `behavioral`/
 `critical` row to the source NOTE that documents it.
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph TABLE["Master divergence table — workflow_findings_2026-05-28.md:162-174"]
     direction TB

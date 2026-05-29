@@ -306,7 +306,7 @@ in parallel: the **un-reproducible internal path** (the black box) and the
 **device-logged output** (the trace). Output-meaning validation operates *only* on the
 second channel. It confirms what comes out and what it means; it does **not** open the box.
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph BOX["CHANNEL 1 · Internal numeric path — STILL NOT REPRODUCED (Ch. 9 wall)"]
         direction TB

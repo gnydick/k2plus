@@ -356,7 +356,7 @@ direction) and to mark the rest at its true grade.
 
 ## 7. The causal-isolation diagram
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph OBS["THE CONFOUNDED OBSERVATION (Run E, print, True)"]
       direction LR

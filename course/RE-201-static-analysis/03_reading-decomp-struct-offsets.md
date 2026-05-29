@@ -464,7 +464,7 @@ labeled memory layout. The config header and per-channel record fields are named
 that `pres_tri_check@00010be0.c` operates. Cross-checked against the deliverable's
 reconstruction (`deliverables/prtouch_v3.md:305-307`).
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph PR["pr_pres  (.bss OBJECT, size 0x1324 = 4900 B — symtab Ndx 224)"]
     direction TB

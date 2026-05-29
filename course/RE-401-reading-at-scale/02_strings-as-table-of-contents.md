@@ -451,7 +451,7 @@ Every node below is a real grep hit from §2–§4; every arrow is tagged with t
 number that ordered it. This is the chapter's deliverable: a flowchart of a 32,592-line
 function assembled without reading its control flow.
 
-```mermaid
+```{mermaid}
 flowchart TB
     START["FUN_000ddc1c entry (self, gcmd)"]
     F1["L6613  self.isCalibrateFlg = True<br/><i>__Pyx_SetAttrStr(..., &_Py_TrueStruct)</i> — OPENS bracket"]

@@ -635,7 +635,7 @@ handshake — is the protocol change this chapter taught you to recognize.**
 
 ## 8. Diagram — the cross-MCU sequence
 
-```mermaid
+```{mermaid}
 sequenceDiagram
     autonumber
     participant H as Host (Klipper)

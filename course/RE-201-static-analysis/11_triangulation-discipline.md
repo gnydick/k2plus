@@ -570,7 +570,7 @@ claim. CONFIRMED requires **≥2 marked cells in independent lanes answering the
 question**; the ownership row is flagged because two of its cells answer the *wrong*
 question (presence, not wiring) and the verdict comes from the host-config lane.
 
-```mermaid
+```{mermaid}
 flowchart TB
   subgraph LEGEND["evidence lanes (columns)"]
     direction LR

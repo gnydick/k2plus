@@ -339,7 +339,7 @@ The two-branch decomposition from §2, drawn as the flow you actually execute, w
 landmark paths from §4 marked on the squashfs branch and the `file`-output classification
 on the MCU branch:
 
-```mermaid
+```{mermaid}
 flowchart TB
   IMG["firmware.img<br/>(vendor blob — outer container)"]
 

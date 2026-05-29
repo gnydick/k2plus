@@ -406,7 +406,7 @@ function is there. That is a one-command fix, and it is the same command that pr
 
 ## 5. Diagram — the control flow of `FUN_00041f84`
 
-```mermaid
+```{mermaid}
 flowchart TB
     START["entry FUN_00041f84(param_1=self-or-module,<br/>param_2=args tuple, param_3=kwargs dict)"]
     OBSIZE["L12  iVar3 = *(param_2 + 8)<br/><i>= ob_size = len(args)</i><br/>L13-14 zero iStack_20, iStack_1c"]

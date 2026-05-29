@@ -374,7 +374,7 @@ The gate is a pipeline: a subsystem enters, passes through four conjunctive chec
 exits as one of three verdicts. The checks are conjunctive — *any* one failing routes you
 to remediation, and a hard block routes you to `blockers.md` (§7) rather than to a guess.
 
-```mermaid
+```{mermaid}
 flowchart TD
   START([Verified + ported subsystem<br/>enters the gate]) --> Q1
 

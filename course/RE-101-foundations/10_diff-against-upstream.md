@@ -503,7 +503,7 @@ The technique is a funnel: pour the whole module in the top, pass every differen
 the four-bucket sieve, and what falls out the bottom is a short RE-target list — each
 target wired to a concrete port module.
 
-```mermaid
+```{mermaid}
 flowchart TB
   WHOLE["Whole prtouch_v3 module<br/>(host .so + MCU .o,<br/>~tens of thousands of decompiled lines)"]
   WHOLE --> SIEVE{{"Four-bucket sieve<br/>diff each item vs upstream<br/>(mainline load_cell/load_cell_probe<br/>+ readable v1/v2)"}}

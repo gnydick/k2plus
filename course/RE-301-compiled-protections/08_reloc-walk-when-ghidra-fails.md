@@ -532,7 +532,7 @@ explanation is its broken precondition.
 
 ## 6. Diagram — two paths to the identical table
 
-```mermaid
+```{mermaid}
 flowchart TD
   SO["prtouch_v3_wrapper.cpython-39.so<br/>(stripped, PIE, ARM 32-bit)"]
 

@@ -408,7 +408,7 @@ The figure traces a probed `M×N` matrix through `_apply_diagonal`, annotating e
 transform with the `FUN_000516f0` (and shared `FUN_00054250`) line range it was verified
 at. Read it as the data-flow the port encodes, with the citation on every edge.
 
-```mermaid
+```{mermaid}
 flowchart LR
   IN["probed_matrix<br/>M × N"]
   ROT90["_rot90(probed)<br/>np.rot90, k=1<br/><b>FUN_000516f0 L248/L257</b><br/>(GetAttrStr rot90 + PyTuple_New 1)"]

@@ -464,7 +464,7 @@ config section + the deliverable's own framing) agree that v3 is active — so b
 
 ## 5. Diagram — three lanes, identifiers carrying forward
 
-```mermaid
+```{mermaid}
 flowchart LR
   subgraph V1["v1 — prtouch.py (818 lines, PLAIN PYTHON)"]
     direction TB

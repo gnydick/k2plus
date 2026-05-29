@@ -405,7 +405,7 @@ are what the bench A/B exists to settle.
 
 ## 7. Diagram — two cheap sources converging on a bounded claim
 
-```mermaid
+```{mermaid}
 flowchart TB
     subgraph A["SOURCE A · shipped config NEIGHBORHOOD (cheap, supreme for DOMAIN)"]
         direction TB
