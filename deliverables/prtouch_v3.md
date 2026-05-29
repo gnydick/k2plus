@@ -780,8 +780,42 @@ running the firmware lineage covered by this RE.
    2026-05-28):** a print with `high_low_temp_leveling:False` (switch left default-True)
    STILL regional-restricted identically (`[5,3,6,4]`), so high_low does NOT gate
    regional — `regional_prtouch_switch` is the driver. Net across standalone (cold/hot)
-   + print (True/False): high_low has **no observable effect on bed meshing**; role
-   UNDETERMINED. The real region-aware feature is in `regional_bed_mesh.py` (§10.6),
+   + print (True/False): high_low had **no observable effect on bed meshing**; role
+   left UNDETERMINED. The real region-aware feature is in `regional_bed_mesh.py` (§10.6),
    gated on `regional_prtouch_switch` only. Findings doc §5a/§5c.
-   **`CUT_CONT`** remains PARTIALLY RESOLVED (confirmed cdef attr; priming-pass semantics
-   still HYPOTHESIS — §5/§10.1).
+
+   **RESOLVED 2026-05-29 (deep transcription of the branch, role now DETERMINED).**
+   A line-by-line read of both arms of the `if (iVar3 == 0)` at decomp L13090 settles
+   it: `high_low_temp_leveling` is **not a leveling gate and does not change which points
+   are probed** — it is a **probe-traversal-ORDER toggle** (serpentine raster
+   orientation). FALSE arm (`LAB_000e29a8`, py 1864/1866): **Y-major serpentine** — outer
+   loop `range(start_y, end_y+1)` (L13254→`__Pyx_PyObject_Call(DAT_0015cc04=range,…)`),
+   per-row `row % 2` (`FUN_0002d5b4(…,2)`, L13406) selects forward `range(start_x,end_x+1)`
+   (L13831) vs reversed `range(end_x, start_x-1, -1)` (step `DAT_0015d11c`=PyLong(-1),
+   L13642). TRUE arm (L14975-15643): reads `self.heater_bed.target_temp`
+   (`DAT_0015e91c`→`DAT_0015dc84`, L14975/15018) and does
+   `PyObject_RichCompare(target_temp, DAT_0015dbe0, 0)` — op 0 = `Py_LT`, and
+   `DAT_0015dbe0 = PyLong_FromLong(0x50)` = **80** (`FUN_0001e2cc:161`), i.e.
+   `target_temp < 80`. If that is **false (bed ≥ 80 °C) it executes `goto LAB_000e29a8`
+   (L15141)** — the *identical* Y-major code. Only when `target_temp < 80` does it run
+   the **X-major serpentine** (axes transposed: outer `range(start_x,end_x+1)`, inner Y
+   with `col % 2` choosing forward/reversed Y). Both arms span the same inclusive
+   `start_x..end_x` / `start_y..end_y`; the `%2` is a direction-parity test, **not** an
+   N>1 stride (effective stride 1). **This is why the bench A/B saw nothing**: a
+   serpentine and its transpose enumerate the same (x,y) set, so the 81-pt grid and the
+   regional snap (which depend on the point *set*, not visit order) are invariant — and
+   on any hot-bed leg (target ≥ 80) the TRUE path is literally the FALSE code.
+   **Corrects two bounding-stage inferences above:** the `heater_bed.target_temp` read is
+   the high_low TRUE-arm sub-guard (not "only the fall_comp gate"), and the py-1866 modulo
+   is `%2` direction-parity (not a "probe-region selector"). Port consequence: the
+   `high_low_temp_leveling.py` no-op shim is **correct for mesh *results*** (point set
+   unchanged) but should note it omits the real effect — probe *order/orientation*, which
+   can only matter via thermal-drift-during-probe, not point selection. Triangulated:
+   agent transcription + my independent re-grep of L13090/15059/15141 + module-init
+   constant `=80`. Findings doc Unknown high_low / §5d.
+
+   **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
+   the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,
+   L18913→L18955, `M82`-extrude loop body), also `range(ceil(run_cont/k))` (L14096) and
+   `run_cnt=%d` (L9301/27035). The earlier "`down_cnt = len(run_cont)-1`" note was a
+   misread (that `len-1` is on the candidate-PA lists, not `run_cont`).

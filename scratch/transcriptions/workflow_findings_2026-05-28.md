@@ -461,9 +461,43 @@ Capture `scratch/_logs/highlow_runF_false_print.txt`. CONCLUSION: **`high_low_te
 does NOT gate regional meshing** — `regional_prtouch_switch` (default True) is the driver.
 Combined with the standalone-inert result, high_low has **no observable effect on bed
 meshing in ANY tested condition** (standalone cold/hot, or print True/False); its real
-role is **UNDETERMINED** (its decomp branch affects something not visible in the mesh).
+role was left **UNDETERMINED** (its decomp branch affects something not visible in the mesh).
 **Port corrected:** `regional_bed_mesh.py` now gates on `regional_prtouch_switch` only;
 `high_low_temp_leveling.py` shim + configs updated to stop calling it a gate.
+
+### §5d — high_low_temp_leveling — RESOLVED 2026-05-29 (deep branch transcription)
+
+Role now DETERMINED by reading both arms of `if (iVar3 == 0)` (decomp L13090) in
+`FUN_000ddc1c`. **`high_low_temp_leveling` is a probe-traversal-ORDER toggle — it does
+NOT gate leveling and does NOT change the probed point set.**
+
+- FALSE arm (`LAB_000e29a8`, py 1864/1866) = **Y-major serpentine**: outer
+  `range(start_y, end_y+1)` (L13254, callable `DAT_0015cc04`=range); per-row `row % 2`
+  (`FUN_0002d5b4(…,2)`, L13406) → forward `range(start_x, end_x+1)` (L13831) on even rows,
+  reversed `range(end_x, start_x-1, -1)` (step `DAT_0015d11c`=PyLong(-1), L13642) on odd.
+- TRUE arm (L14975-15643): reads `self.heater_bed.target_temp` (`DAT_0015e91c`→
+  `DAT_0015dc84`, L14975/15018), then `PyObject_RichCompare(target_temp, DAT_0015dbe0, 0)`
+  — op 0 = `Py_LT`; `DAT_0015dbe0 = PyLong_FromLong(0x50)` = **80** (`FUN_0001e2cc:161`).
+  So the test is `target_temp < 80`. **If false (bed ≥ 80 °C): `goto LAB_000e29a8`
+  (L15141)** = runs the identical Y-major code. Only `target_temp < 80` runs the
+  **X-major serpentine** (axes transposed; inner Y direction by `col % 2`).
+- `%2` is a direction-parity test, NOT an N>1 stride (effective stride 1). Both arms span
+  the same inclusive `start_x..end_x`/`start_y..end_y`.
+
+**Reconciles the entire bench saga:** a serpentine and its transpose visit the same (x,y)
+set, so the 81-pt grid and the regional snap (which depend on the point *set*, not order)
+are invariant; and on hot-bed legs (target ≥ 80) the TRUE path *is* the FALSE code. That
+is why standalone cold/hot and print True/False all looked identical — the only thing the
+flag can change is probe *order/orientation*, which our point-set/grid comparisons could
+never reveal. **Corrects two bounding-stage reads:** the `heater_bed.target_temp` access
+is the high_low TRUE-arm sub-guard (not merely the fall_comp gate), and the py-1866 modulo
+is `%2` direction-parity (not a "probe-region selector"). Triangulated: agent transcription
++ independent re-grep of L13090/15059/15141 + module-init `=80`. Deliverable §10 item 7.
+**Port note:** the `high_low_temp_leveling.py` no-op shim is correct for mesh *results*
+(point set unchanged); it should document that it omits the real effect (probe order),
+which can matter only via thermal-drift-during-probe. A definitive bench confirmation
+would capture `heater_bed.target_temp` at calibrate time (klippy.log) on a flag=True run
+to verify the `<80` vs `≥80` branch taken — order-only, never point selection.
 
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
