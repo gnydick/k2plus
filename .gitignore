@@ -79,3 +79,17 @@ course/*.log
 course/**/*_files/
 course/_freeze/
 course/*_files/
+
+# stray Quarto HTML-lib copy at project root (belongs in _book/, which is ignored)
+course/site_libs/
+# PDF-debug scratch: keep the harness SOURCES, ignore generated tex/pdf/aux/log
+scratch/tex_test/*.aux
+scratch/tex_test/*.log
+scratch/tex_test/*.pdf
+scratch/tex_test/*.toc
+scratch/tex_test/repro*.tex
+scratch/mermaid_test/*.aux
+scratch/mermaid_test/*.log
+scratch/mermaid_test/*.pdf
+scratch/mermaid_test/*.tex
+scratch/mermaid_test/t_files/

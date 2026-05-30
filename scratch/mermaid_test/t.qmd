@@ -1,0 +1,21 @@
+---
+title: "mermaid pdf test"
+format:
+  pdf:
+    pdf-engine: lualatex
+    keep-tex: true
+---
+
+A plain fence (current book style):
+
+```mermaid
+flowchart TB
+  A["rootfs/ tree<br/>(userspace)"] --> B["printer.cfg<br/>pres_cfg_regs:60"]
+```
+
+An executable cell (proposed fix):
+
+```{mermaid}
+flowchart TB
+  A["rootfs/ tree<br/>(userspace)"] --> B["printer.cfg<br/>pres_cfg_regs:60"]
+```
