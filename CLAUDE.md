@@ -11,11 +11,30 @@ This skill governs how subsystem RE work happens in the i:/eclipse-workspace/k2p
 
 Produce evidence-anchored writeups of Creality's proprietary firmware subsystems, sufficient to either replicate the behavior in mainline open source or to safely replace it.
 
-> **Current phase (2026-05-28):** prtouch_v3 RE is complete and the mainline-Klipper
-> port is code-complete (`mainline_klipper/`). `bed_mesh_fall_comp.py` was corrected
-> against the decomp this round. Remaining work is **bench-validation against the
-> physical K2 Plus** — see `deliverables/bench_validation_plan.md` (start with the
-> zero-flash Tier 0 fall_comp log capture).
+> **Current phase (2026-05-29):** prtouch_v3 RE is **static-complete** — the mainline
+> port is code-complete (`mainline_klipper/`), `bed_mesh_fall_comp.py` is corrected, and
+> the last two static unknowns are RESOLVED this session: **`CUT_CONT`** = scalar int
+> count of extrusion/measurement passes (`range(self.run_cont)` → M82 loop), and
+> **`high_low_temp_leveling`** = a probe-traversal-ORDER toggle (Y- vs X-major serpentine,
+> gated on bed `target_temp < 80`), NOT a leveling/regional gate. See `deliverables/prtouch_v3.md`
+> §10 (items 7, 10.1) + `scratch/transcriptions/workflow_findings_2026-05-28.md` §5d/Unknown#4.
+> **No static-reachable unknowns remain.**
+>
+> The **course book** (`course/`, 6 leveled volumes / 72 chapters, Quarto) is drafted,
+> consistency-passed, and the two resolutions are propagated through all curricula. It now
+> **builds all three formats** — HTML, PDF (~1940 pp), EPUB — via `quarto render course`
+> (no `--to`). Chapter inputs are `.qmd` (renamed from `.md` so executable ` ```{mermaid} `
+> cells rasterize for PDF). Build command + tool paths + the PDF gotchas: see
+> `course/BUILD.md`.
+>
+> **Remaining work:** (1) **bench-validation** against the physical K2 Plus — approval-gated
+> (needs a mainline flash); see `deliverables/bench_validation_plan.md` (start Tier 0:
+> fall_comp log capture during a real enclosed print). (2) **Course-book polish** — the
+> rendered output has some open issues the user flagged 2026-05-29 (not yet specified — ask).
+>
+> **Resume anchor:** this block + `deliverables/prtouch_v3.md` + `course/BUILD.md` are the
+> portable (in-git) state. Claude's per-machine `.claude/.../memory/` does NOT travel — on a
+> new machine, this file is what re-establishes context.
 
 ## Workspace layout
 

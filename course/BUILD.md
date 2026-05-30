@@ -1,8 +1,12 @@
 # Building the book
 
-The book is authored in Markdown and built with **Quarto** into a searchable HTML web
-book, a PDF, and an EPUB e-book. A custom **semantic-thread filter** colors every
-tracked object consistently across prose, code, and diagrams.
+The book is authored in **Quarto Markdown (`.qmd`)** and built with **Quarto** into a
+searchable HTML web book, a PDF, and an EPUB e-book. A custom **semantic-thread filter**
+colors every tracked object consistently across prose, code, and diagrams.
+
+> Chapter files are `.qmd` (not `.md`) because diagrams are executable ` ```{mermaid} `
+> cells, which Quarto only runs in `.qmd` — that's what rasterizes them to images for PDF.
+> The flat `course/00..13_*.md` files are SOURCE NOTES (not rendered).
 
 ## One-time setup
 
@@ -23,7 +27,28 @@ quarto render                       # builds HTML + PDF + EPUB into _book/
 quarto preview                      # live HTML preview while writing
 ```
 
-Single format: `quarto render --to html` (or `pdf`, `epub`).
+Single format: `quarto render --to html` (or `pdf`, `epub`) — **but a single-format render
+CLEANS `_book/` and rebuilds only that format, deleting the others.** To keep all three,
+always render them together with `quarto render` (no `--to`). `--to html,pdf` is INVALID.
+
+## Gotchas (hard-won — don't reintroduce)
+
+- **PDF code wrapping:** use `breaklines=true,breakafter={,()/;:}` in `_quarto.yml`'s `\fvset`
+  + `Highlighting` env **and** in the thread filter's `Verbatim`. **Never** add
+  `breakanywhere` — it conflicts with Quarto's `microtype` and makes `\@setfontsize` recurse
+  past TeX's input-stack limit (`TeX capacity exceeded`). Never add `fontsize=\small` to
+  fvextra here either.
+- **Thread filter LaTeX escaping** (`_filters/threads.lua`): two escapers — verbatim (only
+  `\{}`) for code blocks, full-text (`_#$%&~^` too) for `\texttt`/prose. Identifiers are
+  full of underscores; the text-mode one prevents `Missing $ inserted`.
+- **Diagrams need executable cells in `.qmd`.** Plain ` ```mermaid ` renders in HTML but is
+  just code in PDF (leaks the source). Use ` ```{mermaid} ` in `.qmd` → rasterized PNGs.
+- **Debug LaTeX fast:** don't full-render to chase a TeX error. Extract `course/index.tex`'s
+  preamble + a small body into a test `.tex` and run `lualatex -interaction=nonstopmode`
+  (~10s). Standalone `.qmd` render works for testing mermaid-cell behavior. (Repro harnesses
+  kept in `scratch/tex_test/`, `scratch/mermaid_test/`.)
+- Rasterized diagrams are cached in per-chapter `*_files/` dirs (gitignored), so re-renders
+  don't re-run Chromium 72×.
 
 ## How the thread-highlighting pipeline works
 
