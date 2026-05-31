@@ -334,7 +334,7 @@ passes had to go find, with the Creality side as the spec. Verbatim from
 | apax score | de-rotation residual (get_bst_time pipeline) | 95th-pct vs median | divergent — documented |
 | PRES amplitude | `max-min` peak-to-peak + threshold-pass count | `max-min` percentile in `_score` | minor (sign confirmed) |
 | **fall_comp_axis** | per-column `z[:,j] += fit(comp_value)[j]`, comp resized to N | ~~3×3 quantised grid~~ → **per-column resize-to-N** | **FIXED 2026-05-28** (`bed_mesh_fall_comp.py`) |
-| **fall_comp_diagonal** | rot90 + per-column resize-to-N on rotated, rot90 back | ~~(i+j)%n modulo band~~ → **rot90 + per-column resize** | **FIXED 2026-05-28** (rotate-back dir + index validated-pending-bench) |
+| **fall_comp_diagonal** | rot90(k=1/CCW) + per-column resize-to-N on rotated, rot90(k=-1/CW) back | ~~(i+j)%n modulo band~~ → **rot90 + per-column resize** | **FIXED 2026-05-28; rotate-back direction RESOLVED static 2026-05-31 (mig 0012) — CCW-fwd/CW-back; caught+fixed a reversed-vector port bug** |
 | outlier criterion | global mean±(err_vari·std), dead-band FLOOR | 3×3 neighbourhood, fixed threshold | divergent — documented in `load_cell_outlier_check.py` NOTE |
 | thermal now_comp | clamp `[0, ~0.1]` | clamp `≥0` + floor, no upper cap | minor (0.1 cap INFERRED) |
 | precise G28 | `abs(median Z) <= g28_prec`; `delta<max_chps` outlier filter | spread `<= okthr`, no max_chps filter | divergent — documented in `load_cell_g28_precise.py` NOTE |

@@ -365,6 +365,22 @@ future bench capture settles the direction; until then the reader knows precisel
 line to distrust. This is the difference between the refuted `(i+j) % n` guess (no cite,
 no flag, silently wrong) and a faithful encoding (cited, with its one soft spot named).
 
+> **RESOLVED 2026-05-31 (migration 0012) — the named soft spot was a real bug, and the
+> *binary* settled it, not the bench.** A later static read of `FUN_000516f0`'s two `np.rot90`
+> call sites pinned the direction outright: forward `k=1`/CCW (a 1-arg call), back `k=-1`/CW
+> (`PyDict_SetItem("k", DAT_0015d11c=-1)`). That did two things. **(1)** It settled
+> `validated-pending-bench` from the *supreme authority* (the decompiler) — cheaper than the
+> bench the NOTE anticipated. **(2)** It revealed the soft spot was a genuine **bug**: the code
+> shown above rotates the *wrong handedness* — here `_rot90` is CW and `_rot270` is CCW, the
+> mirror of Creality — which on a 2×2 **reverses the comp vector** (adds `fit[N-1-i]` instead of
+> `fit[i]`). Fixed by swapping to `rotated = _rot270(probed)` (CCW forward) / `return
+> _rot90(rotated)` (CW back), now bit-matching the binary. **This vindicates the discipline, it
+> does not undercut it:** the honest `validated-pending-bench` flag is exactly what kept the soft
+> spot visible until a deeper read could close it — an unflagged "looks-right" encoding (like the
+> refuted `(i+j)%n`) would have shipped the reversal silently. *Name your soft spots; they are
+> where the bugs get caught.* (Details: deliverable §10.9, findings §5m,
+> `understanding/migrations/0012_*`.)
+
 ### 4d. The ordering constraint — diagonal *before* axis
 
 Faithful encoding includes the *order* of operations, not just each operation. The
@@ -411,10 +427,10 @@ at. Read it as the data-flow the port encodes, with the citation on every edge.
 ```{mermaid}
 flowchart LR
   IN["probed_matrix<br/>M × N"]
-  ROT90["_rot90(probed)<br/>np.rot90, k=1<br/><b>FUN_000516f0 L248/L257</b><br/>(GetAttrStr rot90 + PyTuple_New 1)"]
+  ROT90["_rot270(probed) = np.rot90 k=1 / CCW (forward)<br/><b>FUN_000516f0 L248/L257</b><br/>(GetAttrStr rot90 + PyTuple_New 1)<br/>[fixed mig 0012 — was _rot90/CW = reversed]"]
   RESIZE["_resize(diagonal, width)<br/>pad 0.0 / truncate to rotated width<br/><b>FUN_000516f0 L652-685</b><br/>(Size, RichCompare&lt;, list+[0.0]*(N-len) / slice)"]
   ADD["per-column add<br/>rotated[i][j] += fit[j]<br/><b>FUN_000516f0 L826-860</b><br/>(GetItem → InPlaceAdd → SetItem)"]
-  ROT270["_rot270(rotated)<br/>rotate back<br/>(direction validated-pending-bench)"]
+  ROT270["_rot90(rotated) = np.rot90 k=-1 / CW (rotate back)<br/><b>L1030/L1051 (k=DAT_0015d11c=-1)</b><br/>RESOLVED static, mig 0012"]
   OUT["corrected probed_matrix<br/>M × N"]
 
   IN --> ROT90 --> RESIZE --> ADD --> ROT270 --> OUT
@@ -545,6 +561,12 @@ only files in this repo and cite lines as you go.
    that is *not* yet CONFIRMED and the experiment that would promote it (hint: the
    `validated-pending-bench` NOTE, and the Tier 0 capture in
    `deliverables/prtouch_v3.md:9-12`).
+
+   > **Update (migration 0012):** that atom was subsequently **CONFIRMED statically** — reading
+   > the two `np.rot90` k-args (`k=1` forward, `k=-1` back) closed it without the bench *and*
+   > caught a reversed-handedness **bug** in the as-written port. So the answer to step 3 is now
+   > "promoted by a closer read of the binary, not the bench": `validated-pending-bench` was an
+   > upper bound on effort, not a verdict (see §4's resolution box).
 
 > **Checkpoint:** you can now translate a verified decompiled algorithm into clean-host
 > code that reproduces its exact arithmetic — encoding the index formula, the

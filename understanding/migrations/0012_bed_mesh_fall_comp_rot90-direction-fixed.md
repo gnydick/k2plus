@@ -5,7 +5,7 @@ title: fall_comp_diagonal rotate-back direction RESOLVED statically (CCW-forward
 date: 2026-05-31
 branch: re/fall-comp-rot90
 supersedes: none
-status: applied
+status: superseded
 confidence: rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only
 evidence:
   - evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/FUN_000516f0@000516f0.c:248,257 — forward: GetAttrStr(np,"rot90") then PyTuple_New(1) = 1-arg call ⇒ np.rot90(z) default k=1 (CCW)
