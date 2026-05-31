@@ -171,6 +171,20 @@ The ordering invariants fall straight out of the line numbers, no body-reading r
   is applied first, then the axis curve on top — only 117 lines apart, but ordered.
 - **`prec_get_zeor_z` (29798) runs last**, ~9,500 lines after the mesh is finalized.
 
+> **Companion finding — print-context anchoring + a static-vs-runtime caution (2026-05-31, migration 0009).**
+> A read-only print-leveling capture (the *oracle*) shows the orchestrator also does **bed-plane
+> anchoring** around the model patch: a back-edge strip, a center Z-datum (175,175 ×6), the
+> regional footprint patch (`get_regional_cal_data`), then a front-left edge sweep — the v3
+> evolution of v1's readable `probe_ready`/`get_best_rdy_z` (probe sparse references → fit a base
+> plane → place the mesh on it). It also surfaces a discipline point for *this* chapter: the
+> static call-site order says `prec_get_zeor_z` runs **last** (L29798), but the runtime log shows a
+> 6-probe center datum **early**. Line-order gives you the order of *these* call sites — it does
+> **not** prove a routine is invoked only once; a `prec_get_zeor_z`-shaped center probe also runs
+> early (likely the G28-Z home). So "recovered order" is the order of the grep'd sites, and a
+> routine called from more than one site (or via a separate entry like `PRINT_START`) can appear
+> earlier at runtime. Treat the static timeline as necessary, not exhaustive. See
+> `understanding/migrations/0009_*` + findings §5j.
+
 This is the same line-as-locator discipline the whole project runs on: the findings
 doc's call-graph table (`scratch/transcriptions/workflow_findings_2026-05-28.md:184-199`)
 is *literally this grep widened to all the named steps*, and it states the begin/end

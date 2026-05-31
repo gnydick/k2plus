@@ -682,6 +682,35 @@ direction / per-column index — **bench-gated** (validated-pending-bench), not 
 (2) print-context "bed-plane anchoring" sweeps beyond the 81-grid — a separate untranscribed
 feature (its center-Z-ref part is now explained as the ring-0 start). Neither belongs to high_low.
 
+### §5j — bed-plane anchoring CHARACTERIZED (2026-05-31, migration 0009, new topic)
+
+Effort branch `re/print-anchoring`. The print log has no gcode-command echoes, so I pinned it
+from the ORACLE (Run F ordered sequence + per-point Z = the bed tilt) and the readable v1 ancestor.
+**Run F phases, in order:**
+1. **Back strip** — (≈140-146, **355**) ×3, +0.075 X, Z 0.005→0.057. Back datum / `PLATFORM_DET`-
+   adjacent — **HYPOTHESIS** (not isolated; precedes the [GCODE_FILE] regional marker by ~1 min).
+2. **Center Z-datum** — (175,175) **×6**, Z 0.0025→-0.019 (drifts down): early center Z reference.
+   **Likely `prec_get_zeor_z`** (retry-loop shape) but **HYPOTHESIS** — a `prec_get_zeor_z` call
+   also appears *last* in the static orchestration (RE-Masters Ch.10, L29798), so this early one
+   may be the G28-Z home. Same point as migration 0008's ring-0 start.
+3. **Regional patch** — (217.5/260 × 132.5/175) + 2 jittered reprobes = `get_regional_cal_data`
+   (after the `[GCODE_FILE][MINX..]=[5,3,6,4]` lambda log).
+4. **Front-left L** — front edge (Y=5: X 132.5→5) + left edge (X=5: Y 5→132.5); Z front-left low
+   (-0.15) rising to +0.10 back-left = the global-tilt reference probes.
+
+**Mechanism = v3 evolution of v1 `probe_ready` (readable, FACT):** v1 clears the mesh
+(`set_mesh(None)`), probes the **4 corners ×3** into `rdy_pos` (prtouch.py:501-508), and
+`get_best_rdy_z` (prtouch.py:314) **bilinearly interpolates a base Z-plane** from the corner refs
+onto which the mesh sits. v3 keeps the shape (`.so` has `set_mesh`/`get_mesh`/
+`bed_mesh_probe_finalize`) but samples center+edges/corners and places the **regional** patch on the
+fitted plane. **Purpose:** fit the global bed plane/tilt from sparse refs, then refine locally with
+the dense footprint patch (so a small regional mesh is tilted onto the true plane, not floating).
+
+**Residuals:** back-strip identity (back datum vs `PRTOUCH_PLATFORM_DET` vs nozzle-station Z-check)
+= HYPOTHESIS; the exact v3 plane-fit math + edge-coordinate driver = located to the
+cmd_BED_MESH_CALIBRATE orchestration + `prec_get_zeor_z`, not transcribed. Deliverable §10.6 carries
+the matching note.
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance
