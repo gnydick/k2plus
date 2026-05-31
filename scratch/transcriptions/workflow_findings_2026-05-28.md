@@ -711,6 +711,22 @@ the dense footprint patch (so a small regional mesh is tilted onto the true plan
 cmd_BED_MESH_CALIBRATE orchestration + `prec_get_zeor_z`, not transcribed. Deliverable §10.6 carries
 the matching note.
 
+### §5k — back strip reclassified: it's the nozzle-clean probe, not anchoring (2026-05-31, migration 0010)
+
+Chasing §5j's back-strip residual closed it the cheap way — a grep of the **active config**:
+`printer.cfg:332 prth_clr_probe_pos:150,355`. The "back strip" probes — (140.075/143.075/146.075,
+**355**), a 3-point scan clustering on **(150,355)** — are the **nozzle-clean probe** at the
+configured clean station, run first to clean the nozzle. Corroborated by the `.so` strings
+`prth_clr_brush_pos` / `clr_brush_pos` / `BOX_NOZZLE_CLEAN` and the already-RE'd `cmd_NOZZLE_CLEAR`
+(FUN_00065888, §10.6). **FACT** (config key + observed coords + clean-station strings).
+
+⇒ It is **NOT** bed-plane anchoring. The print-leveling sequence is **[nozzle clean @150,355] →
+center Z-datum (×6) → regional patch → front-left L sweep**; only the center datum + edge sweep
+(+ the plane fit) are anchoring. The anchoring topic's only remaining residual is the **center×6
+identity** (likely `prec_get_zeor_z`, possibly the G28-Z home — HYPOTHESIS; would need a standalone
+G28-Z capture or the print-start call-path to isolate). Caught within one migration of mis-bucketing
+a clean step as anchoring; the ledger made it a one-file supersede (0009→0010).
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance

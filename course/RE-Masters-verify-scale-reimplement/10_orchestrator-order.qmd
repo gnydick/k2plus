@@ -173,8 +173,10 @@ The ordering invariants fall straight out of the line numbers, no body-reading r
 
 > **Companion finding — print-context anchoring + a static-vs-runtime caution (2026-05-31, migration 0009).**
 > A read-only print-leveling capture (the *oracle*) shows the orchestrator also does **bed-plane
-> anchoring** around the model patch: a back-edge strip, a center Z-datum (175,175 ×6), the
-> regional footprint patch (`get_regional_cal_data`), then a front-left edge sweep — the v3
+> anchoring** around the model patch: after a nozzle clean (at `prth_clr_probe_pos:150,355` — a
+> clean step, not anchoring; migration 0010 corrected an initial mis-bucketing of it), a center
+> Z-datum (175,175 ×6), the regional footprint patch (`get_regional_cal_data`), then a front-left
+> edge sweep — the v3
 > evolution of v1's readable `probe_ready`/`get_best_rdy_z` (probe sparse references → fit a base
 > plane → place the mesh on it). It also surfaces a discipline point for *this* chapter: the
 > static call-site order says `prec_get_zeor_z` runs **last** (L29798), but the runtime log shows a
