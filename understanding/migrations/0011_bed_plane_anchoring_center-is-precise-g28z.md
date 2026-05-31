@@ -5,7 +5,7 @@ title: Center×6 resolved — it's the precise load-cell G28-Z home (prec_get_ze
 date: 2026-05-31
 branch: re/anchoring-center-id
 supersedes: 0010
-status: applied
+status: superseded
 confidence: center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains
 evidence:
   - .so strtab — `prec_get_zeor_z`, `NEXT_HOMEZ_NACCU`/`NEXT_HOMEZ_UNACCU`, `_handle_homing_move_begin`/`_handle_homing_move_end`, `G28 Z`, `G28_RE_CHECK`, `G28_RETRY_TIMEOUT`, `ACCURACY G28 retry out of:{} times still error!!`, `PR_ERR_CODE_G28_ACCU_FAILE`
