@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 14.
+Last updated: 2026-05-31 (max migration date). Migrations: 15.
 
 ---
 
@@ -30,9 +30,10 @@ Last updated: 2026-05-31 (max migration date). Migrations: 14.
 | 0009 | bed_plane_anchoring | Print-leveling anchoring = sparse reference-plane probing (v3 evolution of v1 probe_ready/rdy_pos) | superseded | phase structure + geometry = FACT (oracle, reproducible); mechanism/purpose = FACT-by-ancestry (readable v1 probe_ready/get_best_rdy_z) + v3 strings; exact v3 edge-coordinate driver = partially located (HYPOTHESIS for the back strip's identity) | re/print-anchoring | 2026-05-31 |
 | 0010 | bed_plane_anchoring | Back strip reclassified — it's the nozzle-clean probe (prth_clr_probe_pos:150,355), NOT anchoring | superseded | back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS | re/anchoring-backstrip | 2026-05-31 |
 | 0011 | bed_plane_anchoring | Center×6 resolved — it's the precise load-cell G28-Z home (prec_get_zeor_z / NEXT_HOMEZ_NACCU); anchoring behaviorally closed | superseded | center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains | re/anchoring-center-id | 2026-05-31 |
-| 0012 | bed_mesh_fall_comp | fall_comp_diagonal rotate-back direction RESOLVED statically (CCW-forward k=1 / CW-back k=-1) — caught + fixed a reversed-vector port bug | **applied** | rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only | re/fall-comp-rot90 | 2026-05-31 |
+| 0012 | bed_mesh_fall_comp | fall_comp_diagonal rotate-back direction RESOLVED statically (CCW-forward k=1 / CW-back k=-1) — caught + fixed a reversed-vector port bug | superseded | rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only | re/fall-comp-rot90 | 2026-05-31 |
 | 0013 | high_low_temp_leveling | Cosmetic ring-index transcription formally CLOSED-accepted (no port stake; behavior oracle-exact) | **applied** | FACT (the decision); the behavior was already FACT via the oracle (0008) | re/cosmetic-closure | 2026-05-31 |
 | 0014 | bed_plane_anchoring | Cosmetic plane-fit transcription formally CLOSED-accepted (no port stake; behavior = v1 get_best_rdy_z analog) | **applied** | FACT (the decision); behavior characterized via the readable v1 ancestor (0009/0011) | re/cosmetic-closure | 2026-05-31 |
+| 0015 | bed_mesh_fall_comp | Course propagation of the rot90 fix completed — on-disk course_grep sweep caught the drift 0012 missed | **applied** | FACT (consistency action; the 0012 fix belief is unchanged — CCW-forward k=1 / CW-back k=-1, port bug fixed) | re/course-fall-comp-sync | 2026-05-31 |
 
 ---
 
@@ -74,26 +75,28 @@ CLOSED-accepted, not transcribed**, on a decided basis:
 - chain: 0009(superseded) → 0010(superseded) → 0011(superseded) → 0014(applied)
 - course_grep: `exact v3 plane-fit math .* not transcribed|only the cosmetic plane-fit`
 
-### bed_mesh_fall_comp — rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only (latest applied: 0012)
+### bed_mesh_fall_comp — FACT (consistency action; the 0012 fix belief is unchanged — CCW-forward k=1 / CW-back k=-1, port bug fixed) (latest applied: 0015)
 
-Creality's `bed_mesh_fall_comp_diagonal` (`FUN_000516f0`) rotates **forward with `np.rot90(z)` =
-k=1 / CCW** (L248 `GetAttrStr rot90`, L257 `PyTuple_New(1)` = positional-only 1-arg call) and
-rotates **back with `np.rot90(result, k=-1)` = CW** (L1030 `rot90`, L1050-1051
-`PyDict_SetItem("k", DAT_0015d11c)`, `DAT_0015d11c = PyLong(-1)`), with a per-column constant add
-in between. **This was the open "rotate-back direction validated-pending-bench" residual — now
-static-confirmed (FACT), no bench needed for the direction.**
+The 0012 fall_comp belief is unchanged (rotate-back direction = CCW-forward `k=1` / CW-back
+`k=-1`; the port's mirrored handedness was a bug, fixed). What this migration adds: **the fix is
+now propagated through the whole course**, not just the one chapter 0012's effort touched. The
+on-disk `course_grep` sweep (`validated-pending-bench`) found the rot90 fix was **stale in two
+chapters built on the fall_comp example** plus two extra table rows:
+- **RE-Masters/08 (Encoding the Algorithm)** — fall_comp is its *model case*; it showed the
+  as-written `_rot90`-fwd/`_rot270`-back code (the buggy handedness) as "faithful encoding with one
+  honest soft spot." Added a §4 resolution box (the soft spot was a real bug, settled by the binary
+  not the bench), corrected the mermaid forward/back nodes, and noted the exercise atom is now
+  CONFIRMED statically.
+- **RE-401/12 (Spec-vs-Port Divergence)** — §6 "the limit of static confidence" claimed the
+  handedness *couldn't* be closed statically; added a box showing it was (the k-args), the residual
+  was a bug, and "pending-bench" was an effort bound not a verdict; corrected the divergence node.
+- **3 port-divergence table rows** (RE-401/12, RE-Masters/09, RE-101/13) → updated to the
+  resolved/fixed wording.
+The `_build/*` artifacts describe the pipeline *structure* only (not the stale flag) and need no
+edit. Course is now consistent on fall_comp.
 
-**It also caught a port bug.** `mainline_klipper/.../bed_mesh_fall_comp.py` had `_apply_diagonal`
-rotating the **wrong handedness**: forward `_rot90` (CW) + back `_rot270` (CCW) — the mirror of
-Creality. On a 2x2 that reverses the comp vector (Creality adds `fit[i]` to row `i`; the old port
-added `fit[N-1-i]`). Since the port's `_rot270` == `np.rot90` default (CCW) and `_rot90` ==
-`np.rot90(k=-1)` (CW), the fix is to **swap them**: `_apply_diagonal` now does `rotated =
-_rot270(probed)` (CCW forward) and `return _rot90(rotated)` (CW back) — bit-matching Creality
-(re-verified on the 2x2). The per-column add was already correct; with the corrected rotation it
-reproduces Creality exactly, so the **"per-column index" half of the old residual is subsumed**.
-
-- chain: 0012(applied)
-- course_grep: `validated-pending-bench|rotate-back direction.*bench|rot90-back`
+- chain: 0012(superseded) → 0015(applied)
+- course_grep: `validated-pending-bench`
 
 ---
 
@@ -115,13 +118,15 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - [
   - ]
 
-### bed_mesh_fall_comp — as of migration 0012 (2026-05-31)
+### bed_mesh_fall_comp — as of migration 0015 (2026-05-31)
 - **docs:**
-  - mainline_klipper/klippy/extras/bed_mesh_fall_comp.py — `_apply_diagonal` fixed (forward _rot270 / back _rot90)
-  - deliverables/prtouch_v3.md §10.9 (port-divergence) — rotate-back direction resolved + bug fixed
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5m + the port-divergence table row
+  - [
+  - ]
 - **course:**
-  - course/RE-Masters-verify-scale-reimplement/09_documenting-divergence.qmd — note the divergence is now resolved + the reversed-vector bug caught statically
+  - course/RE-Masters-verify-scale-reimplement/08_encoding-the-algorithm.qmd — §4 resolution box; mermaid forward/back nodes corrected (_rot270 fwd / _rot90 back); exercise-3 update note
+  - course/RE-401-reading-at-scale/12_spec-vs-port-divergence.qmd — §6 resolution box; mermaid divergence node corrected; table row
+  - course/RE-Masters-verify-scale-reimplement/09_documenting-divergence.qmd — table row (the worked example was already added in 0012)
+  - course/RE-101-foundations/13_synthesis-the-first-contact-map.qmd — table row
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,
