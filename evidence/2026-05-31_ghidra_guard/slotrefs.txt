@@ -1,0 +1,26 @@
+== slot probe_points @ 0015e478 ==
+  000c31e4  READ  (nextcall 00026ad8)  in FUN_000c26f0@000c26f0
+  000c338c  READ  (nextcall 00026ad8)  in FUN_000c26f0@000c26f0
+  000df60c  READ  (nextcall 00026ad8)  in FUN_000ddc1c@000ddc1c
+  000e7db8  READ  (nextcall 00026ad8)  in FUN_000ddc1c@000ddc1c
+  00059d94  READ  (nextcall 00026ad8)  in FUN_000570c0@000570c0
+  -> reads=5 writes=0 unknown=0
+
+== slot points @ 0015d85c ==
+  0001ce58  ?  (nextcall )  in FUN_00019410@00019410
+  -> reads=0 writes=0 unknown=1
+
+== slot get_probed_matrix @ 0015e474 ==
+  000df524  READ  (nextcall 00026ad8)  in FUN_000ddc1c@000ddc1c
+  000ebdd0  READ  (nextcall 00026ad8)  in FUN_000ddc1c@000ddc1c
+  00059b80  READ  (nextcall 00026ad8)  in FUN_000570c0@000570c0
+  -> reads=3 writes=0 unknown=0
+
+== slot config_points @ 0015d888 ==
+  0001cf24  ?  (nextcall )  in FUN_00019410@00019410
+  -> reads=0 writes=0 unknown=1
+
+== slot exist_points @ 0015d88c ==
+  0001cf2c  ?  (nextcall )  in FUN_00019410@00019410
+  -> reads=0 writes=0 unknown=1
+

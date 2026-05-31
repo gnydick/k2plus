@@ -863,6 +863,22 @@ running the firmware lineage covered by this RE.
    spiral order). Verdict grade unchanged (runtime effect HYPOTHESIS/UNOBSERVED). Residual A
    (exact in-`.so` spiral site) remains open. See findings §5g + `understanding/migrations/0006_*`.
 
+   **Residual A — RESOLVED 2026-05-31 (migration 0007); "reorder" was the wrong frame.** There
+   is no list reorder: the center-out spiral is the wrapper's **own probe-grid visit order**.
+   `cmd_BED_MESH_CALIBRATE` reads the grid via `bmc.probe_helper` (`probe_points`, decomp L6030 —
+   the Y-major serpentine from `bed_mesh._generate_points`) and **visits the points center-out**
+   (inline index arithmetic), driving the per-point `run_probe` (probe.py `_probe`, the `"probe
+   at"` emitter + axis_twist comp) via its nested locals `cal_bst_probe_z`/`probe_abnormal_retry`
+   (`FUN_0005e430`). It does **not** use `ProbePointsHelper.start_probe`/`_move_next` and does not
+   rewrite any list. Triangulated by elimination: the `.so` never `SetAttrStr`s `probe_points`/
+   `points` (`evidence/2026-05-31_ghidra_guard/slotrefs.txt`); raw `strings` has `run_probe`/`bmc`/
+   `probe_helper` but no `start_probe`/`update_probe_points`/`ProbePointsHelper`; the only sort
+   primitive (`PyList_Sort`) is used solely for apax PA candidates, outlier cells, and the
+   get_bst_time trimmed-mean — never the grid; and `bed_mesh._generate_points` is a serpentine
+   (probe.py preserves order). Empirically, standalone Run A starts at center (175,175) and
+   spirals out. **Sub-residual A′ (minor, open):** the exact center-out index formula inside
+   `FUN_000ddc1c` is not transcribed. See findings §5h + `understanding/migrations/0007_*`.
+
    **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
    the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,
    L18913→L18955, `M82`-extrude loop body), also `range(ceil(run_cont/k))` (L14096) and
