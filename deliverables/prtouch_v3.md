@@ -747,16 +747,19 @@ running the firmware lineage covered by this RE.
      3 probes at (≈143,**355**) — is **NOT anchoring**: it is the **nozzle-clean probe** at the
      configured clean station `prth_clr_probe_pos:150,355` (`cmd_NOZZLE_CLEAR`; strings
      `prth_clr_brush_pos`/`clr_brush_pos`/`BOX_NOZZLE_CLEAN`), run first to clean the nozzle. The
-     **anchoring proper** is the **center Z-datum** (175,175 ×6; likely `prec_get_zeor_z` but
-     HYPOTHESIS — a `prec_get_zeor_z` call also appears last in the static orchestration, so this
-     early one may be the G28-Z home) plus the **front-left L reference sweep** (front edge Y=5 +
-     left edge X=5, Z mapping the global tilt), establishing the bed plane onto which the
-     **regional patch** (`get_regional_cal_data`) is placed. This is the v3 evolution of v1's
-     readable `probe_ready`/`get_best_rdy_z`: v1 clears the mesh, probes the 4 corners ×3 into
-     `rdy_pos`, and bilinearly interpolates a base plane onto which the mesh sits; v3 samples
-     center+edges/corners as the reference set (`.so` `set_mesh`/`get_mesh`/`bed_mesh_probe_finalize`)
-     and places the regional patch on the fitted plane. Open: the center×6 identity + the exact v3
-     plane-fit/edge driver. See findings §5j/§5k + `understanding/migrations/0009_*`,`0010_*`.)
+     **anchoring proper** is the **center Z-datum** (175,175 ×6 = the **precise load-cell G28-Z
+     home**, `prec_get_zeor_z` with `NEXT_HOMEZ_NACCU` accumulate + G28 accuracy-retry —
+     `_handle_homing_move_end`/`G28_RE_CHECK`/`ACCURACY G28 retry`; RESOLVED 0011, the "vs G28-Z
+     home" split was false since `prec_get_zeor_z` IS that home; the datum doubles as the anchoring
+     center reference) plus the **front-left L reference sweep** (front edge Y=5 + left edge X=5, Z
+     mapping the global tilt), establishing the bed plane onto which the **regional patch**
+     (`get_regional_cal_data`) is placed. This is the v3 evolution of v1's readable
+     `probe_ready`/`get_best_rdy_z`: v1 clears the mesh, probes the 4 corners ×3 into `rdy_pos`, and
+     bilinearly interpolates a base plane onto which the mesh sits; v3 samples center+edges/corners
+     as the reference set (`.so` `set_mesh`/`get_mesh`/`bed_mesh_probe_finalize`) and places the
+     regional patch on the fitted plane. **Behaviorally closed**; only the exact v3 plane-fit math
+     remains (located, not transcribed — cosmetic). See findings §5j/§5k/§5l +
+     `understanding/migrations/0009_*`,`0010_*`,`0011_*`.)
    - **`cmd_NOZZLE_CLEAR`** (`FUN_00065888`, wrapper `FUN_00072fa0`, py L1569): nozzle/
      probe-tip clean — `HOT_MIN_TEMP`/`HOT_MAX_TEMP` gcode args, M104/M109 heat bracket,
      requires homed XYZ (`PR_ERR_CODE_NEED_RESET_XYZ`), `random.uniform`-jittered brush

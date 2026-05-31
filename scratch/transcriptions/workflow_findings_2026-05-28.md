@@ -727,6 +727,24 @@ identity** (likely `prec_get_zeor_z`, possibly the G28-Z home — HYPOTHESIS; wo
 G28-Z capture or the print-start call-path to isolate). Caught within one migration of mis-bucketing
 a clean step as anchoring; the ledger made it a one-file supersede (0009→0010).
 
+### §5l — center×6 resolved: it's the precise load-cell G28-Z home; anchoring closed (2026-05-31, migration 0011)
+
+The last anchoring residual. The strtab carries the whole **G28-Z homing subsystem**:
+`prec_get_zeor_z`, **`NEXT_HOMEZ_NACCU`/`NEXT_HOMEZ_UNACCU`** (multi-sample accumulate),
+`_handle_homing_move_begin`/`_handle_homing_move_end` (`reprobe`+`avg`+`g28_retry_zthr`+`bst_cnt`),
+`G28_RE_CHECK`, `G28_RETRY_TIMEOUT`, `ACCURACY G28 retry out of:{} times still error!!`,
+`PR_ERR_CODE_G28_ACCU_FAILE`. `prec_get_zeor_z` is the documented precise G28-Z routine. ⇒ the
+**center (175,175) ×6** (Z 0.0025→-0.019) is its accumulate/retry samples converging the Z=0 datum
+— the **precise load-cell G28-Z home**. The earlier "`prec_get_zeor_z` vs G28-Z home" was a **false
+dichotomy** (it IS the home). The center datum doubles as the anchoring center reference.
+
+Full named sequence: **[nozzle clean @150,355] → precise G28-Z home/center datum ×6 → regional
+patch → front-left L edge-reference sweep**. **`bed_plane_anchoring` is behaviorally closed**; only
+the exact v3 plane-fit math (the `get_best_rdy_z` analog) is left — located in the orchestrator, not
+transcribed, no behavioral value over the oracle (the same floor as high_low's literal ring math).
+Project-level, the only remaining open item is `bed_mesh_fall_comp`'s rotate-back direction, which
+is **bench-gated** (validated-pending-bench), not statically closable.
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance
