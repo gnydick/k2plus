@@ -5,7 +5,7 @@ title: Print-leveling anchoring = sparse reference-plane probing (v3 evolution o
 date: 2026-05-31
 branch: re/print-anchoring
 supersedes: none
-status: applied
+status: superseded
 confidence: phase structure + geometry = FACT (oracle, reproducible); mechanism/purpose = FACT-by-ancestry (readable v1 probe_ready/get_best_rdy_z) + v3 strings; exact v3 edge-coordinate driver = partially located (HYPOTHESIS for the back strip's identity)
 evidence:
   - scratch/_logs/highlow_runF_false_print.txt — full ordered print-leveling probe sequence (22 probes), with per-point Z mapping the bed tilt
