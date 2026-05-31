@@ -45,6 +45,11 @@ facts. Keep dates absolute. Last updated: 2026-05-31.
   (Quarto on D:, MiKTeX on I:, chromium) + the PDF gotchas (`.qmd`-for-mermaid, breakanywhere×microtype
   crash, two LaTeX escapers) live in **`course/BUILD.md`** — authoritative; don't duplicate here.
 
+## Fresh-checkout setup (one-time, on a new computer)
+- Enable the belief-ledger hook so `understanding/STATE.md` stays in sync with the migrations:
+  `git config core.hooksPath .githooks` (this config is local and does not travel with the repo).
+  Verify with `git config core.hooksPath` → `.githooks`. The hook needs `python`/`python3`/`py`.
+
 ## Authoritative file pointers (the rest of the portable state)
 - `CLAUDE.md` — project skill/context + the "Current phase" resume block. Read first.
 - `TARGETS.md` — current deliverable spec / stop conditions.

@@ -47,6 +47,12 @@ belief-change is one new, self-contained, diffable file — `git log -- understa
 is the changelog. `STATE.md` is a **derived artifact** rebuilt by `gen_state.py`; never edit it
 by hand — edit the migration frontmatter/CLAIM and regenerate.
 
+A repo-root **`.githooks/pre-commit`** hook regenerates `STATE.md` and stages it on every
+commit, so the dashboard can never drift from the migrations. It is idempotent (no migration
+change → no diff). `core.hooksPath` is local config and does not travel, so **enable it once on
+a fresh checkout**: `git config core.hooksPath .githooks`. (Then `gen_state.py` rarely needs to
+be run by hand — the hook does it.)
+
 **This directory IS the project's portable memory.** Claude's per-machine
 `.claude/.../memory/` does not travel across computers and is lost on compaction. On a fresh
 checkout on a new machine, reading `SKILL.md` → `STATE.md` → `CONTEXT.md` (+ the latest
