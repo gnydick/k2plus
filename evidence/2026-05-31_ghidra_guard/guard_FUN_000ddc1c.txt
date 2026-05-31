@@ -1,0 +1,1816 @@
+== GuardOfBlock ==
+function: FUN_000ddc1c @ 000ddc1c
+target slot: 0015cfbc (the read site we want guards for)
+
+target-slot read sites in function: [000e15f8]
+basic blocks in function: 2529
+entry block #0 @ 000ddc1c
+target block #397 @ 000e15d4
+
+dominator fixpoint iterations: 4
+target in loop (reaches itself): false
+
+== named-slot read sites (candidate guard variables) ==
+  regional_switch@000dfbd4 block#242 [DOMINATES target]
+  isCalibrateFlg@000dfbac block#241 [DOMINATES target]
+  isCalibrateFlg@000e5d18 block#869
+  high_low@000e15f8 block#397 [DOMINATES target]
+
+== GUARDS (dominators of target with an escaping successor) ==
+
+GUARD block #0 @ 000ddc1c  (1 succ reach target, 1 escape)
+    ->#3@000dddf4 (reaches target)
+    ->#1@000ddc7c (ESCAPES)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ddc64: str r10,[sp,#0x11c]
+      000ddc68: str r10,[sp,#0x120]
+      000ddc6c: bl 0x00027ffc
+      000ddc70: subs r3,r0,#0x0
+      000ddc74: str r3,[sp,#0xc8]
+      000ddc78: bne 0x000dddf4
+
+GUARD block #3 @ 000dddf4  (1 succ reach target, 1 escape)
+    ->#1840@000ed5f4 (ESCAPES)
+    ->#4@000dde28 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dde10: ldr r1,[r4,#-0x360]
+      000dde14: bl 0x00026ad8
+      000dde18: str r0,[sp,#0xc0]
+      000dde1c: cmp r0,#0x0
+      000dde20: str r0,[sp,#0x108]
+      000dde24: beq 0x000ed5f4
+
+GUARD block #4 @ 000dde28  (1 succ reach target, 1 escape)
+    ->#1841@000ed6d8 (ESCAPES)
+    ->#5@000dde3c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dde28: bl 0x00018e78
+      000dde2c: str r0,[sp,#0xb0]
+      000dde30: cmp r0,#0x0
+      000dde34: str r0,[sp,#0x10c]
+      000dde38: beq 0x000ed6d8
+
+GUARD block #5 @ 000dde3c  (1 succ reach target, 1 escape)
+    ->#1842@000ed7bc (ESCAPES)
+    ->#6@000dde60 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dde48: ldr r3,[r2,r3]
+      000dde4c: str r3,[sp,#0x10]
+      000dde50: cpy r2,r3
+      000dde54: bl 0x00018ecc
+      000dde58: cmp r0,#0x0
+      000dde5c: blt 0x000ed7bc
+
+GUARD block #6 @ 000dde60  (1 succ reach target, 1 escape)
+    ->#1843@000ed8a0 (ESCAPES)
+    ->#7@000dde80 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dde68: ldr r0,[sp,#0xc0]
+      000dde6c: bl 0x000269c4
+      000dde70: str r0,[sp,#0xd4]
+      000dde74: cmp r0,#0x0
+      000dde78: str r0,[sp,#0x110]
+      000dde7c: beq 0x000ed8a0
+
+GUARD block #10 @ 000ddecc  (1 succ reach target, 1 escape)
+    ->#1844@000ed984 (ESCAPES)
+    ->#11@000ddedc (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ddecc: ldr r3,[sp,#0xc0]
+      000dded0: str r3,[sp,#0x10c]
+      000dded4: cmp r3,#0x0
+      000dded8: beq 0x000ed984
+
+GUARD block #11 @ 000ddedc  (1 succ reach target, 1 escape)
+    ->#1845@000eda64 (ESCAPES)
+    ->#12@000ddf00 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ddee8: ldr r1,[r3,#-0xf24]
+      000ddeec: bl 0x00026ad8
+      000ddef0: str r0,[sp,#0xb0]
+      000ddef4: cmp r0,#0x0
+      000ddef8: str r0,[sp,#0x108]
+      000ddefc: beq 0x000eda64
+
+GUARD block #17 @ 000ddf84  (1 succ reach target, 1 escape)
+    ->#1846@000edb44 (ESCAPES)
+    ->#18@000ddfac (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ddf94: str r3,[sp,#0x110]
+      000ddf98: bl 0x00027104
+      000ddf9c: ldr r3,[sp,#0xc0]
+      000ddfa0: str r4,[sp,#0x10c]
+      000ddfa4: cmp r3,r4
+      000ddfa8: beq 0x000edb44
+
+GUARD block #18 @ 000ddfac  (1 succ reach target, 1 escape)
+    ->#1847@000edc24 (ESCAPES)
+    ->#19@000ddfe0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ddfc8: str r4,[sp,#0x110]
+      000ddfcc: bl 0x00026ad8
+      000ddfd0: cmp r0,r4
+      000ddfd4: str r0,[sp,#0xb0]
+      000ddfd8: str r0,[sp,#0x108]
+      000ddfdc: beq 0x000edc24
+
+GUARD block #19 @ 000ddfe0  (1 succ reach target, 1 escape)
+    ->#1848@000edd00 (ESCAPES)
+    ->#20@000ddff8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ddfe0: ldr r1,[r5,#-0x38c]
+      000ddfe4: bl 0x00026ad8
+      000ddfe8: cmp r0,r4
+      000ddfec: str r0,[sp,#0xbc]
+      000ddff0: str r0,[sp,#0x10c]
+      000ddff4: beq 0x000edd00
+
+GUARD block #25 @ 000de068  (1 succ reach target, 1 escape)
+    ->#1849@000edddc (ESCAPES)
+    ->#26@000de090 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de078: str r3,[sp,#0x110]
+      000de07c: bl 0x00027104
+      000de080: ldr r3,[sp,#0xb0]
+      000de084: str r5,[sp,#0x108]
+      000de088: cmp r3,r5
+      000de08c: beq 0x000edddc
+
+GUARD block #26 @ 000de090  (1 succ reach target, 1 escape)
+    ->#1850@000edeb8 (ESCAPES)
+    ->#27@000de0c0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de0a8: ldr r1,[r3,#-0x388]
+      000de0ac: bl 0x00026ad8
+      000de0b0: cmp r0,r5
+      000de0b4: str r0,[sp,#0xbc]
+      000de0b8: str r0,[sp,#0x10c]
+      000de0bc: beq 0x000edeb8
+
+GUARD block #32 @ 000de120  (1 succ reach target, 1 escape)
+    ->#1851@000edf90 (ESCAPES)
+    ->#33@000de148 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de130: str r3,[sp,#0x110]
+      000de134: bl 0x00027104
+      000de138: ldr r3,[sp,#0xbc]
+      000de13c: str r10,[sp,#0x108]
+      000de140: cmp r3,r10
+      000de144: beq 0x000edf90
+
+GUARD block #33 @ 000de148  (1 succ reach target, 1 escape)
+    ->#41@000de310 (reaches target)
+    ->#34@000de168 (ESCAPES)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de150: str r10,[sp,#0x10c]
+      000de154: cpy r0,r10
+      000de158: bl 0x000189a4
+      000de15c: subs r3,r0,#0x0
+      000de160: str r3,[sp,#0xcc]
+      000de164: bne 0x000de310
+
+GUARD block #41 @ 000de310  (1 succ reach target, 1 escape)
+    ->#1852@000ee068 (ESCAPES)
+    ->#42@000de348 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de330: ldr r3,[sp,#0xc8]
+      000de334: ldr r1,[r4,#-0xb00]
+      000de338: ldr r0,[r3,#0x10]
+      000de33c: bl 0x000265b0
+      000de340: cmp r0,#0x0
+      000de344: blt 0x000ee068
+
+GUARD block #42 @ 000de348  (1 succ reach target, 1 escape)
+    ->#1853@000ee138 (ESCAPES)
+    ->#43@000de368 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de350: ldr r0,[r3,#0x10]
+      000de354: bl 0x00026ad8
+      000de358: str r0,[sp,#0x30]
+      000de35c: cmp r0,#0x0
+      000de360: str r0,[sp,#0x10c]
+      000de364: beq 0x000ee138
+
+GUARD block #43 @ 000de368  (1 succ reach target, 1 escape)
+    ->#1854@000ee208 (ESCAPES)
+    ->#44@000de380 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de368: ldr r1,[r4,#-0x6a8]
+      000de36c: bl 0x00026ad8
+      000de370: str r0,[sp,#0x108]
+      000de374: cmp r0,#0x0
+      000de378: cpy r11,r0
+      000de37c: beq 0x000ee208
+
+GUARD block #49 @ 000de3e8  (1 succ reach target, 1 escape)
+    ->#1855@000ee2d8 (ESCAPES)
+    ->#50@000de410 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de3f8: str r3,[sp,#0x110]
+      000de3fc: bl 0x00027104
+      000de400: ldr r3,[sp,#0x30]
+      000de404: str r4,[sp,#0x10c]
+      000de408: cmp r3,r4
+      000de40c: beq 0x000ee2d8
+
+GUARD block #50 @ 000de410  (1 succ reach target, 1 escape)
+    ->#1856@000ee3a8 (ESCAPES)
+    ->#51@000de444 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de42c: str r4,[sp,#0x108]
+      000de430: bl 0x00026ad8
+      000de434: cmp r0,r4
+      000de438: str r0,[sp,#0x30]
+      000de43c: str r0,[sp,#0x10c]
+      000de440: beq 0x000ee3a8
+
+GUARD block #51 @ 000de444  (1 succ reach target, 1 escape)
+    ->#1857@000ee478 (ESCAPES)
+    ->#52@000de45c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de444: ldr r1,[r5,#-0x6a4]
+      000de448: bl 0x00026ad8
+      000de44c: cmp r0,r4
+      000de450: cpy r11,r0
+      000de454: str r0,[sp,#0x114]
+      000de458: beq 0x000ee478
+
+GUARD block #57 @ 000de4c4  (1 succ reach target, 1 escape)
+    ->#1858@000ee548 (ESCAPES)
+    ->#58@000de4ec (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de4d4: str r3,[sp,#0x108]
+      000de4d8: bl 0x00027104
+      000de4dc: ldr r3,[sp,#0x30]
+      000de4e0: str r4,[sp,#0x10c]
+      000de4e4: cmp r3,r4
+      000de4e8: beq 0x000ee548
+
+GUARD block #58 @ 000de4ec  (1 succ reach target, 1 escape)
+    ->#1859@000ee618 (ESCAPES)
+    ->#59@000de520 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de508: str r4,[sp,#0x114]
+      000de50c: bl 0x00026ad8
+      000de510: cmp r0,r4
+      000de514: str r0,[sp,#0x30]
+      000de518: str r0,[sp,#0x10c]
+      000de51c: beq 0x000ee618
+
+GUARD block #59 @ 000de520  (1 succ reach target, 1 escape)
+    ->#1860@000ee6e8 (ESCAPES)
+    ->#60@000de538 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de520: ldr r1,[r5,#-0x6a0]
+      000de524: bl 0x00026ad8
+      000de528: cmp r0,r4
+      000de52c: cpy r11,r0
+      000de530: str r0,[sp,#0x118]
+      000de534: beq 0x000ee6e8
+
+GUARD block #65 @ 000de5a0  (1 succ reach target, 1 escape)
+    ->#1861@000ee7b8 (ESCAPES)
+    ->#66@000de5c8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de5b0: str r3,[sp,#0x114]
+      000de5b4: bl 0x00027104
+      000de5b8: ldr r3,[sp,#0x30]
+      000de5bc: str r6,[sp,#0x10c]
+      000de5c0: cmp r3,r6
+      000de5c4: beq 0x000ee7b8
+
+GUARD block #66 @ 000de5c8  (1 succ reach target, 1 escape)
+    ->#1862@000ee888 (ESCAPES)
+    ->#67@000de5f8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de5e0: ldr r1,[r4,#-0xeec]
+      000de5e4: bl 0x00026ad8
+      000de5e8: cmp r0,r6
+      000de5ec: str r0,[sp,#0x30]
+      000de5f0: str r0,[sp,#0x118]
+      000de5f4: beq 0x000ee888
+
+GUARD block #67 @ 000de5f8  (1 succ reach target, 1 escape)
+    ->#1863@000ee958 (ESCAPES)
+    ->#68@000de618 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de600: ldr r1,[r3,#0x5a4]
+      000de604: bl 0x00026ad8
+      000de608: cmp r0,r6
+      000de60c: cpy r11,r0
+      000de610: str r0,[sp,#0x10c]
+      000de614: beq 0x000ee958
+
+GUARD block #68 @ 000de618  (1 succ reach target, 1 escape)
+    ->#1864@000eea28 (ESCAPES)
+    ->#69@000de63c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de624: ldr r1,[r4,#-0xeec]
+      000de628: ldr r0,[r3,#0x10]
+      000de62c: str r6,[sp,#0x118]
+      000de630: bl 0x00026ad8
+      000de634: subs r5,r0,#0x0
+      000de638: beq 0x000eea28
+
+GUARD block #69 @ 000de63c  (1 succ reach target, 1 escape)
+    ->#1865@000eeaf8 (ESCAPES)
+    ->#70@000de654 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de63c: ldr r1,[r4,#-0x700]
+      000de640: bl 0x00026ad8
+      000de644: cmp r0,r6
+      000de648: str r0,[sp,#0x30]
+      000de64c: str r0,[sp,#0x11c]
+      000de650: beq 0x000eeaf8
+
+GUARD block #70 @ 000de654  (1 succ reach target, 1 escape)
+    ->#1866@000eebc4 (ESCAPES)
+    ->#71@000de670 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de658: bl 0x00026bb0
+      000de65c: ldr r1,[r4,#-0x520]
+      000de660: ldr r0,[sp,#0x30]
+      000de664: bl 0x00026ad8
+      000de668: subs r11,r0,#0x0
+      000de66c: beq 0x000eebc4
+
+GUARD block #76 @ 000de6e4  (1 succ reach target, 1 escape)
+    ->#1867@000eec94 (ESCAPES)
+    ->#77@000de70c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de6f4: str r3,[sp,#0x118]
+      000de6f8: bl 0x00027104
+      000de6fc: ldr r3,[sp,#0x10]
+      000de700: str r5,[sp,#0x11c]
+      000de704: cmp r3,r5
+      000de708: beq 0x000eec94
+
+GUARD block #77 @ 000de70c  (1 succ reach target, 1 escape)
+    ->#1868@000eed64 (ESCAPES)
+    ->#78@000de73c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de724: ldr r0,[r3,#0x10]
+      000de728: bl 0x00026ad8
+      000de72c: cmp r0,r5
+      000de730: str r0,[sp,#0x30]
+      000de734: str r0,[sp,#0x11c]
+      000de738: beq 0x000eed64
+
+GUARD block #78 @ 000de73c  (1 succ reach target, 1 escape)
+    ->#1869@000eee34 (ESCAPES)
+    ->#79@000de754 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de73c: ldr r1,[r4,#-0x700]
+      000de740: bl 0x00026ad8
+      000de744: cmp r0,r5
+      000de748: cpy r11,r0
+      000de74c: str r0,[sp,#0x120]
+      000de750: beq 0x000eee34
+
+GUARD block #79 @ 000de754  (1 succ reach target, 1 escape)
+    ->#1870@000eef04 (ESCAPES)
+    ->#80@000de778 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de760: cpy r0,r11
+      000de764: bl 0x00026ad8
+      000de768: cmp r0,r5
+      000de76c: str r0,[sp,#0x30]
+      000de770: str r0,[sp,#0x11c]
+      000de774: beq 0x000eef04
+
+GUARD block #85 @ 000de7e8  (1 succ reach target, 1 escape)
+    ->#1871@000eefd4 (ESCAPES)
+    ->#86@000de814 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de7fc: str r4,[sp,#0x120]
+      000de800: ldr r9,[sp,#0x110]
+      000de804: ldr r8,[sp,#0x108]
+      000de808: ldr r7,[sp,#0x114]
+      000de80c: ldr r6,[sp,#0x10c]
+      000de810: beq 0x000eefd4
+
+GUARD block #86 @ 000de814  (1 succ reach target, 1 escape)
+    ->#1872@000ef0a4 (ESCAPES)
+    ->#87@000de834 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de81c: mov r0,#0x6
+      000de820: bl 0x000189a4
+      000de824: cmp r0,r4
+      000de828: str r0,[sp,#0x30]
+      000de82c: str r0,[sp,#0x11c]
+      000de830: beq 0x000ef0a4
+
+GUARD block #87 @ 000de834  (1 succ reach target, 1 escape)
+    ->#1873@000ef170 (ESCAPES)
+    ->#88@000de88c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de874: str r4,[sp,#0x114]
+      000de878: str r4,[sp,#0x10c]
+      000de87c: str r4,[sp,#0x118]
+      000de880: bl 0x000265b0
+      000de884: cmp r0,r4
+      000de888: blt 0x000ef170
+
+GUARD block #88 @ 000de88c  (1 succ reach target, 1 escape)
+    ->#1874@000ef240 (ESCAPES)
+    ->#89@000de8b8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de8a0: ldr r1,[r3,#0x718]
+      000de8a4: ldr r3,[sp,#0xc8]
+      000de8a8: ldr r0,[r3,#0x10]
+      000de8ac: bl 0x00026ad8
+      000de8b0: subs r5,r0,#0x0
+      000de8b4: beq 0x000ef240
+
+GUARD block #89 @ 000de8b8  (1 succ reach target, 1 escape)
+    ->#1875@000ef310 (ESCAPES)
+    ->#90@000de8d0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de8b8: ldr r1,[r6,#-0x518]
+      000de8bc: bl 0x00026ad8
+      000de8c0: cmp r0,r4
+      000de8c4: str r0,[sp,#0x30]
+      000de8c8: str r0,[sp,#0x118]
+      000de8cc: beq 0x000ef310
+
+GUARD block #93 @ 000de934  (1 succ reach target, 1 escape)
+    ->#1876@000ef3dc (ESCAPES)
+    ->#94@000de958 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de940: str r3,[sp,#0x11c]
+      000de944: bl 0x00027104
+      000de948: ldr r3,[sp,#0x30]
+      000de94c: ldr r0,[sp,#0x118]
+      000de950: cmp r3,#0x0
+      000de954: beq 0x000ef3dc
+
+GUARD block #94 @ 000de958  (1 succ reach target, 1 escape)
+    ->#1877@000ef54c (ESCAPES)
+    ->#95@000de988 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de970: ldr r0,[r3,#0x10]
+      000de974: bl 0x00026ad8
+      000de978: cmp r0,r4
+      000de97c: cpy r11,r0
+      000de980: str r0,[sp,#0x118]
+      000de984: beq 0x000ef54c
+
+GUARD block #95 @ 000de988  (1 succ reach target, 1 escape)
+    ->#1878@000ef618 (ESCAPES)
+    ->#96@000de9a4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de98c: ldr r0,[sp,#0x30]
+      000de990: add r6,pc,r6
+      000de994: ldr r1,[r6,#-0x514]
+      000de998: bl 0x00026ad8
+      000de99c: subs r5,r0,#0x0
+      000de9a0: beq 0x000ef618
+
+GUARD block #96 @ 000de9a4  (1 succ reach target, 1 escape)
+    ->#1879@000ef6e4 (ESCAPES)
+    ->#97@000de9b8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de9a4: bl 0x00018e78
+      000de9a8: cmp r0,r4
+      000de9ac: str r0,[sp,#0x68]
+      000de9b0: str r0,[sp,#0x10c]
+      000de9b4: beq 0x000ef6e4
+
+GUARD block #97 @ 000de9b8  (1 succ reach target, 1 escape)
+    ->#1880@000ef7ac (ESCAPES)
+    ->#98@000de9d8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de9c0: ldr r0,[r3,#0x10]
+      000de9c4: bl 0x00026ad8
+      000de9c8: cmp r0,r4
+      000de9cc: cpy r11,r0
+      000de9d0: str r0,[sp,#0x108]
+      000de9d4: beq 0x000ef7ac
+
+GUARD block #98 @ 000de9d8  (1 succ reach target, 1 escape)
+    ->#1881@000ef874 (ESCAPES)
+    ->#99@000de9f0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000de9d8: ldr r1,[r6,#-0x6a8]
+      000de9dc: bl 0x00026ad8
+      000de9e0: cmp r0,r4
+      000de9e4: str r0,[sp,#0x10]
+      000de9e8: str r0,[sp,#0x110]
+      000de9ec: beq 0x000ef874
+
+GUARD block #104 @ 000dea60  (1 succ reach target, 1 escape)
+    ->#1882@000ef93c (ESCAPES)
+    ->#105@000dea80 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dea68: mov r10,#0x0
+      000dea6c: cpy r0,r6
+      000dea70: bl 0x00027104
+      000dea74: cmp r11,r10
+      000dea78: str r10,[sp,#0x108]
+      000dea7c: beq 0x000ef93c
+
+GUARD block #105 @ 000dea80  (1 succ reach target, 1 escape)
+    ->#1883@000efa04 (ESCAPES)
+    ->#106@000deaac (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dea94: add r4,pc,r4
+      000dea98: str r10,[sp,#0x110]
+      000dea9c: ldr r1,[r4,#0x544]
+      000deaa0: bl 0x00018ecc
+      000deaa4: cmp r0,r10
+      000deaa8: blt 0x000efa04
+
+GUARD block #106 @ 000deaac  (1 succ reach target, 1 escape)
+    ->#1884@000efacc (ESCAPES)
+    ->#107@000dead4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deabc: ldr r1,[r4,#0x590]
+      000deac0: bl 0x000269c4
+      000deac4: cmp r0,r10
+      000deac8: cpy r11,r0
+      000deacc: str r0,[sp,#0x114]
+      000dead0: beq 0x000efacc
+
+GUARD block #107 @ 000dead4  (1 succ reach target, 1 escape)
+    ->#1885@000efb94 (ESCAPES)
+    ->#108@000deb08 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deaf0: ldr r0,[sp,#0x30]
+      000deaf4: bl 0x00026ad8
+      000deaf8: cmp r0,r10
+      000deafc: str r0,[sp,#0x68]
+      000deb00: str r0,[sp,#0x10c]
+      000deb04: beq 0x000efb94
+
+GUARD block #108 @ 000deb08  (1 succ reach target, 1 escape)
+    ->#1886@000efc60 (ESCAPES)
+    ->#109@000deb14 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deb08: bl 0x00018e78
+      000deb0c: subs r5,r0,#0x0
+      000deb10: beq 0x000efc60
+
+GUARD block #109 @ 000deb14  (1 succ reach target, 1 escape)
+    ->#1887@000efd2c (ESCAPES)
+    ->#110@000deb34 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deb1c: ldr r0,[r3,#0x10]
+      000deb20: bl 0x00026ad8
+      000deb24: cmp r0,r10
+      000deb28: cpy r11,r0
+      000deb2c: str r0,[sp,#0x108]
+      000deb30: beq 0x000efd2c
+
+GUARD block #110 @ 000deb34  (1 succ reach target, 1 escape)
+    ->#1888@000efdf4 (ESCAPES)
+    ->#111@000deb4c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deb34: ldr r1,[r4,#-0x6a4]
+      000deb38: bl 0x00026ad8
+      000deb3c: cmp r0,r10
+      000deb40: str r0,[sp,#0x10]
+      000deb44: str r0,[sp,#0x120]
+      000deb48: beq 0x000efdf4
+
+GUARD block #116 @ 000debbc  (1 succ reach target, 1 escape)
+    ->#1889@000efebc (ESCAPES)
+    ->#117@000debdc (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000debc4: mov r10,#0x0
+      000debc8: cpy r0,r6
+      000debcc: bl 0x00027104
+      000debd0: cmp r11,r10
+      000debd4: str r10,[sp,#0x108]
+      000debd8: beq 0x000efebc
+
+GUARD block #117 @ 000debdc  (1 succ reach target, 1 escape)
+    ->#1890@000eff84 (ESCAPES)
+    ->#118@000dec08 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000debf0: add r4,pc,r4
+      000debf4: cpy r0,r5
+      000debf8: ldr r1,[r4,#0x544]
+      000debfc: bl 0x00018ecc
+      000dec00: cmp r0,r10
+      000dec04: blt 0x000eff84
+
+GUARD block #118 @ 000dec08  (1 succ reach target, 1 escape)
+    ->#1891@000f004c (ESCAPES)
+    ->#119@000dec30 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dec18: ldr r0,[sp,#0x68]
+      000dec1c: bl 0x000269c4
+      000dec20: cmp r0,r10
+      000dec24: str r0,[sp,#0xa4]
+      000dec28: str r0,[sp,#0x110]
+      000dec2c: beq 0x000f004c
+
+GUARD block #119 @ 000dec30  (1 succ reach target, 1 escape)
+    ->#1892@000f0114 (ESCAPES)
+    ->#120@000dec60 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dec48: bl 0x00026bb0
+      000dec4c: ldr r1,[r4,#-0x514]
+      000dec50: ldr r0,[sp,#0x30]
+      000dec54: bl 0x00026ad8
+      000dec58: subs r5,r0,#0x0
+      000dec5c: beq 0x000f0114
+
+GUARD block #120 @ 000dec60  (1 succ reach target, 1 escape)
+    ->#1893@000f01e0 (ESCAPES)
+    ->#121@000dec74 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dec60: bl 0x00018e78
+      000dec64: cmp r0,r10
+      000dec68: str r0,[sp,#0x6c]
+      000dec6c: str r0,[sp,#0x10c]
+      000dec70: beq 0x000f01e0
+
+GUARD block #121 @ 000dec74  (1 succ reach target, 1 escape)
+    ->#1894@000f02a8 (ESCAPES)
+    ->#122@000dec94 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dec7c: ldr r0,[r3,#0x10]
+      000dec80: bl 0x00026ad8
+      000dec84: cmp r0,r10
+      000dec88: cpy r11,r0
+      000dec8c: str r0,[sp,#0x108]
+      000dec90: beq 0x000f02a8
+
+GUARD block #122 @ 000dec94  (1 succ reach target, 1 escape)
+    ->#1895@000f0370 (ESCAPES)
+    ->#123@000deca8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dec94: ldr r1,[r4,#-0x6a0]
+      000dec98: bl 0x00026ad8
+      000dec9c: subs r3,r0,#0x0
+      000deca0: str r3,[sp,#0x10]
+      000deca4: beq 0x000f0370
+
+GUARD block #128 @ 000ded24  (1 succ reach target, 1 escape)
+    ->#1896@000f0438 (ESCAPES)
+    ->#129@000ded4c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ded34: bl 0x00027104
+      000ded38: cmp r11,r6
+      000ded3c: str r6,[sp,#0x108]
+      000ded40: ldr r8,[sp,#0x114]
+      000ded44: ldr r4,[sp,#0x118]
+      000ded48: beq 0x000f0438
+
+GUARD block #129 @ 000ded4c  (1 succ reach target, 1 escape)
+    ->#1897@000f0500 (ESCAPES)
+    ->#130@000ded74 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ded5c: ldr r0,[sp,#0x6c]
+      000ded60: cpy r2,r11
+      000ded64: ldr r1,[r7,#0x544]
+      000ded68: bl 0x00018ecc
+      000ded6c: cmp r0,r6
+      000ded70: blt 0x000f0500
+
+GUARD block #130 @ 000ded74  (1 succ reach target, 1 escape)
+    ->#1898@000f05c8 (ESCAPES)
+    ->#131@000ded9c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000ded84: ldr r1,[r7,#0x5a0]
+      000ded88: bl 0x000269c4
+      000ded8c: cmp r0,r6
+      000ded90: str r0,[sp,#0x68]
+      000ded94: str r0,[sp,#0x120]
+      000ded98: beq 0x000f05c8
+
+GUARD block #131 @ 000ded9c  (1 succ reach target, 1 escape)
+    ->#1899@000f0690 (ESCAPES)
+    ->#132@000dedd0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dedb8: ldr r0,[sp,#0x30]
+      000dedbc: bl 0x00026ad8
+      000dedc0: cmp r0,r6
+      000dedc4: str r0,[sp,#0x10]
+      000dedc8: str r0,[sp,#0x10c]
+      000dedcc: beq 0x000f0690
+
+GUARD block #132 @ 000dedd0  (1 succ reach target, 1 escape)
+    ->#1900@000f075c (ESCAPES)
+    ->#133@000deddc (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dedd0: bl 0x00018e78
+      000dedd4: subs r5,r0,#0x0
+      000dedd8: beq 0x000f075c
+
+GUARD block #133 @ 000deddc  (1 succ reach target, 1 escape)
+    ->#1901@000f0828 (ESCAPES)
+    ->#134@000dedf4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deddc: ldr r3,[sp,#0xc8]
+      000dede0: ldr r1,[r9,#-0xeec]
+      000dede4: ldr r0,[r3,#0x10]
+      000dede8: bl 0x00026ad8
+      000dedec: subs r10,r0,#0x0
+      000dedf0: beq 0x000f0828
+
+GUARD block #134 @ 000dedf4  (1 succ reach target, 1 escape)
+    ->#1902@000f08f0 (ESCAPES)
+    ->#135@000dee0c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dedf4: ldr r1,[r7,#0x5a4]
+      000dedf8: bl 0x00026ad8
+      000dedfc: cmp r0,r6
+      000dee00: cpy r11,r0
+      000dee04: str r0,[sp,#0x108]
+      000dee08: beq 0x000f08f0
+
+GUARD block #135 @ 000dee0c  (1 succ reach target, 1 escape)
+    ->#1903@000f09b4 (ESCAPES)
+    ->#136@000dee2c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dee14: ldr r1,[r7,#0x544]
+      000dee18: cpy r2,r11
+      000dee1c: cpy r0,r5
+      000dee20: bl 0x00018ecc
+      000dee24: cmp r0,r6
+      000dee28: blt 0x000f09b4
+
+GUARD block #136 @ 000dee2c  (1 succ reach target, 1 escape)
+    ->#1904@000f0a7c (ESCAPES)
+    ->#137@000dee54 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dee3c: ldr r0,[sp,#0x10]
+      000dee40: bl 0x000269c4
+      000dee44: cmp r0,r6
+      000dee48: cpy r11,r0
+      000dee4c: str r0,[sp,#0x108]
+      000dee50: beq 0x000f0a7c
+
+GUARD block #137 @ 000dee54  (1 succ reach target, 1 escape)
+    ->#1905@000f0b44 (ESCAPES)
+    ->#138@000dee78 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dee60: cpy r0,r5
+      000dee64: bl 0x00026bb0
+      000dee68: mov r0,#0x4
+      000dee6c: bl 0x00018d34
+      000dee70: subs r5,r0,#0x0
+      000dee74: beq 0x000f0b44
+
+GUARD block #138 @ 000dee78  (1 succ reach target, 1 escape)
+    ->#1906@000f0c10 (ESCAPES)
+    ->#139@000deec0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000deea8: str r6,[sp,#0x120]
+      000deeac: bl 0x00018f98
+      000deeb0: cmp r0,r6
+      000deeb4: str r0,[sp,#0x10]
+      000deeb8: str r0,[sp,#0x108]
+      000deebc: beq 0x000f0c10
+
+GUARD block #142 @ 000def1c  (1 succ reach target, 1 escape)
+    ->#1907@000f0cd8 (ESCAPES)
+    ->#143@000def44 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000def2c: ldr r0,[sp,#0x10]
+      000def30: bl 0x00026bb0
+      000def34: cmp r11,r4
+      000def38: str r4,[sp,#0x108]
+      000def3c: ldr r0,[sp,#0x118]
+      000def40: beq 0x000f0cd8
+
+GUARD block #143 @ 000def44  (1 succ reach target, 1 escape)
+    ->#1908@000f0da4 (ESCAPES)
+    ->#144@000def7c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000def64: ldr r1,[r4,#-0xeec]
+      000def68: bl 0x00026ad8
+      000def6c: str r0,[sp,#0x118]
+      000def70: cmp r0,#0x0
+      000def74: cpy r11,r0
+      000def78: beq 0x000f0da4
+
+GUARD block #144 @ 000def7c  (1 succ reach target, 1 escape)
+    ->#1909@000f0e70 (ESCAPES)
+    ->#145@000def94 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000def7c: ldr r1,[r4,#-0x700]
+      000def80: bl 0x00026ad8
+      000def84: str r0,[sp,#0x10]
+      000def88: cmp r0,#0x0
+      000def8c: str r0,[sp,#0x108]
+      000def90: beq 0x000f0e70
+
+GUARD block #145 @ 000def94  (1 succ reach target, 1 escape)
+    ->#1910@000f0f3c (ESCAPES)
+    ->#146@000defb8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000defa0: ldr r0,[sp,#0x10]
+      000defa4: bl 0x00026ad8
+      000defa8: str r0,[sp,#0x118]
+      000defac: cmp r0,#0x0
+      000defb0: cpy r11,r0
+      000defb4: beq 0x000f0f3c
+
+GUARD block #146 @ 000defb8  (1 succ reach target, 1 escape)
+    ->#1911@000f1008 (ESCAPES)
+    ->#147@000defe0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000defc8: ldr r0,[r3,#0x10]
+      000defcc: bl 0x00026ad8
+      000defd0: str r0,[sp,#0x10]
+      000defd4: cmp r0,#0x0
+      000defd8: str r0,[sp,#0x108]
+      000defdc: beq 0x000f1008
+
+GUARD block #150 @ 000df034  (1 succ reach target, 1 escape)
+    ->#1912@000f10d4 (ESCAPES)
+    ->#151@000df05c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df044: ldr r0,[sp,#0x10]
+      000df048: bl 0x00026bb0
+      000df04c: cmp r11,r6
+      000df050: str r6,[sp,#0x108]
+      000df054: ldr r0,[sp,#0x118]
+      000df058: beq 0x000f10d4
+
+GUARD block #151 @ 000df05c  (1 succ reach target, 1 escape)
+    ->#1913@000f11a0 (ESCAPES)
+    ->#152@000df094 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df07c: str r6,[sp,#0x11c]
+      000df080: bl 0x00026ad8
+      000df084: cmp r0,r6
+      000df088: cpy r11,r0
+      000df08c: str r0,[sp,#0x118]
+      000df090: beq 0x000f11a0
+
+GUARD block #152 @ 000df094  (1 succ reach target, 1 escape)
+    ->#1914@000f126c (ESCAPES)
+    ->#153@000df0ac (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df094: ldr r1,[r4,#-0x700]
+      000df098: bl 0x00026ad8
+      000df09c: cmp r0,r6
+      000df0a0: str r0,[sp,#0x10]
+      000df0a4: str r0,[sp,#0x108]
+      000df0a8: beq 0x000f126c
+
+GUARD block #153 @ 000df0ac  (1 succ reach target, 1 escape)
+    ->#1915@000f1338 (ESCAPES)
+    ->#154@000df0d0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df0b8: ldr r0,[sp,#0x10]
+      000df0bc: bl 0x00026ad8
+      000df0c0: cmp r0,r6
+      000df0c4: str r0,[sp,#0x6c]
+      000df0c8: str r0,[sp,#0x118]
+      000df0cc: beq 0x000f1338
+
+GUARD block #154 @ 000df0d0  (1 succ reach target, 1 escape)
+    ->#1916@000f1404 (ESCAPES)
+    ->#155@000df0f4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df0dc: ldr r0,[sp,#0x30]
+      000df0e0: bl 0x00026ad8
+      000df0e4: cmp r0,r6
+      000df0e8: str r0,[sp,#0x68]
+      000df0ec: str r0,[sp,#0x108]
+      000df0f0: beq 0x000f1404
+
+GUARD block #155 @ 000df0f4  (1 succ reach target, 1 escape)
+    ->#1917@000f1574 (ESCAPES)
+    ->#156@000df100 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df0f4: bl 0x00018e78
+      000df0f8: subs r5,r0,#0x0
+      000df0fc: beq 0x000f1574
+
+GUARD block #156 @ 000df100  (1 succ reach target, 1 escape)
+    ->#1918@000f1640 (ESCAPES)
+    ->#157@000df120 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df108: ldr r0,[r3,#0x10]
+      000df10c: bl 0x00026ad8
+      000df110: cmp r0,r6
+      000df114: cpy r11,r0
+      000df118: str r0,[sp,#0x110]
+      000df11c: beq 0x000f1640
+
+GUARD block #157 @ 000df120  (1 succ reach target, 1 escape)
+    ->#1919@000f1708 (ESCAPES)
+    ->#158@000df138 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df120: ldr r1,[r4,#-0x700]
+      000df124: bl 0x00026ad8
+      000df128: cmp r0,r6
+      000df12c: str r0,[sp,#0x10]
+      000df130: str r0,[sp,#0x114]
+      000df134: beq 0x000f1708
+
+GUARD block #158 @ 000df138  (1 succ reach target, 1 escape)
+    ->#1920@000f17d0 (ESCAPES)
+    ->#159@000df15c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df144: ldr r0,[sp,#0x10]
+      000df148: bl 0x00026ad8
+      000df14c: cmp r0,r6
+      000df150: cpy r11,r0
+      000df154: str r0,[sp,#0x110]
+      000df158: beq 0x000f17d0
+
+GUARD block #164 @ 000df1c4  (1 succ reach target, 1 escape)
+    ->#1921@000f1898 (ESCAPES)
+    ->#165@000df1e4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df1cc: mov r10,#0x0
+      000df1d0: cpy r0,r6
+      000df1d4: bl 0x00027104
+      000df1d8: cmp r11,r10
+      000df1dc: str r10,[sp,#0x114]
+      000df1e0: beq 0x000f1898
+
+GUARD block #165 @ 000df1e4  (1 succ reach target, 1 escape)
+    ->#1922@000f1960 (ESCAPES)
+    ->#166@000df210 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df1f8: add r4,pc,r4
+      000df1fc: cpy r0,r5
+      000df200: ldr r1,[r4,#0x544]
+      000df204: bl 0x00018ecc
+      000df208: cmp r0,r10
+      000df20c: blt 0x000f1960
+
+GUARD block #166 @ 000df210  (1 succ reach target, 1 escape)
+    ->#1923@000f1a28 (ESCAPES)
+    ->#167@000df238 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df220: ldr r0,[sp,#0x68]
+      000df224: bl 0x000269c4
+      000df228: cmp r0,r10
+      000df22c: str r0,[sp,#0x10]
+      000df230: str r0,[sp,#0x120]
+      000df234: beq 0x000f1a28
+
+GUARD block #170 @ 000df2b8  (1 succ reach target, 1 escape)
+    ->#1924@000f1af0 (ESCAPES)
+    ->#171@000df2e0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df2c8: ldr r0,[sp,#0x10]
+      000df2cc: bl 0x00026bb0
+      000df2d0: cmp r11,r5
+      000df2d4: str r5,[sp,#0x120]
+      000df2d8: ldr r0,[sp,#0x118]
+      000df2dc: beq 0x000f1af0
+
+GUARD block #171 @ 000df2e0  (1 succ reach target, 1 escape)
+    ->#1925@000f1bbc (ESCAPES)
+    ->#172@000df318 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df300: ldr r0,[r3,#0x10]
+      000df304: bl 0x00026ad8
+      000df308: cmp r0,r5
+      000df30c: cpy r11,r0
+      000df310: str r0,[sp,#0x11c]
+      000df314: beq 0x000f1bbc
+
+GUARD block #172 @ 000df318  (1 succ reach target, 1 escape)
+    ->#1926@000f1c88 (ESCAPES)
+    ->#173@000df330 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df318: ldr r1,[r4,#-0xae8]
+      000df31c: bl 0x00026ad8
+      000df320: cmp r0,r5
+      000df324: str r0,[sp,#0x10]
+      000df328: str r0,[sp,#0x118]
+      000df32c: beq 0x000f1c88
+
+GUARD block #173 @ 000df330  (1 succ reach target, 1 escape)
+    ->#1927@000f1d54 (ESCAPES)
+    ->#174@000df360 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df348: ldr r1,[r3,#0x48c]
+      000df34c: bl 0x000269c4
+      000df350: cmp r0,r5
+      000df354: cpy r11,r0
+      000df358: str r0,[sp,#0x11c]
+      000df35c: beq 0x000f1d54
+
+GUARD block #174 @ 000df360  (1 succ reach target, 1 escape)
+    ->#1928@000f1e20 (ESCAPES)
+    ->#175@000df38c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df374: str r5,[sp,#0x118]
+      000df378: bl 0x00026ad8
+      000df37c: cmp r0,r5
+      000df380: str r0,[sp,#0x10]
+      000df384: str r0,[sp,#0x11c]
+      000df388: beq 0x000f1e20
+
+GUARD block #175 @ 000df38c  (1 succ reach target, 1 escape)
+    ->#1929@000f1ee8 (ESCAPES)
+    ->#176@000df3a4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df38c: ldr r1,[r4,#-0x7c8]
+      000df390: bl 0x00026ad8
+      000df394: cmp r0,r5
+      000df398: str r0,[sp,#0x68]
+      000df39c: str r0,[sp,#0x118]
+      000df3a0: beq 0x000f1ee8
+
+GUARD block #176 @ 000df3a4  (1 succ reach target, 1 escape)
+    ->#1930@000f1fb0 (ESCAPES)
+    ->#177@000df3c8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df3b0: ldr r0,[sp,#0x68]
+      000df3b4: bl 0x00026ad8
+      000df3b8: cmp r0,r5
+      000df3bc: str r0,[sp,#0x10]
+      000df3c0: str r0,[sp,#0x11c]
+      000df3c4: beq 0x000f1fb0
+
+GUARD block #177 @ 000df3c8  (1 succ reach target, 1 escape)
+    ->#1931@000f2078 (ESCAPES)
+    ->#178@000df3fc (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df3e4: str r5,[sp,#0x11c]
+      000df3e8: bl 0x00026ad8
+      000df3ec: cmp r0,r5
+      000df3f0: str r0,[sp,#0x10]
+      000df3f4: str r0,[sp,#0x118]
+      000df3f8: beq 0x000f2078
+
+GUARD block #178 @ 000df3fc  (1 succ reach target, 1 escape)
+    ->#1932@000f2140 (ESCAPES)
+    ->#179@000df414 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df3fc: ldr r1,[r4,#-0x9c4]
+      000df400: bl 0x00026ad8
+      000df404: cmp r0,r5
+      000df408: str r0,[sp,#0x68]
+      000df40c: str r0,[sp,#0x120]
+      000df410: beq 0x000f2140
+
+GUARD block #184 @ 000df484  (1 succ reach target, 1 escape)
+    ->#1933@000f2208 (ESCAPES)
+    ->#185@000df4ac (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df494: str r3,[sp,#0x11c]
+      000df498: bl 0x00027104
+      000df49c: ldr r3,[sp,#0x10]
+      000df4a0: str r4,[sp,#0x118]
+      000df4a4: cmp r3,r4
+      000df4a8: beq 0x000f2208
+
+GUARD block #215 @ 000df830  (1 succ reach target, 1 escape)
+    ->#1952@000f307c (ESCAPES)
+    ->#216@000df880 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df868: ldr r1,[r5,#0x18]
+      000df86c: bl 0x0002d54c
+      000df870: str r0,[sp,#0x6c]
+      000df874: cmp r0,#0x0
+      000df878: str r0,[sp,#0x11c]
+      000df87c: beq 0x000f307c
+
+GUARD block #216 @ 000df880  (1 succ reach target, 1 escape)
+    ->#1953@000f313c (ESCAPES)
+    ->#217@000df8d4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df8bc: ldr r1,[r5,#0x1c]
+      000df8c0: bl 0x0002d54c
+      000df8c4: str r0,[sp,#0x6c]
+      000df8c8: cmp r0,#0x0
+      000df8cc: str r0,[sp,#0x11c]
+      000df8d0: beq 0x000f313c
+
+GUARD block #217 @ 000df8d4  (1 succ reach target, 1 escape)
+    ->#236@000dfad8 (reaches target)
+    ->#218@000df908 (ESCAPES)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000df8f0: ldr r3,[r5,#-0xf90]
+      000df8f4: ldr r1,[r5,#0x20]
+      000df8f8: bl 0x0002d54c
+      000df8fc: subs r3,r0,#0x0
+      000df900: str r3,[sp,#0xa4]
+      000df904: bne 0x000dfad8
+
+GUARD block #236 @ 000dfad8  (1 succ reach target, 1 escape)
+    ->#1954@000f31fc (ESCAPES)
+    ->#237@000dfb00 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dfae8: ldr r0,[r3,#0x10]
+      000dfaec: bl 0x00026ad8
+      000dfaf0: str r0,[sp,#0xa0]
+      000dfaf4: cmp r0,#0x0
+      000dfaf8: str r0,[sp,#0x118]
+      000dfafc: beq 0x000f31fc
+
+GUARD block #240 @ 000dfb68  (1 succ reach target, 1 escape)
+    ->#1955@000f32b4 (ESCAPES)
+    ->#241@000dfb8c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      (none of the named slots dominate this guard)
+    tail disasm:
+      000dfb74: str r3,[sp,#0x11c]
+      000dfb78: bl 0x00027104
+      000dfb7c: ldr r3,[sp,#0xa0]
+      000dfb80: ldr r0,[sp,#0x118]
+      000dfb84: cmp r3,#0x0
+      000dfb88: beq 0x000f32b4
+
+GUARD block #241 @ 000dfb8c  (1 succ reach target, 1 escape)
+    ->#1956@000f336c (ESCAPES)
+    ->#242@000dfbc4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+    tail disasm:
+      000dfbac: ldr r1,[r4,#-0x644] =>isCalibrateFlg
+      000dfbb0: ldr r0,[r3,#0x10]
+      000dfbb4: str r10,[sp,#0x11c]
+      000dfbb8: bl 0x000265b0
+      000dfbbc: cmp r0,r10
+      000dfbc0: blt 0x000f336c
+
+GUARD block #242 @ 000dfbc4  (1 succ reach target, 1 escape)
+    ->#245@000dfcbc (reaches target)
+    ->#243@000dfbe8 (ESCAPES)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfbd0: ldr r0,[r3,#0x10]
+      000dfbd4: ldr r1,[r5,#0x3bc] =>regional_switch
+      000dfbd8: bl 0x00026ad8
+      000dfbdc: subs r3,r0,#0x0
+      000dfbe0: str r3,[sp,#0xa0]
+      000dfbe4: bne 0x000dfcbc
+
+GUARD block #248 @ 000dfcf0  (1 succ reach target, 1 escape)
+    ->#1957@000f3424 (ESCAPES)
+    ->#249@000dfd00 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfcf0: ldr r3,[sp,#0x58]
+      000dfcf4: str r3,[sp,#0x11c]
+      000dfcf8: cmp r3,#0x0
+      000dfcfc: beq 0x000f3424
+
+GUARD block #249 @ 000dfd00  (1 succ reach target, 1 escape)
+    ->#1958@000f34d8 (ESCAPES)
+    ->#250@000dfd24 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfd0c: ldr r1,[r6,#0x34]
+      000dfd10: bl 0x00026ad8
+      000dfd14: str r0,[sp,#0x98]
+      000dfd18: cmp r0,#0x0
+      000dfd1c: str r0,[sp,#0x118]
+      000dfd20: beq 0x000f34d8
+
+GUARD block #250 @ 000dfd24  (1 succ reach target, 1 escape)
+    ->#1959@000f363c (ESCAPES)
+    ->#251@000dfd54 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfd3c: ldr r1,[r3,#0x718]
+      000dfd40: ldr r3,[sp,#0xc8]
+      000dfd44: ldr r0,[r3,#0x10]
+      000dfd48: bl 0x00026ad8
+      000dfd4c: subs r5,r0,#0x0
+      000dfd50: beq 0x000f363c
+
+GUARD block #251 @ 000dfd54  (1 succ reach target, 1 escape)
+    ->#1960@000f36f0 (ESCAPES)
+    ->#252@000dfd6c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfd54: ldr r1,[r6,#-0x518]
+      000dfd58: bl 0x00026ad8
+      000dfd5c: str r0,[sp,#0x58]
+      000dfd60: cmp r0,#0x0
+      000dfd64: str r0,[sp,#0x108]
+      000dfd68: beq 0x000f36f0
+
+GUARD block #255 @ 000dfdd0  (1 succ reach target, 1 escape)
+    ->#1961@000f37a0 (ESCAPES)
+    ->#256@000dfdf0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfdd8: str r3,[sp,#0x11c]
+      000dfddc: bl 0x00027104
+      000dfde0: ldr r3,[sp,#0x58]
+      000dfde4: ldr r0,[sp,#0x108]
+      000dfde8: cmp r3,#0x0
+      000dfdec: beq 0x000f37a0
+
+GUARD block #256 @ 000dfdf0  (1 succ reach target, 1 escape)
+    ->#1962@000f3854 (ESCAPES)
+    ->#257@000dfe0c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfdf4: mov r0,#0x3
+      000dfdf8: bl 0x00018d34
+      000dfdfc: str r0,[sp,#0xb8]
+      000dfe00: cmp r0,#0x0
+      000dfe04: str r0,[sp,#0x108]
+      000dfe08: beq 0x000f3854
+
+GUARD block #257 @ 000dfe0c  (1 succ reach target, 1 escape)
+    ->#1963@000f3908 (ESCAPES)
+    ->#258@000dfe60 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfe48: str r6,[r3,#0x14]
+      000dfe4c: bl 0x00018e78
+      000dfe50: str r0,[sp,#0x58]
+      000dfe54: cmp r0,#0x0
+      000dfe58: str r0,[sp,#0x11c]
+      000dfe5c: beq 0x000f3908
+
+GUARD block #258 @ 000dfe60  (1 succ reach target, 1 escape)
+    ->#1964@000f39bc (ESCAPES)
+    ->#259@000dfe74 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfe60: ldr r2,[r5,#0xa8]
+      000dfe64: ldr r1,[r4,#-0x258]
+      000dfe68: bl 0x00018ecc
+      000dfe6c: cmp r0,#0x0
+      000dfe70: blt 0x000f39bc
+
+GUARD block #259 @ 000dfe74  (1 succ reach target, 1 escape)
+    ->#1965@000f3a74 (ESCAPES)
+    ->#260@000dfe90 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000dfe78: mov r4,#0x0
+      000dfe7c: ldr r1,[sp,#0xb8]
+      000dfe80: ldr r0,[sp,#0x98]
+      000dfe84: bl 0x000269c4
+      000dfe88: subs r5,r0,#0x0
+      000dfe8c: beq 0x000f3a74
+
+GUARD block #272 @ 000e01c8  (1 succ reach target, 1 escape)
+    ->#978@000e69dc (ESCAPES)
+    ->#273@000e01fc (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e01e4: ldr r3,[sp,#0xd4]
+      000e01e8: str r4,[sp,#0x108]
+      000e01ec: cmp r3,r9
+      000e01f0: ldr r3,[0xe0124]
+      000e01f4: ldr r7,[r2,r3]
+      000e01f8: beq 0x000e69dc
+
+GUARD block #273 @ 000e01fc  (1 succ reach target, 1 escape)
+    ->#1970@000f3df4 (ESCAPES)
+    ->#274@000e0224 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e020c: ldr r1,[r5,#-0xf14]
+      000e0210: bl 0x00026ad8
+      000e0214: cmp r0,r4
+      000e0218: str r0,[sp,#0x98]
+      000e021c: str r0,[sp,#0x108]
+      000e0220: beq 0x000f3df4
+
+GUARD block #274 @ 000e0224  (1 succ reach target, 1 escape)
+    ->#1971@000f3ea0 (ESCAPES)
+    ->#275@000e023c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0224: ldr r1,[r5,#-0x9c4]
+      000e0228: bl 0x00026ad8
+      000e022c: cmp r0,r4
+      000e0230: str r0,[sp,#0x9c]
+      000e0234: str r0,[sp,#0x11c]
+      000e0238: beq 0x000f3ea0
+
+GUARD block #280 @ 000e02bc  (1 succ reach target, 1 escape)
+    ->#1972@000f3f4c (ESCAPES)
+    ->#281@000e02dc (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e02c4: mov r4,#0x0
+      000e02c8: bl 0x00027104
+      000e02cc: ldr r3,[sp,#0x98]
+      000e02d0: str r4,[sp,#0x108]
+      000e02d4: cmp r3,r4
+      000e02d8: beq 0x000f3f4c
+
+GUARD block #335 @ 000e0d4c  (1 succ reach target, 1 escape)
+    ->#337@000e0e08 (reaches target)
+    ->#336@000e0d74 (ESCAPES)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0d5c: ldr r1,[r4,#-0xf14]
+      000e0d60: bl 0x00026ad8
+      000e0d64: str r0,[sp,#0x18]
+      000e0d68: cmp r0,#0x0
+      000e0d6c: str r0,[sp,#0x114]
+      000e0d70: bne 0x000e0e08
+
+GUARD block #337 @ 000e0e08  (1 succ reach target, 1 escape)
+    ->#1983@000f4604 (ESCAPES)
+    ->#338@000e0e20 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0e08: ldr r1,[r4,#-0x9c4]
+      000e0e0c: bl 0x00026ad8
+      000e0e10: str r0,[sp,#0x10c]
+      000e0e14: cmp r0,#0x0
+      000e0e18: cpy r4,r0
+      000e0e1c: beq 0x000f4604
+
+GUARD block #343 @ 000e0e8c  (1 succ reach target, 1 escape)
+    ->#1984@000f4698 (ESCAPES)
+    ->#344@000e0ea8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0e90: cpy r0,r5
+      000e0e94: mov r5,#0x0
+      000e0e98: bl 0x00027104
+      000e0e9c: cmp r4,r5
+      000e0ea0: str r5,[sp,#0x114]
+      000e0ea4: beq 0x000f4698
+
+GUARD block #344 @ 000e0ea8  (1 succ reach target, 1 escape)
+    ->#1001@000e6cfc (ESCAPES)
+    ->#345@000e0ec4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0eac: bl 0x00026bb0
+      000e0eb0: str r5,[sp,#0x10c]
+      000e0eb4: cpy r0,r4
+      000e0eb8: bl 0x00026bb0
+      000e0ebc: cmp r4,r7
+      000e0ec0: beq 0x000e6cfc
+
+GUARD block #345 @ 000e0ec4  (1 succ reach target, 1 escape)
+    ->#1001@000e6cfc (ESCAPES)
+    ->#346@000e0ed4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0ec4: ldr r3,[sp,#0x2c]
+      000e0ec8: ldr r2,[sp,#0x20]
+      000e0ecc: cmp r3,r2
+      000e0ed0: bne 0x000e6cfc
+
+GUARD block #346 @ 000e0ed4  (1 succ reach target, 1 escape)
+    ->#1001@000e6cfc (ESCAPES)
+    ->#347@000e0ee4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0ed4: ldr r3,[sp,#0xa0]
+      000e0ed8: ldr r2,[sp,#0x28]
+      000e0edc: cmp r3,r2
+      000e0ee0: bne 0x000e6cfc
+
+GUARD block #347 @ 000e0ee4  (1 succ reach target, 1 escape)
+    ->#1985@000f472c (ESCAPES)
+    ->#348@000e0f0c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0ef4: ldr r1,[r6,#-0xf14]
+      000e0ef8: bl 0x00026ad8
+      000e0efc: cmp r0,r5
+      000e0f00: cpy r4,r0
+      000e0f04: str r0,[sp,#0x10c]
+      000e0f08: beq 0x000f472c
+
+GUARD block #348 @ 000e0f0c  (1 succ reach target, 1 escape)
+    ->#1986@000f47c0 (ESCAPES)
+    ->#349@000e0f24 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0f0c: ldr r1,[r6,#-0x9c4]
+      000e0f10: bl 0x00026ad8
+      000e0f14: cmp r0,r5
+      000e0f18: str r0,[sp,#0x18]
+      000e0f1c: str r0,[sp,#0x114]
+      000e0f20: beq 0x000f47c0
+
+GUARD block #354 @ 000e0f94  (1 succ reach target, 1 escape)
+    ->#1987@000f4854 (ESCAPES)
+    ->#355@000e0fb0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0f98: cpy r0,r5
+      000e0f9c: mov r5,#0x0
+      000e0fa0: bl 0x00027104
+      000e0fa4: cmp r4,r5
+      000e0fa8: str r5,[sp,#0x10c]
+      000e0fac: beq 0x000f4854
+
+GUARD block #355 @ 000e0fb0  (1 succ reach target, 1 escape)
+    ->#1988@000f48e8 (ESCAPES)
+    ->#356@000e0fe0 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0fc8: ldr r1,[r6,#-0xf14]
+      000e0fcc: bl 0x00026ad8
+      000e0fd0: cmp r0,r5
+      000e0fd4: str r0,[sp,#0x18]
+      000e0fd8: str r0,[sp,#0x114]
+      000e0fdc: beq 0x000f48e8
+
+GUARD block #356 @ 000e0fe0  (1 succ reach target, 1 escape)
+    ->#1989@000f4978 (ESCAPES)
+    ->#357@000e0ff8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e0fe0: ldr r1,[r6,#-0x358]
+      000e0fe4: bl 0x00026ad8
+      000e0fe8: cmp r0,r5
+      000e0fec: str r0,[sp,#0x54]
+      000e0ff0: str r0,[sp,#0x10c]
+      000e0ff4: beq 0x000f4978
+
+GUARD block #362 @ 000e106c  (1 succ reach target, 1 escape)
+    ->#1990@000f4a08 (ESCAPES)
+    ->#363@000e108c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e1074: mov r5,#0x0
+      000e1078: bl 0x00027104
+      000e107c: ldr r3,[sp,#0x18]
+      000e1080: str r5,[sp,#0x114]
+      000e1084: cmp r3,r5
+      000e1088: beq 0x000f4a08
+
+GUARD block #363 @ 000e108c  (1 succ reach target, 1 escape)
+    ->#1991@000f4a98 (ESCAPES)
+    ->#364@000e10c4 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e10ac: ldr r0,[r3,#0x10]
+      000e10b0: bl 0x00026ad8
+      000e10b4: cmp r0,r5
+      000e10b8: cpy r7,r0
+      000e10bc: str r0,[sp,#0x10c]
+      000e10c0: beq 0x000f4a98
+
+GUARD block #364 @ 000e10c4  (1 succ reach target, 1 escape)
+    ->#1992@000f4b28 (ESCAPES)
+    ->#365@000e10ec (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e10d4: ldr r1,[r6,#-0xeec]
+      000e10d8: bl 0x00026ad8
+      000e10dc: cmp r0,r5
+      000e10e0: str r0,[sp,#0x18]
+      000e10e4: str r0,[sp,#0x110]
+      000e10e8: beq 0x000f4b28
+
+GUARD block #365 @ 000e10ec  (1 succ reach target, 1 escape)
+    ->#1993@000f4bb8 (ESCAPES)
+    ->#366@000e1104 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e10ec: ldr r1,[r6,#-0x804]
+      000e10f0: bl 0x00026ad8
+      000e10f4: cmp r0,r5
+      000e10f8: str r0,[sp,#0x54]
+      000e10fc: str r0,[sp,#0x120]
+      000e1100: beq 0x000f4bb8
+
+GUARD block #371 @ 000e1174  (1 succ reach target, 1 escape)
+    ->#1994@000f4c48 (ESCAPES)
+    ->#372@000e119c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e1184: str r3,[sp,#0x114]
+      000e1188: bl 0x00027104
+      000e118c: ldr r3,[sp,#0x18]
+      000e1190: str r8,[sp,#0x110]
+      000e1194: cmp r3,r8
+      000e1198: beq 0x000f4c48
+
+GUARD block #372 @ 000e119c  (1 succ reach target, 1 escape)
+    ->#1995@000f4cd8 (ESCAPES)
+    ->#373@000e11e8 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e11d0: ldr r0,[sp,#0x18]
+      000e11d4: bl 0x0002a7b4
+      000e11d8: cmp r0,r8
+      000e11dc: cpy r9,r0
+      000e11e0: str r0,[sp,#0x120]
+      000e11e4: beq 0x000f4cd8
+
+GUARD block #373 @ 000e11e8  (1 succ reach target, 1 escape)
+    ->#1996@000f4d68 (ESCAPES)
+    ->#374@000e1218 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e1200: ldr r0,[r3,#0x10]
+      000e1204: bl 0x00026ad8
+      000e1208: cmp r0,r8
+      000e120c: str r0,[sp,#0x18]
+      000e1210: str r0,[sp,#0x114]
+      000e1214: beq 0x000f4d68
+
+GUARD block #374 @ 000e1218  (1 succ reach target, 1 escape)
+    ->#1997@000f4df8 (ESCAPES)
+    ->#375@000e1230 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e1218: cpy r0,r5
+      000e121c: bl 0x000189a4
+      000e1220: cmp r0,r8
+      000e1224: str r0,[sp,#0x54]
+      000e1228: str r0,[sp,#0x110]
+      000e122c: beq 0x000f4df8
+
+GUARD block #375 @ 000e1230  (1 succ reach target, 1 escape)
+    ->#1998@000f4e88 (ESCAPES)
+    ->#376@000e1258 (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e1240: str r2,[r3,#0x0]
+      000e1244: bl 0x00018a70
+      000e1248: cmp r0,r8
+      000e124c: cpy r6,r0
+      000e1250: str r0,[sp,#0x114]
+      000e1254: beq 0x000f4e88
+
+GUARD block #376 @ 000e1258  (1 succ reach target, 1 escape)
+    ->#1999@000f4f18 (ESCAPES)
+    ->#377@000e128c (reaches target)
+    tested-attr candidates (named-slot read in a block that dominates this guard):
+      [isCalibrateFlg] (read in block#241)
+      [regional_switch] (read in block#242)
+    tail disasm:
+      000e1274: ldr r0,[r3,#0xc]
+      000e1278: bl 0x00026ad8
+      000e127c: cmp r0,r8
+      000e1280: str r0,[sp,#0x18]
+      000e1284: str r0,[sp,#0x110]
+      000e1288: beq 0x000f4f18
+
+== VERDICT ==
+137 real guard(s) found above; the target read executes only when those branch the 'reaches target' way. Cross-name via the tested-attr candidates.

@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 5.
+Last updated: 2026-05-31 (max migration date). Migrations: 6.
 
 ---
 
@@ -23,31 +23,38 @@ Last updated: 2026-05-31 (max migration date). Migrations: 5.
 | 0002 | high_low_temp_leveling | Two-temp REFUTED; role undetermined; not the regional gate | superseded | FACT (the refutation) / UNDETERMINED (the positive role) | none | 2026-05-28 |
 | 0003 | high_low_temp_leveling | Branch read — probe-traversal-ORDER toggle (claimed RESOLVED) | superseded | OVER-CLAIMED (branch read FACT; the "live order toggle" verdict was not bench-backed) | none | 2026-05-29 |
 | 0004 | high_low_temp_leveling | Verdict downgraded → UNOBSERVED/HYPOTHESIS (branch read stands) | superseded | branch-construction = FACT; runtime effect = HYPOTHESIS (UNOBSERVED) | re/highlow-order-reconcile | 2026-05-31 |
-| 0005 | high_low_temp_leveling | Probe order == helper list order; the spiral is an in-.so reorder (residual A narrowed) | **applied** | new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) | re/highlow-residuals | 2026-05-31 |
+| 0005 | high_low_temp_leveling | Probe order == helper list order; the spiral is an in-.so reorder (residual A narrowed) | superseded | new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) | re/highlow-residuals | 2026-05-31 |
+| 0006 | high_low_temp_leveling | Residual B closed — the high_low block is reached unconditionally, NOT regional-gated | **applied** | dominator/CFG facts = FACT (first-party Ghidra structural analysis); the "evaluated-but-inert" synthesis = HYPOTHESIS (unchanged from 0004/0005, runtime effect still unobserved) | re/highlow-residual-B | 2026-05-31 |
 
 ---
 
 ## Current net belief, per topic
 
-### high_low_temp_leveling — new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) (latest applied: 0005)
+### high_low_temp_leveling — dominator/CFG facts = FACT (first-party Ghidra structural analysis); the "evaluated-but-inert" synthesis = HYPOTHESIS (unchanged from 0004/0005, runtime effect still unobserved) (latest applied: 0006)
 
-The 0004 verdict stands unchanged: `high_low_temp_leveling`'s branch *constructs* a serpentine
-but its **runtime effect is UNOBSERVED (HYPOTHESIS)**. 0005 adds three corroborating FACTs from
-the readable shipped Python (no decomp guessing): (1) **probe order == list order** — Klipper's
-`ProbePointsHelper._move_next` probes `probe_points[len(results)]` strictly in sequence and is
-itself the emitter of the `"probe at …"` log lines, so the observed concentric **spiral is
-exactly the order `cmd_BED_MESH_CALIBRATE` hands the helper** (this closes 0004's open question
-"is the order normalized downstream?" — no, the probed order *is* the passed list). (2) The
-shipped `bed_mesh._generate_points` is a **Y-major serpentine**, and the high_low FALSE arm
-builds the **same serpentine shape** — yet the probed order is a **spiral matching neither**.
-(3) Therefore the spiral ordering is imposed **inside the `.so`** (in `cmd_BED_MESH_CALIBRATE`
-or a helper it calls) as **inline, un-strtab-named arithmetic** — it is NOT in the shipped
-Python (`bed_mesh.py`/`probe.py` do no spiral reorder) and NOT a named function. This is a third
-independent line (after bench order-invariance and the no-reorder grep) that high_low's
-orientation never reaches the probe order. **Residual A is narrowed; the high_low verdict is
-unchanged.**
+**Residual B is closed.** A first-party Ghidra dominator + reverse-reachability analysis of
+`FUN_000ddc1c` (`GuardOfBlock.java` over all 2529 basic blocks) shows the high_low read
+(block #397 @ `000e15d4`, the `LAB_000e15d4` read of slot `0x0015cfbc` at `000e15f8`) is
+**not in a loop** and is **NOT semantically gated** by `regional_prtouch_switch` or
+`isCalibrateFlg`:
+- For `regional_switch` to gate the read, its **IsTrue truth-test** would have to dominate the
+  read with an escaping successor. It does not — the only `regional_switch` dominator (#242) is
+  a **GetAttrStr + NULL-check** (`subs r0,#0; bne`), an exception check, not a truth-test. So
+  **both** truth-arms of `regional_switch` reach the high_low read ⇒ its value does not gate it.
+- The `isCalibrateFlg` dominator (#241) is a **`__Pyx_SetAttrStr` WRITE** (`self.isCalibrateFlg
+  = …`, the "bracket-open" flag), not a gate at all.
+- All 137 conditional branches that dominate the read are **error/exception checks**: ~130
+  escape into a regular Cython exception-cleanup ladder (`000ed5f4`→`000f4f18`); the rest are
+  NULL-checks or `cmp;b{eq,ne}` into a shared raise-handler (`000e6cfc`).
+⇒ The high_low serpentine block is **reached unconditionally** on any `BED_MESH_CALIBRATE` run
+that doesn't raise. Combined with 0004/0005: it is **evaluated every calibrate, yet its
+constructed serpentine never reaches the probe order** (probe order == the spiral list the
+helper is handed) — i.e. **evaluated-but-inert**, not "maybe never reached." The headline
+verdict (observable runtime effect = HYPOTHESIS/UNOBSERVED) is **unchanged**; this only removes
+the "is it even reached?" uncertainty. **Residual A** (exact in-`.so` spiral-generator site)
+is untouched and remains narrowed per 0005.
 
-- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(applied)
+- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(superseded) → 0006(applied)
 - course_grep: `probe-traversal-ORDER toggle|serpentine raster orientation|X-major.*when (false|False)|two-temp(erature)? (path|branch|logic)`
 
 ---
@@ -56,12 +63,12 @@ unchanged.**
 
 A topic is *consistent* when every load-bearing statement matches the HEAD migration's CLAIM and every historical receipt carries a forward-pointer (see `SKILL.md`). Touchpoints below are the HEAD migration's declared scope.
 
-### high_low_temp_leveling — as of migration 0005 (2026-05-31)
+### high_low_temp_leveling — as of migration 0006 (2026-05-31)
 - **docs:**
-  - deliverables/prtouch_v3.md §10 item 7 — REFINED 2026-05-31 (0005) note
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5f
+  - deliverables/prtouch_v3.md §10 item 7 — residual B marked RESOLVED
+  - scratch/transcriptions/workflow_findings_2026-05-28.md §5g
 - **course:**
-  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — added one corroborating evidence line (verdict unchanged, so no load-bearing rewrites elsewhere)
+  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — residual B closed line (verdict unchanged → no load-bearing rewrites)
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

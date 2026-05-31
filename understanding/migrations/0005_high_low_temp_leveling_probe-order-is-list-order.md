@@ -5,7 +5,7 @@ title: Probe order == helper list order; the spiral is an in-.so reorder (residu
 date: 2026-05-31
 branch: re/highlow-residuals
 supersedes: 0004
-status: applied
+status: superseded
 confidence: new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004)
 evidence:
   - rootfs/usr/share/klipper/klippy/extras/probe.py:439-456 — ProbePointsHelper._move_next probes self.probe_points[len(self.results)] sequentially → probe order == list order, no reorder in the helper

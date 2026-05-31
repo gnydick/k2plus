@@ -849,6 +849,20 @@ running the firmware lineage covered by this RE.
    (in-`.so` inline reorder, exact site unpinned); Residual B (the L13010 guard) stays open. See
    findings §5f + `understanding/migrations/0005_*`.
 
+   **Residual B — RESOLVED 2026-05-31 (migration 0006).** A first-party Ghidra dominator +
+   reverse-reachability analysis (`ghidra_scripts/GuardOfBlock.java` over all 2529 basic blocks;
+   report `evidence/2026-05-31_ghidra_guard/guard_FUN_000ddc1c.txt`) shows the high_low read
+   (block #397 @ `000e15d4`, slot read @`000e15f8`) is **not in a loop** and is **NOT gated** by
+   `regional_prtouch_switch` or `isCalibrateFlg`: the only `regional_switch` dominator (#242) is a
+   GetAttrStr **NULL-check** (not an `IsTrue` truth-test — so both truth-arms reach the read), and
+   the `isCalibrateFlg` dominator (#241) is a `__Pyx_SetAttrStr` **write** (`self.isCalibrateFlg=…`).
+   All 137 dominating conditionals are error/exception checks (~130 escaping into the Cython
+   cleanup ladder `000ed5f4`→`000f4f18`). ⇒ the high_low serpentine block is **reached
+   unconditionally** on any non-raising `BED_MESH_CALIBRATE`. With 0004/0005 this sharpens the
+   verdict to **evaluated-every-calibrate-but-inert** (its serpentine never becomes the probed
+   spiral order). Verdict grade unchanged (runtime effect HYPOTHESIS/UNOBSERVED). Residual A
+   (exact in-`.so` spiral site) remains open. See findings §5g + `understanding/migrations/0006_*`.
+
    **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
    the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,
    L18913→L18955, `M82`-extrude loop body), also `range(ceil(run_cont/k))` (L14096) and

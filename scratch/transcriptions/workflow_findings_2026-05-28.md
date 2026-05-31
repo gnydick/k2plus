@@ -584,6 +584,38 @@ Python** (not the decomp) settled the mechanism question and added a third evide
 needs a structured re-decompile). Both stay OPEN; neither is on a critical path. Deliverable §10
 item 7 carries the matching "REFINED 2026-05-31 (0005)" note.
 
+### §5g — Residual B CLOSED via structured CFG analysis (2026-05-31, migration 0006)
+
+Effort branch `re/highlow-residual-B`. Rather than a bigger decompile (which can't de-goto
+irreducible control flow), I ran a **listing-level dominator + reverse-reachability** analysis —
+`ghidra_scripts/GuardOfBlock.java`, headless via `scripts/ghidra_headless.sh` (Ghidra 11.4.2),
+report `evidence/2026-05-31_ghidra_guard/guard_FUN_000ddc1c.txt`. The rigorous test for "is this
+read gated?" is **which dominators of the read have a successor that can no longer reach it** —
+that separates a real guard from the textual `if`-nesting that misled §5d.
+
+Result over all **2529 basic blocks** of `FUN_000ddc1c`:
+- target = block #397 @ `000e15d4` (the `LAB_000e15d4` read of `high_low` slot `0x0015cfbc` at
+  `000e15f8`); **target in loop = FALSE** (settles the earlier "goto-back = loop?" worry — it is
+  a forward goto to a merge point, not a loop).
+- **Not gated by `regional_prtouch_switch`:** its only dominating site (#242) is
+  `GetAttrStr(self,regional_switch); subs r0,#0; bne` — a **NULL-check** (exception path), not an
+  `IsTrue` truth-test. For the value to gate the read, its truth-test would have to dominate the
+  read with an escaping successor; it does not ⇒ **both** truth-arms reach the read.
+- **Not gated by `isCalibrateFlg`:** its dominating site (#241) is `bl 0x000265b0`
+  =`__Pyx_SetAttrStr` — a **write** (`self.isCalibrateFlg = …`, the bracket-open), not a test.
+- All **137** dominating conditionals are error/exception checks: ~130 escape into a regular
+  Cython exception-cleanup ladder (`000ed5f4`→`000f4f18`); the rest are NULL-checks or
+  `cmp a,b; b{eq,ne}` into a shared raise-handler (`000e6cfc`).
+
+⇒ **Residual B CLOSED:** the high_low serpentine block is **reached unconditionally** on any
+`BED_MESH_CALIBRATE` that doesn't raise — NOT regional-/isCalibrate-gated. Combined with
+0004/0005 the verdict sharpens to **evaluated-every-calibrate-but-inert** (the serpentine it
+builds never becomes the probed spiral order). Headline grade unchanged (runtime effect
+HYPOTHESIS/UNOBSERVED). **Honest caveat:** a few `cmp;b{eq,ne}` guards (#272→`000e69dc`,
+#344-346→`000e6cfc`) were classed as type/identity/raise checks by structure, not exhaustively
+proven non-semantic — but none is a regional/isCalibrate truth-test, so none threatens the
+conclusion. **Residual A** (exact in-`.so` spiral-generator site) is untouched, still narrowed.
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance
