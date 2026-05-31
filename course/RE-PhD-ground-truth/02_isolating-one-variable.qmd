@@ -343,6 +343,8 @@ line-for-line the same. That is **Outcome 2** from §6, observed.
 > construction*, not because the stimulus was too cold. Full mechanism and the verified
 > decomp excerpt: cross-link **PhD Ch. 12 §7a**; deliverable `prtouch_v3.md` §10 item 7.
 >
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
+>
 > **What this vindicates about the method.** Two threads of this chapter pay off here.
 > First, the **pre-registration discipline** of §6: the read-out landed on Outcome 2 and we
 > reported it as Outcome 2 — *not* "the flag is dead." That honesty was right twice over,

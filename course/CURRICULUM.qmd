@@ -83,7 +83,7 @@ concrete K2 Plus artifact that volume is taught on.
 | **RE 301** | Defeating Compiled Protections | tell `.pyc` from native, drive Ghidra headlessly, and **recover names from a stripped binary** by reading the metadata the toolchain left behind | the Cython `.so`; `.rel.dyn` → `__pyx_string_tab`; PLT thunks vs CPython source |
 | **RE 401** | Reading Real Code at Scale | navigate 30k-line decompiled functions, decode compiler idioms, and follow indirection (vtables / method tables / computed calls) to a hidden implementation | `cmd_BED_MESH_CALIBRATE`; the Cython `__Pyx_*` legend; `PyMethodDef → __pyx_pw → __pyx_pf` |
 | **RE Masters** | Verify, Scale, Re-implement | triangulate claims, fan work out with adversarial verification, and re-implement a subsystem on a clean host without shipping a guess | multi-agent extract→verify→portcheck; `bed_mesh_fall_comp` fix; `regional_bed_mesh` on mainline |
-| **RE PhD** | Ground Truth & the Limits | design hardware experiments that isolate one variable, and state honestly what is *known*, *deferred*, and *out of reach* | read-only bench A/Bs; the `high_low_temp_leveling` refute→infer→refute→undetermined arc; numeric-repro limits |
+| **RE PhD** | Ground Truth & the Limits | design hardware experiments that isolate one variable, and state honestly what is *known*, *deferred*, and *out of reach* | read-only bench A/Bs; the `high_low_temp_leveling` refute→infer→refute→reopen→downgrade arc (an honest endpoint that reopened twice); numeric-repro limits |
 
 ## Chapter map (where the current draft's material goes, deepened)
 

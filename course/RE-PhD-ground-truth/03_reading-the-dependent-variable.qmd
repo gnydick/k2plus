@@ -348,6 +348,8 @@ the refutation in Ch. 1 §6 / Ch. 7. **Extract this marker the same way:** `grep
 > respect to method**, and the resolution matched *neither* refuted story (two-temp mesh nor
 > regional gate), vindicating the refusal to guess. Full mechanism + the "endpoint reopens"
 > lesson: PhD Ch. 12 §7a; also deliverable `prtouch_v3.md` §10 item 7.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 **Second, and the real trap: the nudged re-probe.** When a probe reading looks abnormal,
 the firmware re-probes at a *slightly offset* coordinate. Watch it happen in the same print

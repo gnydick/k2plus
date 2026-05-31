@@ -246,7 +246,7 @@ result — the orchestration table from the findings doc, reproduced verbatim:
 | L6613  | `self.isCalibrateFlg = True` (begin) |
 | L8079  | `bed_mesh.set_mesh(...)` (clear/init) |
 | L11489 | `get_regional_cal_data(...)` (nested local — regional-area filter) |
-| L13010 | `self.high_low_temp_leveling` branch (two-temp logic; `chamber_temp`/`start_print_temp`) |
+| L13010 | `self.high_low_temp_leveling` branch (mode-flag read; runtime role unobserved — HYPOTHESIS, see `understanding/migrations/0004`) |
 | L14692, L16719 | `probe_abnormal_retry(...)` (nested local — bad-point reprobe during grid) |
 | L18608 | `self.probe_outlier_check(...)` (mesh outlier detect + reprobe) |
 | L18990 | `[BED_MESH_FALL_COMP] self.heater_bed.target_temp is %s` log |
@@ -293,6 +293,14 @@ chapter:
   > "honest endpoint reopens" lesson it carries live in PhD Ch. 12 §7a; see also
   > deliverable `prtouch_v3.md` §10 item 7. Read this chapter's two-temp framing as an
   > honest historical snapshot of what the landmark scan could see at the time.
+  >
+  > **DOWNGRADE (2026-05-31):** the "probe-traversal-ORDER toggle" reading in this update was
+  > itself downgraded RESOLVED → **HYPOTHESIS**. The L13010 read still forks the path (this
+  > chapter's point is intact), but the constructed serpentine is **not** the order actually
+  > probed: the bench captured probe order = an identical concentric *spiral* True/False at
+  > cold and hot, the function contains no reorder, and `probe_points` is read before the
+  > branch. Net effect of the flag is **UNOBSERVED**. See PhD Ch. 12, findings §5e, and
+  > `understanding/migrations/0004`.
 - **L18608** `probe_outlier_check` — the §3.1 lead-in we read line for line.
 - **L20099 / L20187 / L20304** — the gate (§3.3) and the two fall-comp dispatches. Both
   fall-comp rows are method dispatches; verbatim:
@@ -370,7 +378,7 @@ flowchart TB
         X1["isCalibrateFlg = True"]
         X2["set_mesh clear/init"]
         X3{"high_low_temp_leveling?<br/>(L13010 attr read)"}
-        XH["two-temp path<br/>(chamber_temp vs start_print_temp)"]
+        XH["order branch (role unobserved)<br/>(chamber_temp vs start_print_temp)"]
         XL["single-temp path"]
         X5["probe_outlier_check → reprobe (L18608)"]
         X6["build_mesh: assemble matrix (L19483/19657/19795)"]
@@ -415,6 +423,8 @@ caveat is compressing.
 > took the line-by-line read of both arms, not the call-graph reconstruction. The arm
 > labels here are a faithful snapshot of the then-current (and wrong) characterization;
 > the fork itself was correctly placed.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 ---
 

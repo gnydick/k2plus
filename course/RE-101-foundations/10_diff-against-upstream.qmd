@@ -412,6 +412,8 @@ is the *only* source — there are no public docs to lean on (or to fool yoursel
 > to method**, not with respect to the truth. Full mechanism and the "honest endpoint
 > reopens" lesson live in **PhD Ch.12 §7a** (which holds the verified excerpt — cross-link,
 > don't re-paste); transcription in deliverable §10 item 7 and findings §5d.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 ---
 
@@ -489,6 +491,8 @@ Trace three rows back to their buckets and the structural claim becomes concrete
   levelling" label in the port table above is the historical name-implied model and is now
   superseded — the resolved role is a probe-traversal-ORDER toggle in `FUN_000ddc1c`, not a
   two-temp re-mesh; see the §3 UPDATE and PhD Ch.12 §7a.)**
+
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 That is the whole thesis of the chapter, made mechanical: **the four-bucket triage of the
 diff is simultaneously your analysis scope and your re-implementation manifest.** Buckets
@@ -615,6 +619,9 @@ becomes a bucket-3/4 RE target — which is why finding the upstream is worth re
   the HYPOTHESIS label, and later the `UNDETERMINED` grade, are themselves provisional with
   respect to method — reopen them when a channel you skipped, here an exhaustive
   transcription, becomes available. See the §3 UPDATE and PhD Ch.12 §7a.)*
+
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
+
 - **Diffing against the wrong upstream version.** Klipper, AOSP, OpenWrt all move; a fork
   taken at tag X won't match `master` today. Symptom: "changed" buckets that are really
   just upstream churn between the fork point and the version you compared. Fix: find the

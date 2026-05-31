@@ -11,14 +11,19 @@ This skill governs how subsystem RE work happens in the i:/eclipse-workspace/k2p
 
 Produce evidence-anchored writeups of Creality's proprietary firmware subsystems, sufficient to either replicate the behavior in mainline open source or to safely replace it.
 
-> **Current phase (2026-05-29):** prtouch_v3 RE is **static-complete** — the mainline
-> port is code-complete (`mainline_klipper/`), `bed_mesh_fall_comp.py` is corrected, and
-> the last two static unknowns are RESOLVED this session: **`CUT_CONT`** = scalar int
-> count of extrusion/measurement passes (`range(self.run_cont)` → M82 loop), and
-> **`high_low_temp_leveling`** = a probe-traversal-ORDER toggle (Y- vs X-major serpentine,
-> gated on bed `target_temp < 80`), NOT a leveling/regional gate. See `deliverables/prtouch_v3.md`
-> §10 (items 7, 10.1) + `scratch/transcriptions/workflow_findings_2026-05-28.md` §5d/Unknown#4.
-> **No static-reachable unknowns remain.**
+> **Current phase (2026-05-31):** prtouch_v3 RE is **static-complete** — the mainline
+> port is code-complete (`mainline_klipper/`), `bed_mesh_fall_comp.py` is corrected.
+> **`CUT_CONT`** = scalar int count of extrusion/measurement passes (`range(self.run_cont)`
+> → M82 loop), RESOLVED. **`high_low_temp_leveling`** — the decomp branch (L13090)
+> *constructs* a Y/X-major serpentine gated on bed `target_temp < 80` (FACT), but its
+> **runtime effect is UNOBSERVED**: the bench captured probe order = identical concentric
+> spiral True/False (cold+hot), and the function has no reorder + `probe_points` is read
+> before the branch — so the verdict was **downgraded RESOLVED → HYPOTHESIS** on
+> 2026-05-31 (was wrongly called a settled order-toggle). It is NOT two-temp and NOT the
+> regional gate. See `deliverables/prtouch_v3.md` §10 (items 7, 10.1),
+> `scratch/transcriptions/workflow_findings_2026-05-28.md` §5d→§5e/Unknown#4, and the
+> belief ledger `understanding/` (migration 0004). Remaining static residuals: the spiral
+> generator feeding `probe_points`, and whether the L13010 serpentine block is reached at all.
 >
 > The **course book** (`course/`, 6 leveled volumes / 72 chapters, Quarto) is drafted,
 > consistency-passed, and the two resolutions are propagated through all curricula. It now
@@ -32,9 +37,12 @@ Produce evidence-anchored writeups of Creality's proprietary firmware subsystems
 > fall_comp log capture during a real enclosed print). (2) **Course-book polish** — the
 > rendered output has some open issues the user flagged 2026-05-29 (not yet specified — ask).
 >
-> **Resume anchor:** this block + `deliverables/prtouch_v3.md` + `course/BUILD.md` are the
-> portable (in-git) state. Claude's per-machine `.claude/.../memory/` does NOT travel — on a
-> new machine, this file is what re-establishes context.
+> **Resume anchor:** this block + `understanding/STATE.md` (the belief HEAD + ledger) +
+> `deliverables/prtouch_v3.md` + `course/BUILD.md` are the portable (in-git) state. **Read
+> `understanding/STATE.md` first** for the current net belief per topic and the doc/course
+> consistency status; `understanding/SKILL.md` is the procedure for upgrading/downgrading a
+> belief and keeping the deliverable AND the course book in sync. Claude's per-machine
+> `.claude/.../memory/` does NOT travel — on a new machine, these files re-establish context.
 
 ## Workspace layout
 

@@ -227,6 +227,19 @@ algorithm — its *absences* (no second `set_mesh` near here, no `M190`) are evi
 > deliverable `prtouch_v3.md` §10 item 7. The reading-at-scale takeaway is unchanged: the
 > grep'd outline gave you the *position and kind* of this landmark for two greps, and that
 > was enough to refute the wrong story long before the orientation question was settled.
+>
+> **DOWNGRADE (2026-05-31):** the "probe-traversal-ORDER toggle" *verdict* in the 2026-05-29
+> note above has itself been downgraded — RESOLVED → **HYPOTHESIS**. The branch *read*
+> stands (it does construct a Y/X-major serpentine), but its **runtime effect is
+> UNOBSERVED**: the read-only bench had already captured probe *order* and it is an
+> identical concentric **spiral** (not a serpentine) True-vs-False at cold and hot, and a
+> static grep of the whole 32k-line function finds **no** reorder while `self.probe_points`
+> is read *before* this branch — so the serpentine this landmark constructs is not the order
+> actually probed. For this chapter the lesson is *reinforced*, not undermined: the
+> reading-at-scale technique (position + kind of a landmark from two greps) was sound at
+> every step; the over-claim happened one layer up, in the *verdict* attached to a clean
+> static read, not in the read. See PhD Ch. 12, deliverable §10 item 7, findings §5e, and
+> the belief ledger `understanding/migrations/0004`.
 
 ### 4.3 The outlier check — `probe_outlier_check` (L18608)
 

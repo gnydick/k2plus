@@ -598,6 +598,8 @@ byte-reproduce at all — fall back to ch.1 triangulation (and ch.7's bench A/B)
 > patience for a read you skipped. (Full verified mechanism + excerpt: PhD Ch. 12 §7a; see also
 > deliverable §10 item 7. The honest hold paid off: probe-order matched *neither* rejected
 > story, so any confident guess would have shipped a third fabrication.)
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 ---
 

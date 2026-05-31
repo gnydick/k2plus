@@ -18,6 +18,18 @@
 #   either — `regional_prtouch_switch` (default True) drives regional meshing.
 #   Whatever its decomp branch affects, it does not change the observable mesh.
 #
+# UPDATE 2026-05-29 → DOWNGRADED 2026-05-31 (branch re/highlow-order-reconcile):
+#   A deep read of the decomp branch (FUN_000ddc1c, if iVar3==0 @ L13090) found it
+#   *constructs* two serpentine raster orientations (Y-major; X-major when bed
+#   target_temp<80) — so for a while this was logged as a "probe-traversal-order
+#   toggle." That verdict is now WITHDRAWN. The bench had already captured probe
+#   ORDER, and it is an identical concentric *spiral* True-vs-False at cold AND hot
+#   (findings §5b/§5c) — never a serpentine. And a static grep of the full 32k-line
+#   function finds NO sort/reverse/spiral/distance reorder, while self.probe_points
+#   is read BEFORE the branch (L9267 < L13010). So the serpentine the branch builds
+#   is not the order actually probed; the flag's runtime effect remains UNOBSERVED
+#   (HYPOTHESIS), not resolved. See findings §5e + understanding/migrations/0004.
+#
 # WHAT IT IS NOT:
 #   NOT a two-temperature double-mesh. An earlier port here implemented that
 #   ("mesh cold + mesh hot + fold the delta") — the decomp REFUTED it: the

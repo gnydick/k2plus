@@ -789,11 +789,11 @@ running the firmware lineage covered by this RE.
    left UNDETERMINED. The real region-aware feature is in `regional_bed_mesh.py` (§10.6),
    gated on `regional_prtouch_switch` only. Findings doc §5a/§5c.
 
-   **RESOLVED 2026-05-29 (deep transcription of the branch, role now DETERMINED).**
-   A line-by-line read of both arms of the `if (iVar3 == 0)` at decomp L13090 settles
-   it: `high_low_temp_leveling` is **not a leveling gate and does not change which points
-   are probed** — it is a **probe-traversal-ORDER toggle** (serpentine raster
-   orientation). FALSE arm (`LAB_000e29a8`, py 1864/1866): **Y-major serpentine** — outer
+   **BRANCH READ 2026-05-29, then VERDICT DOWNGRADED 2026-05-31 (RESOLVED → HYPOTHESIS).**
+   A line-by-line read of both arms of the `if (iVar3 == 0)` at decomp L13090 shows the
+   branch **constructs** a serpentine raster: `high_low_temp_leveling` is **not a leveling
+   gate and does not change which points are probed** — within this branch it selects a
+   **probe-traversal-ORDER (serpentine raster orientation).** FALSE arm (`LAB_000e29a8`, py 1864/1866): **Y-major serpentine** — outer
    loop `range(start_y, end_y+1)` (L13254→`__Pyx_PyObject_Call(DAT_0015cc04=range,…)`),
    per-row `row % 2` (`FUN_0002d5b4(…,2)`, L13406) selects forward `range(start_x,end_x+1)`
    (L13831) vs reversed `range(end_x, start_x-1, -1)` (step `DAT_0015d11c`=PyLong(-1),
@@ -818,6 +818,22 @@ running the firmware lineage covered by this RE.
    can only matter via thermal-drift-during-probe, not point selection. Triangulated:
    agent transcription + my independent re-grep of L13090/15059/15141 + module-init
    constant `=80`. Findings doc Unknown high_low / §5d.
+
+   **DOWNGRADE 2026-05-31 (RESOLVED → HYPOTHESIS; branch `re/highlow-order-reconcile`).**
+   The branch read above stands; the *verdict that it is a live order toggle* is withdrawn.
+   Two facts: (1) the bench **already captured probe order** and it did not change — A/B/C/D
+   show an identical concentric **spiral** True vs False at cold AND hot (findings §5b/§5c,
+   L380/L400-402); `klippy_tail_E.txt` (flag True) is an 87-point spiral, not a serpentine.
+   §5d predicted X-major(cold,True) vs Y-major(False) — a *visible* difference — and the
+   bench saw none, falsifying it. (2) A static grep of the full 32,592-line `FUN_000ddc1c`
+   for `sort|reverse|spiral|hypot|sqrt|distance|argmin|nearest` returns **zero** — there is
+   no reorder that could turn the branch's boustrophedon serpentine into the observed
+   concentric spiral, and `self.probe_points` is read at L9267 (**before** the branch at
+   L13010). So the serpentine the branch builds is **not** the probed order in any of the 5
+   captures; the flag's runtime effect is **UNOBSERVED** (point set, z-values, and physical
+   probe order all flag-invariant). Role reverts to **HYPOTHESIS**. Open (static, not bench):
+   the spiral generator that feeds `probe_points`, and whether the L13010 serpentine block is
+   reached at all (regional-only?). See findings §5e + `understanding/migrations/0004_*`.
 
    **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
    the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,

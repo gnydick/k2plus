@@ -429,6 +429,8 @@ behavior never surfaces in the mesh under any reachable stimulus.
 > some reachable runtime input. This flag's branch changes only probe *visit order*, which
 > `klippy.log` never reports under any stimulus: no rung of the bench ladder could ever
 > have surfaced it. The bench verdict ("inert under every reachable stimulus") was **true
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
+>
 > and remains true** — it was the conclusion drawn *from* it ("therefore its role is out of
 > reach") that was provisional with respect to method. And note the payoff of refusing to
 > guess: the real role — probe *order* — matched **neither** rejected story (two-temp mesh,

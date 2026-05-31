@@ -385,6 +385,8 @@ after a self-refutation: kill the behavior, keep the record, downgrade the claim
 > *and* later closed. Full mechanism, the verified excerpt, and the "honest endpoint
 > reopens" lesson live in **PhD Ch. 12 §7a** (cross-linked, not duplicated here); see also
 > deliverable `prtouch_v3.md` §10 item 7.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 > **Where this sits in the volume's discipline.** Chapter 1 ranked a *single claim* across
 > the authority ladder and ended at `UNDETERMINED` when the supreme rungs disagreed; Chapters
