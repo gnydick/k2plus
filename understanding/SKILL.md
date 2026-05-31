@@ -34,11 +34,18 @@ Why this exists (the three failure modes it prevents):
 ```
 understanding/
 ├── SKILL.md                 # this file — the procedure
-├── STATE.md                 # HEAD: ledger table + current net belief per topic + consistency status
+├── STATE.md                 # HEAD dashboard — GENERATED from migrations/ (do not hand-edit)
 ├── CONTEXT.md               # portable operating memory (user, conventions, access, rules)
+├── gen_state.py             # regenerates STATE.md from the migration frontmatter + CLAIM
 └── migrations/
     └── NNNN_<topic>_<slug>.md   # one belief-change, monotonic 4-digit id, never edited after commit
 ```
+
+**The `migrations/NNNN_*.md` files are the single source of truth.** They are immutable
+(append-only; the only post-commit edit is a one-line `status:` flip when superseded), so each
+belief-change is one new, self-contained, diffable file — `git log -- understanding/migrations/`
+is the changelog. `STATE.md` is a **derived artifact** rebuilt by `gen_state.py`; never edit it
+by hand — edit the migration frontmatter/CLAIM and regenerate.
 
 **This directory IS the project's portable memory.** Claude's per-machine
 `.claude/.../memory/` does not travel across computers and is lost on compaction. On a fresh
@@ -104,7 +111,9 @@ single-source items HYPOTHESIS.
 5. **Propagate to the course (consistency step).** Run `course_grep` over `course/`; bring
    every hit to CLAIM (or add a forward-pointer if it's a deliberate historical receipt — see
    below). Update `affected_course` to match what you actually touched.
-6. **Update `STATE.md`** — ledger row + the topic's "current net belief" + consistency row.
+6. **Regenerate `STATE.md`** — run `py -3 understanding/gen_state.py` (it derives the ledger,
+   per-topic belief, and consistency from the migration files). Never hand-edit `STATE.md`; if
+   the dashboard looks wrong, fix the migration's frontmatter/CLAIM and regenerate.
 7. **Commit** with a message naming the migration id and the RESOLVED→/→HYPOTHESIS transition.
 8. **Land it (branch policy: stack or merge immediately).** When the effort is complete, merge
    it into `main` **right away** with `git merge --no-ff` (a grouped merge commit so the whole
@@ -114,8 +123,9 @@ single-source items HYPOTHESIS.
    `STATE.md` index. If a follow-up effort *depends* on one still in review, **stack** it
    (`git switch -c next off the open branch`) instead of branching off `main`. Net rule: every
    branch is either merged immediately on completion, or stacked on the branch it depends on —
-   never a third lingering-and-parallel state. (This policy is also why `STATE.md` can stay a
-   single hand-maintained index: nothing else edits it concurrently.)
+   never a third lingering-and-parallel state. (This policy also keeps `gen_state.py` trivial:
+   since efforts don't run concurrently, the regenerated `STATE.md` never collides — and even
+   if it did, it's a derived artifact you'd just rebuild, not merge.)
 
 ### To upgrade (apply / re-apply a belief)
 For a topic, the **latest `status: applied`** migration is truth. To verify a checkout is
@@ -125,7 +135,7 @@ entry matches it and that `course_grep` returns no un-annotated stale hits.
 ### To downgrade (revert a belief)
 Run the latest migration's **DOWN** section (or `git revert <its UP commit>`), set its
 `status: reverted`, restore the `supersedes` migration to `status: applied`, and re-run that
-prior migration's `course_grep` to re-sync the course. Update `STATE.md`.
+prior migration's `course_grep` to re-sync the course. Then regenerate (`py -3 understanding/gen_state.py`).
 
 ## Keeping the COURSE BOOK consistent (why `affected_course` + `course_grep` are mandatory)
 
