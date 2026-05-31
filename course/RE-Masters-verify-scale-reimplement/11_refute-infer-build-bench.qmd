@@ -744,6 +744,8 @@ point-set comparison can never reveal. (Verified excerpt and full mechanism: **R
 §7a**, cross-linked, not duplicated here; also deliverable `prtouch_v3.md` §10 item 7. Decomp:
 `evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c`.)
 
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
+
 > **LESSON 1 — a terminal verdict is provisional with respect to *method*, and refusing to
 > guess is what keeps the slot open for the real answer.** Re-read §9's argument: it never
 > claimed `high_low`'s effect was *unknowable*. It claimed the channels we had exhausted —

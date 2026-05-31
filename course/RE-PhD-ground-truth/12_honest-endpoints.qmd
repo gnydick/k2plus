@@ -566,6 +566,57 @@ taxonomy entry (Ch. 11 §6) is updated to record that this member **moved catego
 out of "role undetermined after experiments" and into "recovered by a method not yet
 applied." Category 4 membership, like every honest endpoint, is itself provisional.
 
+> **This `RESOLVED` was itself downgraded — see §7b.** Point 3 above ("the only thing the
+> flag can change is order, which a point-set comparison can never reveal") turned out to be
+> false: we *had* captured order. Read §7a as the historical snapshot of 2026-05-29; §7b is
+> the 2026-05-31 correction.
+
+## 7b. Postscript (2026-05-31): the reopened endpoint reopens *again*
+
+§7a is the best object lesson in this book *because it was itself over-claimed*, and saying
+so is the whole point of the chapter. The reader who pointed at §7a's confidence asked a
+two-word question — *"weren't those the same?"* — about the bench captures, and it collapsed
+the resolution.
+
+Two facts retire §7a's verdict (not its *read* — the branch genuinely constructs a serpentine):
+
+1. **We had already captured probe ORDER, and it did not change.** §7a point 3 asserted the
+   bench could "never reveal" visit order. But the A/B/C/D capture notes record the
+   per-probe order explicitly: an identical **concentric spiral**, true-vs-false, at cold
+   *and* hot — and `klippy_tail_E.txt` (flag true) is an 87-point spiral, not a serpentine of
+   *either* orientation. §7a even makes a falsifiable prediction (cold bed, flag true ⇒
+   X-major; flag false ⇒ Y-major — a *visible* difference). The bench shows identical order.
+   **Falsified by data we already had** — the §7a postscript reconciled the branch read
+   against the *grid*, and forgot to reconcile it against the *order* the same logs reported.
+2. **There is no reorder to hide it.** A grep of the full 32,592-line `FUN_000ddc1c` for
+   `sort|reverse|spiral|hypot|sqrt|distance|argmin|nearest` returns **zero**. A boustrophedon
+   serpentine cannot enumerate as concentric rings, and nothing re-sorts it; and
+   `self.probe_points` is read at L9267, *before* the branch at L13010. So the serpentine the
+   branch builds is **not** the order actually probed. Its runtime effect is **UNOBSERVED**.
+
+Endpoint: `RESOLVED` → **`HYPOTHESIS`** (branch-construction is FACT; the live effect is
+unobserved). The two residuals are now *static*, not bench: which generator produces the
+observed spiral that feeds `probe_points`, and whether the L13010 serpentine block is reached
+at all. **The bench cannot add anything — the order was already captured.**
+
+The lesson, sharper than §7a's:
+
+1. **A clean static read is not a confirmed runtime behavior.** §7a derived a real mechanism
+   from the binary and then *asserted it reaches the hardware* — a verdict-layer claim the
+   transcription alone does not license. Reading what code *constructs* ≠ knowing what *runs*.
+2. **Reconcile every resolution against the oracle — especially when the oracle data already
+   exists.** The refutation needed no new experiment; it needed us to re-read logs we had
+   captured weeks earlier against the *new* claim. The most dangerous moment is right after a
+   satisfying static "resolution," when you stop looking. §7a's own thesis — *endpoints are
+   provisional with respect to method* — applies to §7a.
+3. **Confidence grades are the safety rail.** Because the verdict was filed with provenance
+   (a branch read, no bench tie-in), downgrading it was a one-line frontmatter change in the
+   belief ledger, not an archaeology dig. See `understanding/migrations/0003`→`0004`,
+   findings §5e, deliverable §10 item 7. The taxonomy (Ch. 11 §6) sharpens this member from
+   bare "role undetermined" to **"constructed-in-binary but runtime-unobserved (HYPOTHESIS)"**
+   — strictly *more* known than §7's endpoint (we have the branch's construction), just not
+   the runtime confirmation §7a claimed.
+
 ---
 
 ## 8. The three frontiers, drawn

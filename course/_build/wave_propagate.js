@@ -12,12 +12,12 @@ const targets = [
   { f: 'course/RE-101-foundations/01_why-re-and-the-evidence-rule.md',            hl: 11, cc: 0, note: '' },
   { f: 'course/RE-101-foundations/06_read-the-readable-layer-first.md',           hl: 1,  cc: 0, note: '' },
   { f: 'course/RE-101-foundations/07_mapping-the-public-surface.md',              hl: 6,  cc: 0, note: '' },
-  { f: 'course/RE-101-foundations/10_diff-against-upstream.md',                   hl: 16, cc: 0, note: 'This chapter is where the two-temperature port MODEL originates (the diff against upstream). If it presents high_low as two-temp leveling or leaves its role open, add the resolution coda: the real role is a probe-ORDER toggle, and the two-temp reading was refuted long before (Ch references) — the order toggle is the truth.' },
+  { f: 'course/RE-101-foundations/10_diff-against-upstream.md',                   hl: 16, cc: 0, note: 'This chapter is where the two-temperature port MODEL originates (the diff against upstream). If it presents high_low as two-temp leveling or leaves its role open, add the coda: the two-temp reading was refuted long before (Ch references); the static read shows a probe-ORDER branch, but that order-toggle reading was itself DOWNGRADED 2026-05-31 to HYPOTHESIS (runtime effect unobserved; bench order is a flag-invariant spiral) — see understanding/migrations/0004.' },
   { f: 'course/RE-101-foundations/13_synthesis-the-first-contact-map.md',         hl: 1,  cc: 0, note: '' },
   { f: 'course/RE-201-static-analysis/11_triangulation-discipline.md',            hl: 0,  cc: 10, note: 'Uses CUT_CONT as the "HYPOTHESIS, 1 lane, no second source" device (R5 nodes are in a MERMAID block — DO NOT edit the diagram). Add a prose coda applying LESSON 2: a second independent lane existed INSIDE the decomp (the consumption sites); semantics later CONFIRMED. Keep the original 1-lane grading as the correct snapshot of what was known then.' },
   { f: 'course/RE-301-compiled-protections/03_name-recovery.md',                  hl: 1,  cc: 0, note: 'Likely incidental (gold exemplar). Edit ONLY if it asserts an open high_low verdict; else make no change.' },
   { f: 'course/RE-301-compiled-protections/08_reloc-walk-when-ghidra-fails.md',   hl: 0,  cc: 1, note: 'The CUT_CONT mention is a TSV strtab row (verbatim evidence) — almost certainly leave unchanged. Edit only if prose asserts an open verdict.' },
-  { f: 'course/RE-301-compiled-protections/10_verifying-the-recovered-map.md',    hl: 14, cc: 0, note: 'Discusses the UNDETERMINED terminology. Add a coda noting high_low later RESOLVED (LESSON 1: UNDETERMINED is provisional w.r.t. method).' },
+  { f: 'course/RE-301-compiled-protections/10_verifying-the-recovered-map.md',    hl: 14, cc: 0, note: 'Discusses the UNDETERMINED terminology. Add a coda noting high_low was later read as a probe-ORDER branch (LESSON 1: UNDETERMINED is provisional w.r.t. method) — but that order-toggle reading was DOWNGRADED 2026-05-31 to HYPOTHESIS (runtime effect unobserved); see understanding/migrations/0004.' },
   { f: 'course/RE-401-reading-at-scale/01_orienting-in-a-giant.md',               hl: 0,  cc: 1, note: 'CUT_CONT mention is likely the gcmd.get_int landmark (incidental). Edit only if it asserts an open semantic verdict.' },
   { f: 'course/RE-401-reading-at-scale/02_strings-as-table-of-contents.md',       hl: 10, cc: 0, note: '' },
   { f: 'course/RE-401-reading-at-scale/03_ordered-call-graph.md',                 hl: 11, cc: 0, note: '' },
@@ -28,12 +28,12 @@ const targets = [
   { f: 'course/RE-Masters-verify-scale-reimplement/05_megafunction-work-units.md',hl: 1,  cc: 14, note: 'Reads the run_cont slice (L1003-1158). If it asks "what exactly is CUT_CONT used for?" and leaves it open, add the answer (pass count) + LESSON 2 as prose; keep the worked excerpts.' },
   { f: 'course/RE-Masters-verify-scale-reimplement/06_harvest-reproduce.md',      hl: 4,  cc: 0, note: '' },
   { f: 'course/RE-Masters-verify-scale-reimplement/09_documenting-divergence.md', hl: 1,  cc: 3, note: 'Contains the MISREAD near L222-223 inside a divergence-doc comment ("CUT_CONT ... down_cnt = len(run_cont)-1"). Correct the exact string IN PLACE — this is a sanctioned factual fix even though it is inside a fenced comment; it does NOT change the count of ``` fence lines. Replace the bounding-the-continue/cut-iteration phrasing with: pass count (number of extrusion/measurement passes).' },
-  { f: 'course/RE-Masters-verify-scale-reimplement/11_refute-infer-build-bench.md',hl: 58, cc: 1, note: 'THE high_low chapter in Masters (refute -> infer -> refute -> undetermined). PRIMARY home alongside PhD Ch.12 §7a. Add a prominent resolution coda: probe-ORDER toggle (mechanism), and LESSON 1 in full — the refute/infer/refute/undetermined arc was correct, and the eventual resolution by deeper transcription VINDICATES the refusal to guess (real role matched NEITHER rejected story). Do not alter the existing arc narrative or any fenced excerpt.' },
+  { f: 'course/RE-Masters-verify-scale-reimplement/11_refute-infer-build-bench.md',hl: 58, cc: 1, note: 'THE high_low chapter in Masters (refute -> infer -> refute -> undetermined). PRIMARY home alongside PhD Ch.12 §7a. Add a prominent coda: deeper transcription found a probe-ORDER branch (mechanism), and LESSON 1 in full — the refute/infer/refute/undetermined arc was correct. But note the order-toggle reading was itself DOWNGRADED 2026-05-31 to HYPOTHESIS (the branch constructs a serpentine but its runtime effect is unobserved; bench order is a flag-invariant spiral, no reorder) — see understanding/migrations/0004; the arc stays open. Do not alter the existing arc narrative or any fenced excerpt.' },
   { f: 'course/RE-Masters-verify-scale-reimplement/12_self-review-standard.md',   hl: 1,  cc: 19, note: 'Has "Unknown #4 — CUT_CONT — status unchanged" (~L281) and "we re-examined CUT_CONT, found no new source, kept it PARTIALLY RESOLVED" (~L292). Update with a coda: a later pass DID find a new lane (consumption sites, LESSON 2) and promoted it; the re-grade discipline ("grade moves only on new independent evidence") is INTACT — the consumption sites ARE new independent evidence. Apply the CORRECTION if the misread appears.' },
-  { f: 'course/RE-PhD-ground-truth/01_authority-ladder.md',                       hl: 30, cc: 0, note: 'Ranks high_low\'s arc on the authority ladder. Add a coda: the ladder verdict (UNDETERMINED) was later RESOLVED by returning to the supreme static source (decomp) and reading the branch exhaustively — LESSON 1.' },
+  { f: 'course/RE-PhD-ground-truth/01_authority-ladder.md',                       hl: 30, cc: 0, note: 'Ranks high_low\'s arc on the authority ladder. Add a coda: returning to the supreme static source (decomp) and reading the branch exhaustively surfaced a probe-ORDER branch — LESSON 1 — but that reading was DOWNGRADED 2026-05-31 to HYPOTHESIS (runtime effect unobserved; bench order is a flag-invariant spiral), so the ladder verdict stays short of RESOLVED; see understanding/migrations/0004.' },
   { f: 'course/RE-PhD-ground-truth/02_isolating-one-variable.md',                 hl: 14, cc: 0, note: '' },
   { f: 'course/RE-PhD-ground-truth/03_reading-the-dependent-variable.md',         hl: 1,  cc: 0, note: '' },
-  { f: 'course/RE-PhD-ground-truth/04_refuting-your-own-story.md',                hl: 20, cc: 0, note: 'The refutation chapter. Add a coda: refuting two-temp and the gate did NOT mean the role was unknowable; LESSON 1; the truth (order toggle) was found later by deeper static reading.' },
+  { f: 'course/RE-PhD-ground-truth/04_refuting-your-own-story.md',                hl: 20, cc: 0, note: 'The refutation chapter. Add a coda: refuting two-temp and the gate did NOT mean the role was unknowable; LESSON 1; deeper static reading later surfaced a probe-ORDER branch — though that order-toggle reading was itself DOWNGRADED 2026-05-31 to HYPOTHESIS (runtime effect unobserved; bench order is a flag-invariant spiral), see understanding/migrations/0004.' },
   { f: 'course/RE-PhD-ground-truth/05_bounding-after-refutation.md',              hl: 15, cc: 0, note: 'The bounding chapter. PRIMARY for LESSON 1: bounding-after-refutation produced UNDETERMINED, which a later exhaustive transcription resolved — so a bound is a floor, not a tombstone. Add the resolution coda.' },
   { f: 'course/RE-PhD-ground-truth/06_escalating-the-stimulus.md',                hl: 11, cc: 0, note: 'Bench stimulus escalation ended inert. Add a coda: escalating the bench stimulus was the right move but the FINAL resolution came from a different channel entirely (static transcription) — LESSON 1, the channel you have not exhausted may not be the one you were escalating.' },
   { f: 'course/RE-PhD-ground-truth/08_one-field-overturns-an-algorithm.md',       hl: 1,  cc: 0, note: 'Edit only if it asserts an open high_low verdict; else no change.' },
@@ -42,9 +42,10 @@ const targets = [
 
 const FACTS = `
 === VERIFIED FACTS — high_low_temp_leveling (use ONLY these; do not invent more) ===
-RESOLVED 2026-05-29 (was UNDETERMINED). It is a probe-traversal-ORDER toggle in
-cmd_BED_MESH_CALIBRATE (FUN_000ddc1c). It does NOT gate leveling and does NOT change which
-points are probed.
+DOWNGRADED 2026-05-31 to HYPOTHESIS: the branch constructs a serpentine order but its runtime
+effect is unobserved (bench order is a flag-invariant spiral; no reorder). See
+understanding/migrations/0004. It does NOT gate leveling and does NOT change which points are
+probed. What the static read DOES show (the branch as constructed, not its proven runtime role):
   - FALSE arm (LAB_000e29a8): Y-major serpentine. outer range(start_y, end_y+1) (L13254);
     row % 2 (L13406) picks forward range(start_x, end_x+1) (L13831) vs reversed
     range(end_x, start_x-1, -1) with step DAT_0015d11c = PyLong(-1) (L13642).
@@ -56,7 +57,8 @@ points are probed.
   - %2 is a direction-parity test, NOT an N>1 stride.
   - Why every bench A/B saw nothing: a serpentine and its transpose visit the SAME (x,y) set,
     so the grid and the regional snap are invariant to the flag; hot legs literally run the
-    false code. The only thing the flag changes is probe VISIT ORDER.
+    false code. The constructed branch differs only in probe VISIT ORDER -- but even that order
+    change is UNOBSERVED at runtime (bench-captured order is a flag-invariant spiral, no reorder).
   Decomp file: evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c
   Canonical writeups: deliverable prtouch_v3.md §10 item 7; findings_2026-05-28.md §5d;
   canonical COURSE home (cross-link to it, do NOT duplicate its excerpt): PhD Ch.12 §7a.
@@ -84,8 +86,11 @@ LESSON 1 (provisional endpoints): a terminal verdict (UNDETERMINED, "out of reac
 ceiling) is provisional WITH RESPECT TO METHOD — it states what the channels you exhausted cannot
 show, not that the truth is unknowable. Revisit it when you gain a new tool, a new rule, or the
 patience for a read you skipped. And marking it honestly (refusing to guess) is what keeps the
-slot open for the real answer: high_low's true role (probe ORDER) matched NEITHER rejected story
-(two-temp mesh; regional gate), so any confident guess would have been a third fabrication.
+slot open for the real answer: the static read surfaced a probe-ORDER branch that matched NEITHER
+rejected story (two-temp mesh; regional gate), so any confident guess would have been a third
+fabrication. (And the slot stays open: that probe-ORDER reading was itself DOWNGRADED 2026-05-31
+to HYPOTHESIS -- runtime effect unobserved, bench order a flag-invariant spiral; see
+understanding/migrations/0004 -- the lesson recursing on itself.)
 LESSON 2 (count your lanes): "no second source" is itself a claim you must keep testing. A value's
 CONSUMPTION site (here: range(run_cont), the M82 loop, the run_cnt=%d report, the division) is an
 INDEPENDENT triangulation lane from its DEFINITION site (the gcmd.get_int relay) — even when both

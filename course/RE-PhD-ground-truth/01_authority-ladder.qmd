@@ -389,6 +389,8 @@ PhD-grade writeup reports exactly that, and no more.
 > legs literally execute the false code. The branch was never mute *to the binary*; it was
 > mute to the *mesh observable* the experiment rung reads.
 >
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
+>
 > **The lesson this sharpens (LESSON 1 — provisional endpoints).** A terminal verdict is
 > provisional *with respect to method*: `UNDETERMINED` named what the climbed rungs could
 > not show, not a truth beyond reach. Revisit it when you gain a new tool, a new rule, or

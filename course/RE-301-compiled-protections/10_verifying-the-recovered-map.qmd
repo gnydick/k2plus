@@ -529,6 +529,8 @@ on *behavior* ("the branch fires and is observable").
 > *third* fabrication. The `UNDETERMINED` was the placeholder that kept the slot empty until the
 > real answer could land in it — which is the whole point of refusing to guess, not a failure
 > of it.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 ---
 

@@ -486,6 +486,8 @@ overturns its positive half.
 > **PhD Ch. 12 §7a**; transcription in deliverable `prtouch_v3.md` §10 item 7. Cross-link
 > there — do not re-derive it here.
 >
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
+>
 > This does not retract §8's thesis; it is the cleanest possible proof of it. A terminal
 > verdict like `UNDETERMINED` is provisional *with respect to method* — it states what the
 > channels you exhausted cannot show, not that the truth is unknowable. The bench A/B and the

@@ -301,6 +301,8 @@ direction of the gate* and nothing more. That is exactly the right amount of con
 > story, we left the slot open for the *correct* answer (order), which matched neither the
 > two-temp story nor the gate story. A confident guess here would have been a third
 > fabrication.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 ---
 

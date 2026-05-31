@@ -432,6 +432,18 @@ elisions; the full passage names the config cluster and the decomp arithmetic):
   `BED_MESH_CALIBRATE`, and diff the probed point set/order in klippy.log.
 ```
 
+> **Where this arc ended (forward-pointer, 2026-05-31):** the "probe-region/leveling MODE"
+> verdict in the receipt above was *also* superseded. The bench A/B it asks for was run
+> (cold + hot + a print) and showed **no** observable effect; a later deep read named the
+> branch a probe-traversal-order toggle and briefly called it `RESOLVED`; then that verdict
+> was **downgraded** when the captured probe order proved invariant (a spiral, not a
+> serpentine) and the function showed no reorder. Final endpoint: **HYPOTHESIS — the branch
+> *constructs* an order, but its runtime effect is unobserved.** The full arc is PhD Ch. 12
+> §7a→§7b; the reversible record is `understanding/migrations/0001`→`0004`. For *this*
+> chapter the receipt stands as written: it is the moment the wrong model was refuted, and
+> the discipline it teaches (don't substitute a tidy story) is exactly what kept every later
+> over-claim recoverable.
+
 This is the disciplined recovery. After refuting the wrong model, the author does **not**
 substitute a new tidy story. Instead the feature is re-bounded with *two* independent
 sources — the shipped config (where the flag lives, what it defaults to, what it sits

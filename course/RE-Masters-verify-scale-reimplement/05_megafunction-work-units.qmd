@@ -572,7 +572,7 @@ Four names, four hits, one each — so "line number → step" is unambiguous. Th
 | L6613  | `self.isCalibrateFlg = True` (begin) |
 | L8079  | `bed_mesh.set_mesh(...)` (clear/init) |
 | L11489 | `get_regional_cal_data(...)` (nested local — regional-area filter) |
-| L13010 | `self.high_low_temp_leveling` branch (two-temp logic; `chamber_temp`/`start_print_temp`) |
+| L13010 | `self.high_low_temp_leveling` branch (mode-flag read; runtime role unobserved — HYPOTHESIS, see `understanding/migrations/0004`) |
 | L14692, L16719 | `probe_abnormal_retry(...)` (nested local — bad-point reprobe during grid) |
 | L18608 | `self.probe_outlier_check(...)` (mesh outlier detect + reprobe) |
 | L18990 | `[BED_MESH_FALL_COMP] self.heater_bed.target_temp is %s` log |

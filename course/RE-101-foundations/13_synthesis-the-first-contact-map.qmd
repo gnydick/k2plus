@@ -376,7 +376,7 @@ direct `FUN_` calls — only the nested-local closures call directly.
 | L6613  | `self.isCalibrateFlg = True` (begin) |
 | L8079  | `bed_mesh.set_mesh(...)` (clear/init) |
 | L11489 | `get_regional_cal_data(...)` (nested local — regional-area filter) |
-| L13010 | `self.high_low_temp_leveling` branch (two-temp logic; `chamber_temp`/`start_print_temp`) |
+| L13010 | `self.high_low_temp_leveling` branch (mode-flag read; runtime role unobserved — HYPOTHESIS, see `understanding/migrations/0004`) |
 | L14692, L16719 | `probe_abnormal_retry(...)` (nested local — bad-point reprobe during grid) |
 | L18608 | `self.probe_outlier_check(...)` (mesh outlier detect + reprobe) |
 | L18990 | `[BED_MESH_FALL_COMP] self.heater_bed.target_temp is %s` log |
@@ -440,6 +440,8 @@ the map's question. Several landmarks tie it back to the first-contact map exact
 > a transcribed landmark inherits the confidence of its source, and an `INFERRED`-grade
 > entry stays revisable — a terminal-looking gloss is provisional with respect to the read
 > you have not yet done.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 The lesson of this landmark: the value of a good first-contact map is measured by how
 *directly* a later pass can execute it. "Go reverse `BED_MESH_CALIBRATE` (overrides

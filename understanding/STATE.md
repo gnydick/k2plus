@@ -58,12 +58,24 @@ the deliverable as their HEAD. (See CLAUDE.md "Current phase" for the portable o
 A topic is *consistent* when every load-bearing statement of its belief matches the latest
 applied migration's CLAIM, and every deliberate historical receipt carries a forward-pointer.
 
-| topic | deliverable | findings | port header | course (load-bearing) | course (receipts) | verified |
-|-------|-------------|----------|-------------|----------------------|-------------------|----------|
-| high_low_temp_leveling | §10 item 7 ✓ (0004) | §5d flagged + §5e ✓ | shim header ✓ | RE-401/02 §4.2, RE-401/03 — updated to 0004 | RE-101/01, CURRICULUM, PhD honest-endpoints — forward-pointer to 0004 | 2026-05-31 |
+| topic | deliverable | findings | port header | course | verified |
+|-------|-------------|----------|-------------|--------|----------|
+| high_low_temp_leveling | §10 item 7 ✓ (0004) | §5d banner + §5e ✓ | shim header ✓ | **all 22 chapters consistent** ✓ | 2026-05-31 |
 
-`course_grep` for high_low staleness (run over `course/`; every hit must match 0004 or carry a
-forward-pointer):
+high_low course coverage (every order-toggle assertion carries a dated downgrade footnote, or
+— for the canonical narrative PhD Ch.12 §7a — is followed by the §7b downgrade section):
+- **Anchor / authored notes:** RE-401/02 §4.2, RE-401/03 (×2 + diagram + table gloss),
+  RE-101/01 (receipt forward-pointer), RE-PhD/11 §6 (×2), RE-PhD/12 §7b (full downgrade section),
+  CURRICULUM (arc line).
+- **Fanned-out footnotes (uniform template):** RE-PhD/01,02,03,04,05,06,07; RE-101/10 (×3),
+  RE-101/13 (+table gloss); RE-Masters/05 (table gloss),06,11; RE-301/10.
+- **Build animation data:** `course/_build/wave_propagate.js` (high_low FACTS/LESSON/notes
+  reworded; the `:67` "RESOLVED 2026-05-29" line there is **CUT_CONT**, correctly unchanged).
+- Stale `two-temp logic` table glosses → all replaced; the lone remaining textual mention
+  (RE-101/13:428) is a *quoted historical reference* to the old gloss, intentionally kept.
+
+`course_grep` to re-verify staleness (every order-toggle hit must have a `2026-05-31` /
+`§7b` / `Downgraded` / `Refined` note within ~30 lines below; no live `two-temp logic` glosses):
 
 ```
 rg -n 'probe-traversal-ORDER toggle|X-major.*when (false|False)|two-temp(erature)? (path|branch|logic)' course/

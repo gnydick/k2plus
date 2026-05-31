@@ -118,6 +118,13 @@ is mandatory and non-empty unless the subsystem is genuinely fully mapped:
   re-inferred (gate) → **refuted again** → undetermined. Sometimes the truthful endpoint
   isn't "here's what it does" — it's "here is exactly what it is *not*, and the evidence
   for each." A confident wrong answer would have been worse than this honest one.
+  > **Refined (2026-05-31):** the arc then ran two more beats — a deep branch read named it
+  > a probe-traversal-order toggle (briefly filed `RESOLVED`, Ch. 12 §7a), which was then
+  > **downgraded** (Ch. 12 §7b) when the already-captured probe order proved flag-invariant
+  > (a spiral, not a serpentine) and the function showed no reorder. The honest category
+  > sharpens from bare "role undetermined" to **"constructed-in-binary but runtime-unobserved
+  > (HYPOTHESIS)"** — we now know *what the branch builds*, just not that it ever drives the
+  > probe. Reversible record: `understanding/migrations/0004`.
 - **Located but not yet transcribed** — *(emptied this round; the methodtable→pf
   technique above closes these on demand once you have the project loaded.)*
 - **Out of static reach** — absolute flash load addresses for the MCU image; other
@@ -458,6 +465,8 @@ honest residual names both, and stops.
 >    *third* wrong answer. The honest endpoint was the placeholder that kept the slot open
 >    for the truth. An entry can leave this bucket; that is a feature of the taxonomy, not a
 >    defeat of it.
+>
+> **Downgraded (2026-05-31):** this "probe-traversal-order toggle" verdict was later downgraded RESOLVED → HYPOTHESIS — the branch *constructs* the serpentine, but its runtime effect is **unobserved** (the bench-captured probe order is an identical concentric spiral, not a serpentine, true-vs-false at cold and hot; the function has no reorder; and `probe_points` is read before the branch). See PhD Ch. 12 §7b, findings §5e, and `understanding/migrations/0004`.
 
 ---
 
