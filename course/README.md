@@ -1,13 +1,11 @@
 # Reverse-Engineering a Printer's Firmware Subsystem — Zero to Hero
 
-> **▶ Read [`CURRICULUM.md`](CURRICULUM.md) first.** The book is being rebuilt from a
-> casual flat draft into a rigorous **leveled textbook** — six volumes (RE 101 → PhD)
-> with a strict depth contract (real decompiled excerpts, exact tool output, diagrams,
-> and a *recreate-it-on-any-target* recipe per chapter; no hand-waving). The exemplar
-> at the new bar is
-> [`RE-301-compiled-protections/03_name-recovery.md`](RE-301-compiled-protections/03_name-recovery.md).
-> The numbered chapters `00`–`13` below are the original draft, now serving as **source
-> notes** being rewritten into the volumes.
+> **▶ Read [`CURRICULUM.qmd`](CURRICULUM.qmd) first.** The book is a rigorous **leveled
+> textbook** — six volumes (RE 101 → PhD) with a strict depth contract (real decompiled
+> excerpts, exact tool output, diagrams, and a *recreate-it-on-any-target* recipe per
+> chapter; no hand-waving). The original casual flat draft (numbered chapters `00`–`13`)
+> has been **fully superseded by the volumes and removed** — recover it from git history
+> if ever needed.
 
 A hands-on course built from a real project: reverse-engineering the Creality
 K2 Plus's **prtouch_v3** load-cell bed-probe subsystem, and re-implementing it on
@@ -54,22 +52,19 @@ experience — we build all of that up from zero.
 | Bench-validation plan + results | `deliverables/bench_validation_plan.md` |
 | Raw evidence (decomps, dumps) | `evidence/` (large dumps are gitignored but regeneratable) |
 
-## Chapters
+## Structure — six leveled volumes
 
-0. [The mindset: what RE is and how to not fool yourself](00_mindset.md)
-1. [The target and the goal](01_target_and_goal.md)
-2. [Getting the artifacts: from firmware blob to readable files](02_getting_artifacts.md)
-3. [Always read the host side first (Python)](03_python_host_side.md)
-4. [The MCU side: the Klipper dictionary and the CS1237 protocol](04_mcu_and_cs1237.md)
-5. [The wall: Cython `.so` and why you can't just decompile it](05_cython_so.md)
-6. [Driving Ghidra headlessly](06_ghidra_headless.md)
-7. [Recovering names from a stripped binary (`.rel.dyn`)](07_name_recovery.md)
-8. [Resolving PLT thunks and Cython helpers with the CPython source](08_thunks_and_helpers.md)
-9. [Reading 30,000-line functions](09_giant_functions.md)
-10. [Scaling with multi-agent extraction + adversarial verification](10_multiagent.md)
-11. [Re-implementing on stock Klipper](11_the_port.md)
-12. [Validating against live hardware (read-only)](12_bench_validation.md)
-13. [Deep transcription and the limits of static RE](13_deep_transcription_limits.md)
+The book is organized as six progressive volumes (full chapter list, plus the
+prerequisite/skill *threads*, in [`CURRICULUM.qmd`](CURRICULUM.qmd)):
+
+- **RE 101 — Foundations & First Contact** → `RE-101-foundations/`
+- **RE 201 — Static Analysis & Interfaces** → `RE-201-static-analysis/`
+- **RE 301 — Defeating Compiled Protections** → `RE-301-compiled-protections/`
+- **RE 401 — Reading Real Code at Scale** → `RE-401-reading-at-scale/`
+- **RE Masters — Verify, Scale, Re-implement** → `RE-Masters-verify-scale-reimplement/`
+- **RE PhD — Ground Truth & the Limits** → `RE-PhD-ground-truth/`
+
+Build the book (HTML / PDF / EPUB) with `quarto render course` — see [`BUILD.md`](BUILD.md).
 
 > **Status:** this book is written *as the project proceeds*. It is updated after
 > every operation. Chapters near the end grow as new RE is done.
