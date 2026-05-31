@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 11.
+Last updated: 2026-05-31 (max migration date). Migrations: 12.
 
 ---
 
@@ -30,6 +30,7 @@ Last updated: 2026-05-31 (max migration date). Migrations: 11.
 | 0009 | bed_plane_anchoring | Print-leveling anchoring = sparse reference-plane probing (v3 evolution of v1 probe_ready/rdy_pos) | superseded | phase structure + geometry = FACT (oracle, reproducible); mechanism/purpose = FACT-by-ancestry (readable v1 probe_ready/get_best_rdy_z) + v3 strings; exact v3 edge-coordinate driver = partially located (HYPOTHESIS for the back strip's identity) | re/print-anchoring | 2026-05-31 |
 | 0010 | bed_plane_anchoring | Back strip reclassified — it's the nozzle-clean probe (prth_clr_probe_pos:150,355), NOT anchoring | superseded | back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS | re/anchoring-backstrip | 2026-05-31 |
 | 0011 | bed_plane_anchoring | Center×6 resolved — it's the precise load-cell G28-Z home (prec_get_zeor_z / NEXT_HOMEZ_NACCU); anchoring behaviorally closed | **applied** | center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains | re/anchoring-center-id | 2026-05-31 |
+| 0012 | bed_mesh_fall_comp | fall_comp_diagonal rotate-back direction RESOLVED statically (CCW-forward k=1 / CW-back k=-1) — caught + fixed a reversed-vector port bug | **applied** | rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only | re/fall-comp-rot90 | 2026-05-31 |
 
 ---
 
@@ -83,6 +84,27 @@ not transcribed — same "no behavioral value over the oracle" floor as high_low
 - chain: 0009(superseded) → 0010(superseded) → 0011(applied)
 - course_grep: `center.?6 identity|center×6 identity|prec_get_zeor_z.*HYPOTHESIS|G28-Z home, HYPOTHESIS`
 
+### bed_mesh_fall_comp — rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only (latest applied: 0012)
+
+Creality's `bed_mesh_fall_comp_diagonal` (`FUN_000516f0`) rotates **forward with `np.rot90(z)` =
+k=1 / CCW** (L248 `GetAttrStr rot90`, L257 `PyTuple_New(1)` = positional-only 1-arg call) and
+rotates **back with `np.rot90(result, k=-1)` = CW** (L1030 `rot90`, L1050-1051
+`PyDict_SetItem("k", DAT_0015d11c)`, `DAT_0015d11c = PyLong(-1)`), with a per-column constant add
+in between. **This was the open "rotate-back direction validated-pending-bench" residual — now
+static-confirmed (FACT), no bench needed for the direction.**
+
+**It also caught a port bug.** `mainline_klipper/.../bed_mesh_fall_comp.py` had `_apply_diagonal`
+rotating the **wrong handedness**: forward `_rot90` (CW) + back `_rot270` (CCW) — the mirror of
+Creality. On a 2x2 that reverses the comp vector (Creality adds `fit[i]` to row `i`; the old port
+added `fit[N-1-i]`). Since the port's `_rot270` == `np.rot90` default (CCW) and `_rot90` ==
+`np.rot90(k=-1)` (CW), the fix is to **swap them**: `_apply_diagonal` now does `rotated =
+_rot270(probed)` (CCW forward) and `return _rot90(rotated)` (CW back) — bit-matching Creality
+(re-verified on the 2x2). The per-column add was already correct; with the corrected rotation it
+reproduces Creality exactly, so the **"per-column index" half of the old residual is subsumed**.
+
+- chain: 0012(applied)
+- course_grep: `validated-pending-bench|rotate-back direction.*bench|rot90-back`
+
 ---
 
 ## Documentation consistency (derived from each topic's HEAD migration)
@@ -102,6 +124,14 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - scratch/transcriptions/workflow_findings_2026-05-28.md §5l
 - **course:**
   - course/RE-Masters-verify-scale-reimplement/10_orchestrator-order.qmd — center-datum note updated (it's the precise G28-Z home)
+
+### bed_mesh_fall_comp — as of migration 0012 (2026-05-31)
+- **docs:**
+  - mainline_klipper/klippy/extras/bed_mesh_fall_comp.py — `_apply_diagonal` fixed (forward _rot270 / back _rot90)
+  - deliverables/prtouch_v3.md §10.9 (port-divergence) — rotate-back direction resolved + bug fixed
+  - scratch/transcriptions/workflow_findings_2026-05-28.md §5m + the port-divergence table row
+- **course:**
+  - course/RE-Masters-verify-scale-reimplement/09_documenting-divergence.qmd — note the divergence is now resolved + the reversed-vector bug caught statically
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

@@ -105,6 +105,18 @@ Read the schema as a contract — every field is doing a job:
   - **`critical`** — the difference makes the port produce a *wrong* result, or fail to
     meet the subsystem's contract. A critical divergence is a **bug**, and the record
     exists to force it onto someone's fix list — or to get FIXED before merge.
+
+    > **Worked example (2026-05-31, migration 0012).** `bed_mesh_fall_comp._apply_diagonal`
+    > carried a divergence graded *validated-pending-bench*: "rotate-back direction unconfirmed."
+    > The honest record named the settling experiment (a bench print log). But the *cheaper*
+    > settle turned out to be static: reading both `np.rot90` call sites in `FUN_000516f0` showed
+    > forward `k=1` (CCW, a 1-arg call) and back `k=-1` (CW, `PyDict_SetItem("k", -1)`). The port
+    > had the **opposite handedness** — which a 2×2 check showed *reverses the comp vector*. That
+    > promoted the divergence from `validated-pending-bench` to **`critical` (a real bug)** and it
+    > was fixed (swap `_rot90`↔`_rot270`). Two lessons: (1) the divergence *record* is what kept
+    > the bug visible until it could be settled; (2) "pending-bench" is an upper bound on effort,
+    > not a verdict — a deeper read of the *supreme authority* (the binary) can settle it sooner,
+    > and catch a bug the bench would only have surfaced later.
 - **`recommended_fixes`** — what you'd change to close the divergence (often: "switch to
   the global-statistic criterion and wire the `err_vari`/`err_dead` config keys").
 
