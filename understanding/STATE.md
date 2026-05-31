@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 7.
+Last updated: 2026-05-31 (max migration date). Migrations: 8.
 
 ---
 
@@ -25,41 +25,38 @@ Last updated: 2026-05-31 (max migration date). Migrations: 7.
 | 0004 | high_low_temp_leveling | Verdict downgraded → UNOBSERVED/HYPOTHESIS (branch read stands) | superseded | branch-construction = FACT; runtime effect = HYPOTHESIS (UNOBSERVED) | re/highlow-order-reconcile | 2026-05-31 |
 | 0005 | high_low_temp_leveling | Probe order == helper list order; the spiral is an in-.so reorder (residual A narrowed) | superseded | new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) | re/highlow-residuals | 2026-05-31 |
 | 0006 | high_low_temp_leveling | Residual B closed — the high_low block is reached unconditionally, NOT regional-gated | superseded | dominator/CFG facts = FACT (first-party Ghidra structural analysis); the "evaluated-but-inert" synthesis = HYPOTHESIS (unchanged from 0004/0005, runtime effect still unobserved) | re/highlow-residual-B | 2026-05-31 |
-| 0007 | high_low_temp_leveling | Residual A resolved — the center-out spiral is the wrapper's probe-grid VISIT order, not a list reorder | **applied** | location + mechanism-class = FACT (wiring strings + call-site map + readable probe.py + empirical order, all triangulated by elimination); the exact center-out index formula = OPEN sub-residual (not transcribed) | re/highlow-residual-A | 2026-05-31 |
+| 0007 | high_low_temp_leveling | Residual A resolved — the center-out spiral is the wrapper's probe-grid VISIT order, not a list reorder | superseded | location + mechanism-class = FACT (wiring strings + call-site map + readable probe.py + empirical order, all triangulated by elimination); the exact center-out index formula = OPEN sub-residual (not transcribed) | re/highlow-residual-A | 2026-05-31 |
+| 0008 | high_low_temp_leveling | Sub-residual A′ closed — probe order is center-out concentric square rings (oracle-exact); high_low thread fully closed | **applied** | algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle) | re/highlow-residual-A-prime | 2026-05-31 |
 
 ---
 
 ## Current net belief, per topic
 
-### high_low_temp_leveling — location + mechanism-class = FACT (wiring strings + call-site map + readable probe.py + empirical order, all triangulated by elimination); the exact center-out index formula = OPEN sub-residual (not transcribed) (latest applied: 0007)
+### high_low_temp_leveling — algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle) (latest applied: 0008)
 
-**Residual A is resolved — and "spiral reorder" was the wrong frame.** There is no list
-reorder. The observed center-out spiral is the wrapper's **own probe-grid VISIT order**:
-`cmd_BED_MESH_CALIBRATE` (`FUN_000ddc1c`) reads the grid points via `bmc.probe_helper`
-(`probe_points`, decomp L6030 — the Y-major serpentine list `bed_mesh._generate_points`
-built) and visits them in a **center-out sequence** (inline index arithmetic in its probe
-loop), driving the per-point `run_probe` (probe.py `_probe` — the `"probe at"` emitter +
-axis_twist comp) through its nested locals `cal_bst_probe_z` / `probe_abnormal_retry`
-(`FUN_0005e430`). It does **not** use `ProbePointsHelper.start_probe`/`_move_next`, and it
-does **not** reorder any list. Triangulated by elimination + wiring:
-- empirical: standalone Run A starts at center (175,175) and spirals out;
-- the `.so` never writes `probe_points`/`points` (no `SetAttrStr`), so nothing rewrites the list;
-- the `.so` has `run_probe`/`bmc`/`probe_helper`/`bed_mesh` but **no** `start_probe`/
-  `update_probe_points`/`ProbePointsHelper` — so the helper's iterator is bypassed and the
-  wrapper drives probing itself (order = its loop, not the list);
-- the only sort primitive (`PyList_Sort`) is used solely for apax PA candidates, outlier
-  cells, and the get_bst_time trimmed-mean — never the grid;
-- `bed_mesh._generate_points` is a serpentine and `probe.py`'s helper preserves order — so
-  neither readable layer produces center-out.
-This also closes the loop with high_low: the high_low serpentine construction is a *separate*
-computation from this center-out probe loop, fully consistent with its order never mattering
-(0004/0005/0006).
+**The probe-grid visit order (sub-residual A′) is now exactly specified from the oracle, and the
+high_low thread is fully closed.** `cmd_BED_MESH_CALIBRATE` visits the grid points in **center-out
+concentric square (Chebyshev) rings**:
+- ring 0 = bed center (175,175) — this is also the "center Z-reference" the print-leveling note
+  flagged;
+- ring k (k=1..4) = the 8k points at Chebyshev distance k from center, each ring walked
+  **clockwise** (top edge L→R → down right edge → bottom edge R→L → up left edge), rings entered
+  outward; ring 4 reaches the bed edge (5 / 345).
+This is **oracle-exact and reproducible** (the 81-point sequence in `highlow_runA_true.txt`).
+The two trailing points (`4.75,5.25`, `5.25,5.25`) are `probe_abnormal_retry`'s jittered
+reprobes of the (5,5) corner. The decomp loop is **located** (probe section of `FUN_000ddc1c`,
+after the `bmc.probe_helper` access at L6031); the **literal Cython ring-index arithmetic is
+NOT transcribed** — it is irreducible goto-soup in the available annotated decomp and carries
+zero behavioral marginal value over the reproducible oracle (the §5d discipline: don't force a
+decomp read the oracle already answers). That is the genuine floor.
 
-**Sub-residual A' (open, minor):** the exact center-out index arithmetic (the precise ring/
-visit sequence) is inline in `FUN_000ddc1c` and not yet transcribed — a focused decomp read,
-not on any critical path.
+**high_low thread status: FULLY CLOSED.** 0001→0008: two-temp(refuted) → undetermined →
+order-toggle(over-claimed) → downgraded(unobserved) → probe-order==list-order → residual B
+closed(unconditional, not gated) → residual A resolved(visit-order) → A′ specified(center-out
+rings). Verdict: high_low's branch constructs a serpentine evaluated every calibrate but
+runtime-inert; the real probe order is this center-out ring walk, independent of the flag.
 
-- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(superseded) → 0006(superseded) → 0007(applied)
+- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(superseded) → 0006(superseded) → 0007(superseded) → 0008(applied)
 - course_grep: `probe-traversal-ORDER toggle|serpentine raster orientation|X-major.*when (false|False)|two-temp(erature)? (path|branch|logic)`
 
 ---
@@ -68,12 +65,12 @@ not on any critical path.
 
 A topic is *consistent* when every load-bearing statement matches the HEAD migration's CLAIM and every historical receipt carries a forward-pointer (see `SKILL.md`). Touchpoints below are the HEAD migration's declared scope.
 
-### high_low_temp_leveling — as of migration 0007 (2026-05-31)
+### high_low_temp_leveling — as of migration 0008 (2026-05-31)
 - **docs:**
-  - deliverables/prtouch_v3.md §10 item 7 — residual A marked RESOLVED (visit-order, sub-residual A' left open)
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5h
+  - deliverables/prtouch_v3.md §10 item 7 — A′ closed; high_low thread declared fully closed
+  - scratch/transcriptions/workflow_findings_2026-05-28.md §5i
 - **course:**
-  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — residual A resolved line (verdict unchanged → no load-bearing rewrites)
+  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — A′ closed line (verdict unchanged)
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

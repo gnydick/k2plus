@@ -5,7 +5,7 @@ title: Residual A resolved — the center-out spiral is the wrapper's probe-grid
 date: 2026-05-31
 branch: re/highlow-residual-A
 supersedes: 0006
-status: applied
+status: superseded
 confidence: location + mechanism-class = FACT (wiring strings + call-site map + readable probe.py + empirical order, all triangulated by elimination); the exact center-out index formula = OPEN sub-residual (not transcribed)
 evidence:
   - rootfs/usr/share/klipper/klippy/extras/probe.py:128-155 — "probe at %.3f,%.3f is z=..." is emitted inside the per-point _probe/run_probe (NOT ProbePointsHelper), once per probe call, with the actual epos XY + axis_twist z_compensation (Creality-modified: Chinese comment 原始 Z 起点)
