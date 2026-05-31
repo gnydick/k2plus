@@ -764,9 +764,11 @@ running the firmware lineage covered by this RE.
      `probe_ready`/`get_best_rdy_z`: v1 clears the mesh, probes the 4 corners ×3 into `rdy_pos`, and
      bilinearly interpolates a base plane onto which the mesh sits; v3 samples center+edges/corners
      as the reference set (`.so` `set_mesh`/`get_mesh`/`bed_mesh_probe_finalize`) and places the
-     regional patch on the fitted plane. **Behaviorally closed**; only the exact v3 plane-fit math
-     remains (located, not transcribed — cosmetic). See findings §5j/§5k/§5l +
-     `understanding/migrations/0009_*`,`0010_*`,`0011_*`.)
+     regional patch on the fitted plane. **CLOSED — no open items** (migration 0014): the exact v3
+     plane-fit numerics are formally CLOSED-accepted, not transcribed — the algorithm is the v1
+     `get_best_rdy_z` bilinear analog (readable) and the port reuses mainline's tested calibrate, so
+     there is no port-correctness stake. See findings §5j/§5k/§5l +
+     `understanding/migrations/0009_*`–`0014_*`.)
    - **`cmd_NOZZLE_CLEAR`** (`FUN_00065888`, wrapper `FUN_00072fa0`, py L1569): nozzle/
      probe-tip clean — `HOT_MIN_TEMP`/`HOT_MAX_TEMP` gcode args, M104/M109 heat bracket,
      requires homed XYZ (`PR_ERR_CODE_NEED_RESET_XYZ`), `random.uniform`-jittered brush
@@ -909,10 +911,11 @@ running the firmware lineage covered by this RE.
    entered outward, ring 4 = bed edge (5/345). Reproducible and exact. (Trailing `4.75,5.25`/
    `5.25,5.25` = `probe_abnormal_retry` jittered reprobes of corner (5,5).) The decomp loop is
    located (probe section after `bmc.probe_helper` @ L6031); the literal Cython ring-index
-   expression is irreducible goto-soup with zero behavioral value over the oracle and is
-   deliberately not transcribed. **high_low residuals: none remain** — the branch constructs a
-   serpentine evaluated every calibrate but runtime-inert; the real order is this center-out ring
-   walk, flag-independent. See findings §5i + `understanding/migrations/0008_*`.
+   expression is **CLOSED-accepted, not transcribed** (migration 0013) — zero behavioral value over
+   the oracle and **no port-correctness stake** (high_low is runtime-inert with a no-op-shim port).
+   **high_low residuals: none remain** — the branch constructs a serpentine evaluated every
+   calibrate but runtime-inert; the real order is this center-out ring walk, flag-independent. See
+   findings §5i + `understanding/migrations/0008_*`,`0013_*`.
 
    **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
    the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,

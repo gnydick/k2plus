@@ -5,7 +5,7 @@ title: Sub-residual A′ closed — probe order is center-out concentric square 
 date: 2026-05-31
 branch: re/highlow-residual-A-prime
 supersedes: 0007
-status: applied
+status: superseded
 confidence: algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle)
 evidence:
   - scratch/_logs/highlow_runA_true.txt — full 81-point standalone probe sequence (+2 jittered reprobes), extracted in order

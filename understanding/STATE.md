@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 12.
+Last updated: 2026-05-31 (max migration date). Migrations: 14.
 
 ---
 
@@ -26,63 +26,53 @@ Last updated: 2026-05-31 (max migration date). Migrations: 12.
 | 0005 | high_low_temp_leveling | Probe order == helper list order; the spiral is an in-.so reorder (residual A narrowed) | superseded | new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) | re/highlow-residuals | 2026-05-31 |
 | 0006 | high_low_temp_leveling | Residual B closed — the high_low block is reached unconditionally, NOT regional-gated | superseded | dominator/CFG facts = FACT (first-party Ghidra structural analysis); the "evaluated-but-inert" synthesis = HYPOTHESIS (unchanged from 0004/0005, runtime effect still unobserved) | re/highlow-residual-B | 2026-05-31 |
 | 0007 | high_low_temp_leveling | Residual A resolved — the center-out spiral is the wrapper's probe-grid VISIT order, not a list reorder | superseded | location + mechanism-class = FACT (wiring strings + call-site map + readable probe.py + empirical order, all triangulated by elimination); the exact center-out index formula = OPEN sub-residual (not transcribed) | re/highlow-residual-A | 2026-05-31 |
-| 0008 | high_low_temp_leveling | Sub-residual A′ closed — probe order is center-out concentric square rings (oracle-exact); high_low thread fully closed | **applied** | algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle) | re/highlow-residual-A-prime | 2026-05-31 |
+| 0008 | high_low_temp_leveling | Sub-residual A′ closed — probe order is center-out concentric square rings (oracle-exact); high_low thread fully closed | superseded | algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle) | re/highlow-residual-A-prime | 2026-05-31 |
 | 0009 | bed_plane_anchoring | Print-leveling anchoring = sparse reference-plane probing (v3 evolution of v1 probe_ready/rdy_pos) | superseded | phase structure + geometry = FACT (oracle, reproducible); mechanism/purpose = FACT-by-ancestry (readable v1 probe_ready/get_best_rdy_z) + v3 strings; exact v3 edge-coordinate driver = partially located (HYPOTHESIS for the back strip's identity) | re/print-anchoring | 2026-05-31 |
 | 0010 | bed_plane_anchoring | Back strip reclassified — it's the nozzle-clean probe (prth_clr_probe_pos:150,355), NOT anchoring | superseded | back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS | re/anchoring-backstrip | 2026-05-31 |
-| 0011 | bed_plane_anchoring | Center×6 resolved — it's the precise load-cell G28-Z home (prec_get_zeor_z / NEXT_HOMEZ_NACCU); anchoring behaviorally closed | **applied** | center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains | re/anchoring-center-id | 2026-05-31 |
+| 0011 | bed_plane_anchoring | Center×6 resolved — it's the precise load-cell G28-Z home (prec_get_zeor_z / NEXT_HOMEZ_NACCU); anchoring behaviorally closed | superseded | center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains | re/anchoring-center-id | 2026-05-31 |
 | 0012 | bed_mesh_fall_comp | fall_comp_diagonal rotate-back direction RESOLVED statically (CCW-forward k=1 / CW-back k=-1) — caught + fixed a reversed-vector port bug | **applied** | rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only | re/fall-comp-rot90 | 2026-05-31 |
+| 0013 | high_low_temp_leveling | Cosmetic ring-index transcription formally CLOSED-accepted (no port stake; behavior oracle-exact) | **applied** | FACT (the decision); the behavior was already FACT via the oracle (0008) | re/cosmetic-closure | 2026-05-31 |
+| 0014 | bed_plane_anchoring | Cosmetic plane-fit transcription formally CLOSED-accepted (no port stake; behavior = v1 get_best_rdy_z analog) | **applied** | FACT (the decision); behavior characterized via the readable v1 ancestor (0009/0011) | re/cosmetic-closure | 2026-05-31 |
 
 ---
 
 ## Current net belief, per topic
 
-### high_low_temp_leveling — algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle) (latest applied: 0008)
+### high_low_temp_leveling — FACT (the decision); the behavior was already FACT via the oracle (0008) (latest applied: 0013)
 
-**The probe-grid visit order (sub-residual A′) is now exactly specified from the oracle, and the
-high_low thread is fully closed.** `cmd_BED_MESH_CALIBRATE` visits the grid points in **center-out
-concentric square (Chebyshev) rings**:
-- ring 0 = bed center (175,175) — this is also the "center Z-reference" the print-leveling note
-  flagged;
-- ring k (k=1..4) = the 8k points at Chebyshev distance k from center, each ring walked
-  **clockwise** (top edge L→R → down right edge → bottom edge R→L → up left edge), rings entered
-  outward; ring 4 reaches the bed edge (5 / 345).
-This is **oracle-exact and reproducible** (the 81-point sequence in `highlow_runA_true.txt`).
-The two trailing points (`4.75,5.25`, `5.25,5.25`) are `probe_abnormal_retry`'s jittered
-reprobes of the (5,5) corner. The decomp loop is **located** (probe section of `FUN_000ddc1c`,
-after the `bmc.probe_helper` access at L6031); the **literal Cython ring-index arithmetic is
-NOT transcribed** — it is irreducible goto-soup in the available annotated decomp and carries
-zero behavioral marginal value over the reproducible oracle (the §5d discipline: don't force a
-decomp read the oracle already answers). That is the genuine floor.
+The high_low **probe-order behavior is fully resolved** (0008: center-out concentric Chebyshev
+rings, oracle-exact and reproducible). The only remaining item — the **literal Cython ring-index
+expression** inside `FUN_000ddc1c` — is now **formally CLOSED-accepted, not transcribed**, on a
+decided basis (not a deferral):
+- the behavior is already FACT from the device oracle, so the literal arithmetic adds **zero
+  behavioral knowledge**;
+- there is **no port-correctness stake**: high_low is runtime-inert (0004-0006) and its port is a
+  documented no-op shim, so unlike fall_comp (0012) there is no port that could be wrong;
+- transcribing would require a fresh fully-annotated 512 MB decompile of a 32k-line goto-soup
+  function for no behavioral or correctness payoff — declined per the §5d discipline.
+**high_low_temp_leveling has zero open items, cosmetic included.**
 
-**high_low thread status: FULLY CLOSED.** 0001→0008: two-temp(refuted) → undetermined →
-order-toggle(over-claimed) → downgraded(unobserved) → probe-order==list-order → residual B
-closed(unconditional, not gated) → residual A resolved(visit-order) → A′ specified(center-out
-rings). Verdict: high_low's branch constructs a serpentine evaluated every calibrate but
-runtime-inert; the real probe order is this center-out ring walk, independent of the flag.
+- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(superseded) → 0006(superseded) → 0007(superseded) → 0008(superseded) → 0013(applied)
+- course_grep: `literal Cython ring-index expression .* deliberately NOT transcribed`
 
-- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(superseded) → 0006(superseded) → 0007(superseded) → 0008(applied)
-- course_grep: `probe-traversal-ORDER toggle|serpentine raster orientation|X-major.*when (false|False)|two-temp(erature)? (path|branch|logic)`
+### bed_plane_anchoring — FACT (the decision); behavior characterized via the readable v1 ancestor (0009/0011) (latest applied: 0014)
 
-### bed_plane_anchoring — center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains (latest applied: 0011)
+Bed-plane anchoring is **behaviorally closed** (0009-0011: named sequence + the v1
+`probe_ready`/`get_best_rdy_z` bilinear-plane mechanism). The only remaining item — the **exact v3
+plane-fit math** (the `get_best_rdy_z` analog) inside the orchestrator — is now **formally
+CLOSED-accepted, not transcribed**, on a decided basis:
+- the algorithm is already characterized via the **readable v1 ancestor** (`get_best_rdy_z`,
+  prtouch.py:314 — bilinear Z-plane from sparse references), so the v3 numerics add no
+  behavioral understanding;
+- **no port-correctness stake**: the port (`regional_bed_mesh.py`) re-dispatches mainline's tested
+  `BED_MESH_CALIBRATE` and implements no custom plane fit, so (unlike fall_comp, 0012) there is no
+  port that could be wrong;
+- transcribing the inline v3 numerics from the orchestrator decomp has no behavioral or correctness
+  payoff — declined per §5d.
+**bed_plane_anchoring has zero open items, cosmetic included.**
 
-The early **center (175,175) ×6** is the **precise load-cell G28-Z home** — `prec_get_zeor_z` with
-the `NEXT_HOMEZ_NACCU` multi-sample accumulate and the G28 accuracy-retry loop (`_handle_homing_move_end`:
-`reprobe` + `avg` + `g28_retry_zthr` + `bst_cnt`; `G28_RE_CHECK`; `ACCURACY G28 retry out of:{} times`).
-The 6 center probes (Z 0.0025→-0.019) are its accumulate/retry samples converging the Z=0 datum. The
-earlier "`prec_get_zeor_z` vs G28-Z home" framing was a **false dichotomy** — `prec_get_zeor_z` *is*
-the precise G28-Z home (the printer's load-cell Z-homing routine). This center datum **doubles as
-the anchoring center reference**.
-
-So the print-leveling sequence is fully named: **[nozzle clean @150,355 (`cmd_NOZZLE_CLEAR`)] →
-precise G28-Z home / center datum ×6 (`prec_get_zeor_z`/`NACCU`) → regional patch
-(`get_regional_cal_data`) → front-left L edge-reference sweep**. The **anchoring** feature = using
-the center datum + the front-left L edge references to fit the bed plane the regional patch sits
-on (v3 evolution of v1 `probe_ready`/`get_best_rdy_z`). **`bed_plane_anchoring` is now behaviorally
-closed**; the only thing left is cosmetic (the exact v3 plane-fit math, located in the orchestrator,
-not transcribed — same "no behavioral value over the oracle" floor as high_low's literal ring math).
-
-- chain: 0009(superseded) → 0010(superseded) → 0011(applied)
-- course_grep: `center.?6 identity|center×6 identity|prec_get_zeor_z.*HYPOTHESIS|G28-Z home, HYPOTHESIS`
+- chain: 0009(superseded) → 0010(superseded) → 0011(superseded) → 0014(applied)
+- course_grep: `exact v3 plane-fit math .* not transcribed|only the cosmetic plane-fit`
 
 ### bed_mesh_fall_comp — rotation directions = FACT (decomp k-args at both rot90 sites + DAT_0015d11c=-1 + a 2x2 hand-verification); the prior "validated-pending-bench" on direction is now static-confirmed; bench is confirmatory only (latest applied: 0012)
 
@@ -111,19 +101,19 @@ reproduces Creality exactly, so the **"per-column index" half of the old residua
 
 A topic is *consistent* when every load-bearing statement matches the HEAD migration's CLAIM and every historical receipt carries a forward-pointer (see `SKILL.md`). Touchpoints below are the HEAD migration's declared scope.
 
-### high_low_temp_leveling — as of migration 0008 (2026-05-31)
+### high_low_temp_leveling — as of migration 0013 (2026-05-31)
 - **docs:**
-  - deliverables/prtouch_v3.md §10 item 7 — A′ closed; high_low thread declared fully closed
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5i
+  - deliverables/prtouch_v3.md §10 item 7 — cosmetic ring math marked CLOSED-accepted
 - **course:**
-  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — A′ closed line (verdict unchanged)
+  - [
+  - ]
 
-### bed_plane_anchoring — as of migration 0011 (2026-05-31)
+### bed_plane_anchoring — as of migration 0014 (2026-05-31)
 - **docs:**
-  - deliverables/prtouch_v3.md §10.6 — center×6 resolved
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5l
+  - deliverables/prtouch_v3.md §10.6 — cosmetic plane-fit marked CLOSED-accepted
 - **course:**
-  - course/RE-Masters-verify-scale-reimplement/10_orchestrator-order.qmd — center-datum note updated (it's the precise G28-Z home)
+  - [
+  - ]
 
 ### bed_mesh_fall_comp — as of migration 0012 (2026-05-31)
 - **docs:**
