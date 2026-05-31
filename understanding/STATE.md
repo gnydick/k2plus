@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 4.
+Last updated: 2026-05-31 (max migration date). Migrations: 5.
 
 ---
 
@@ -22,24 +22,32 @@ Last updated: 2026-05-31 (max migration date). Migrations: 4.
 | 0001 | high_low_temp_leveling | Two-temperature double-mesh model (port assumption) | superseded | REFUTED | none | 2026-05-27 |
 | 0002 | high_low_temp_leveling | Two-temp REFUTED; role undetermined; not the regional gate | superseded | FACT (the refutation) / UNDETERMINED (the positive role) | none | 2026-05-28 |
 | 0003 | high_low_temp_leveling | Branch read — probe-traversal-ORDER toggle (claimed RESOLVED) | superseded | OVER-CLAIMED (branch read FACT; the "live order toggle" verdict was not bench-backed) | none | 2026-05-29 |
-| 0004 | high_low_temp_leveling | Verdict downgraded → UNOBSERVED/HYPOTHESIS (branch read stands) | **applied** | branch-construction = FACT; runtime effect = HYPOTHESIS (UNOBSERVED) | re/highlow-order-reconcile | 2026-05-31 |
+| 0004 | high_low_temp_leveling | Verdict downgraded → UNOBSERVED/HYPOTHESIS (branch read stands) | superseded | branch-construction = FACT; runtime effect = HYPOTHESIS (UNOBSERVED) | re/highlow-order-reconcile | 2026-05-31 |
+| 0005 | high_low_temp_leveling | Probe order == helper list order; the spiral is an in-.so reorder (residual A narrowed) | **applied** | new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) | re/highlow-residuals | 2026-05-31 |
 
 ---
 
 ## Current net belief, per topic
 
-### high_low_temp_leveling — branch-construction = FACT; runtime effect = HYPOTHESIS (UNOBSERVED) (latest applied: 0004)
+### high_low_temp_leveling — new structural facts = FACT (readable rootfs Python); high_low runtime role = HYPOTHESIS / UNOBSERVED (unchanged from 0004) (latest applied: 0005)
 
-The decompiled branch at `if (iVar3==0)` (L13090) **constructs** a serpentine raster (Y-major
-when False; X-major when True and `target_temp<80`, else Y-major via `goto`) — that read
-(0003) is **FACT**. But the flag's **runtime effect is UNOBSERVED**: the bench captured probe
-*order* and it is an identical concentric **spiral** True-vs-False at cold AND hot — never a
-serpentine; and the function contains **no reorder** that could turn the branch's boustrophedon
-into the observed spiral, with `self.probe_points` read *before* the branch. So the serpentine
-the branch builds is not the order actually probed; point set, z-values, and physical order are
-all flag-invariant in every capture. **Role = HYPOTHESIS / UNOBSERVED**, not RESOLVED.
+The 0004 verdict stands unchanged: `high_low_temp_leveling`'s branch *constructs* a serpentine
+but its **runtime effect is UNOBSERVED (HYPOTHESIS)**. 0005 adds three corroborating FACTs from
+the readable shipped Python (no decomp guessing): (1) **probe order == list order** — Klipper's
+`ProbePointsHelper._move_next` probes `probe_points[len(results)]` strictly in sequence and is
+itself the emitter of the `"probe at …"` log lines, so the observed concentric **spiral is
+exactly the order `cmd_BED_MESH_CALIBRATE` hands the helper** (this closes 0004's open question
+"is the order normalized downstream?" — no, the probed order *is* the passed list). (2) The
+shipped `bed_mesh._generate_points` is a **Y-major serpentine**, and the high_low FALSE arm
+builds the **same serpentine shape** — yet the probed order is a **spiral matching neither**.
+(3) Therefore the spiral ordering is imposed **inside the `.so`** (in `cmd_BED_MESH_CALIBRATE`
+or a helper it calls) as **inline, un-strtab-named arithmetic** — it is NOT in the shipped
+Python (`bed_mesh.py`/`probe.py` do no spiral reorder) and NOT a named function. This is a third
+independent line (after bench order-invariance and the no-reorder grep) that high_low's
+orientation never reaches the probe order. **Residual A is narrowed; the high_low verdict is
+unchanged.**
 
-- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(applied)
+- chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(applied)
 - course_grep: `probe-traversal-ORDER toggle|serpentine raster orientation|X-major.*when (false|False)|two-temp(erature)? (path|branch|logic)`
 
 ---
@@ -48,17 +56,12 @@ all flag-invariant in every capture. **Role = HYPOTHESIS / UNOBSERVED**, not RES
 
 A topic is *consistent* when every load-bearing statement matches the HEAD migration's CLAIM and every historical receipt carries a forward-pointer (see `SKILL.md`). Touchpoints below are the HEAD migration's declared scope.
 
-### high_low_temp_leveling — as of migration 0004 (2026-05-31)
+### high_low_temp_leveling — as of migration 0005 (2026-05-31)
 - **docs:**
-  - deliverables/prtouch_v3.md §10 item 7 — headline "BRANCH READ … then VERDICT DOWNGRADED" + downgrade paragraph
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5d (superseded banner) + new §5e (the downgrade)
-  - mainline_klipper/klippy/extras/high_low_temp_leveling.py — header UPDATE 2026-05-29 → DOWNGRADED 2026-05-31 block
+  - deliverables/prtouch_v3.md §10 item 7 — REFINED 2026-05-31 (0005) note
+  - scratch/transcriptions/workflow_findings_2026-05-28.md §5f
 - **course:**
-  - course/RE-401-reading-at-scale/02_strings-as-table-of-contents.qmd §4.2 — LOAD-BEARING: stated order-toggle as resolved → updated to "constructs a serpentine; runtime effect unobserved (HYPOTHESIS)"
-  - course/RE-401-reading-at-scale/03_ordered-call-graph.qmd — LOAD-BEARING: same treatment
-  - course/RE-101-foundations/01_why-re-and-the-evidence-rule.qmd — RECEIPT: forward-pointer added (arc continued past the refutation)
-  - course/CURRICULUM.qmd — NARRATIVE one-liner: arc extended to "…→order-read→downgrade-to-unobserved"
-  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd — NARRATIVE: this downgrade is the canonical "even a clean static resolution can be over-claimed" beat
+  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — added one corroborating evidence line (verdict unchanged, so no load-bearing rewrites elsewhere)
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

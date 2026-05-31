@@ -5,7 +5,7 @@ title: Verdict downgraded → UNOBSERVED/HYPOTHESIS (branch read stands)
 date: 2026-05-31
 branch: re/highlow-order-reconcile
 supersedes: 0003
-status: applied
+status: superseded
 confidence: branch-construction = FACT; runtime effect = HYPOTHESIS (UNOBSERVED)
 evidence:
   - evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c — full 32,592 lines; grep sort|reverse|spiral|hypot|sqrt|distance|argmin|nearest|PyList_Sort → ZERO matches; self.probe_points read at L9267 (before the branch at L13010)

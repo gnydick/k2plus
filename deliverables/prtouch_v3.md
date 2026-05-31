@@ -835,6 +835,20 @@ running the firmware lineage covered by this RE.
    the spiral generator that feeds `probe_points`, and whether the L13010 serpentine block is
    reached at all (regional-only?). See findings §5e + `understanding/migrations/0004_*`.
 
+   **REFINED 2026-05-31 (migration 0005; verdict unchanged).** Three FACTs from the readable
+   shipped Python settle the mechanism (no decomp guessing): (1) **probe order == list order** —
+   `ProbePointsHelper._move_next` probes `probe_points[len(results)]` strictly in sequence and is
+   itself the emitter of the `"probe at …"` log lines (`rootfs/.../probe.py:439-456,150-153`), so
+   the observed concentric spiral *is* exactly the order `cmd_BED_MESH_CALIBRATE` passes — this
+   closes the earlier "is the order normalized downstream?" caveat (it is not). (2)
+   `bed_mesh._generate_points` is a **Y-major serpentine** (`bed_mesh.py:404-421`), the same shape
+   the high_low FALSE arm builds — yet the probed order is a spiral matching **neither**. (3) Hence
+   the spiral is imposed **inside the `.so`** (inline, un-strtab-named — `bed_mesh.py`/`probe.py` do
+   no spiral reorder, and the strtab has no spiral/ring/generate identifier). A third independent
+   line confirming high_low's orientation never reaches the probe order. Residual A is **narrowed**
+   (in-`.so` inline reorder, exact site unpinned); Residual B (the L13010 guard) stays open. See
+   findings §5f + `understanding/migrations/0005_*`.
+
    **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
    the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,
    L18913→L18955, `M82`-extrude loop body), also `range(ceil(run_cont/k))` (L14096) and
