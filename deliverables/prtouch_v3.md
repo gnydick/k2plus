@@ -741,10 +741,20 @@ running the firmware lineage covered by this RE.
      points) — it does NOT build a fresh grid like mainline `ADAPTIVE=1`. The port was
      rewritten to grid-snap; a self-test reproduces `[5,3,6,4]` and the exact coords.
      Forced divergence: mainline needs PROBE_COUNT≥3, so Creality's 2×2 snap → 3×3.
-     (Separately, the live print-leveling also does a center Z-reference + far-corner
-     reference probes — the "front-left corner" sweep — to anchor the small patch to the
-     bed plane; that anchoring is part of the broader orchestration, not the ported
-     regional region-selection. HYPOTHESIS, not transcribed.)
+     (Separately, the live print-leveling also does **bed-plane anchoring** around the patch —
+     CHARACTERIZED 2026-05-31, migration 0009. From the oracle (Run F), in order: a back-edge
+     strip (≈140-146,**355**, ×3 — back datum/`PLATFORM_DET`-adjacent, HYPOTHESIS), a **center
+     Z-datum** (175,175 ×6; likely `prec_get_zeor_z` but HYPOTHESIS — a `prec_get_zeor_z` call also
+     appears last in the static orchestration, so this early one may be the G28-Z home), the
+     **regional patch** (`get_regional_cal_data`),
+     then a **front-left L reference sweep** (front edge Y=5 + left edge X=5, Z mapping the global
+     tilt). This is the v3 evolution of v1's readable `probe_ready`/`get_best_rdy_z`: v1 clears the
+     mesh, probes the 4 corners ×3 into `rdy_pos`, and bilinearly interpolates a base plane onto
+     which the mesh sits; v3 samples center+edges/corners as the reference set (`.so` `set_mesh`/
+     `get_mesh`/`bed_mesh_probe_finalize`) and places the regional patch on the fitted plane.
+     Purpose: fit the global plane from sparse refs, then refine locally with the dense footprint.
+     Open: back-strip identity + the exact v3 plane-fit/edge driver. See findings §5j +
+     `understanding/migrations/0009_*`.)
    - **`cmd_NOZZLE_CLEAR`** (`FUN_00065888`, wrapper `FUN_00072fa0`, py L1569): nozzle/
      probe-tip clean — `HOT_MIN_TEMP`/`HOT_MAX_TEMP` gcode args, M104/M109 heat bracket,
      requires homed XYZ (`PR_ERR_CODE_NEED_RESET_XYZ`), `random.uniform`-jittered brush
