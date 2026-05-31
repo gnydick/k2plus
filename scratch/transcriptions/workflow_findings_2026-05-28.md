@@ -652,6 +652,36 @@ serpentine being a separate, order-irrelevant computation (0004-0006 unchanged).
 A′ (minor, open):** the exact center-out index formula in `FUN_000ddc1c` is not transcribed
 (focused decomp read; not on a critical path). Deliverable §10 item 7 carries the matching note.
 
+### §5i — A′ closed from the oracle: center-out concentric rings; high_low thread complete (2026-05-31, migration 0008)
+
+Effort branch `re/highlow-residual-A-prime`. Closed A′ the §5d-safe way — read the order off the
+**oracle**, not the goto-soup. Extracted the full 81-point standalone sequence
+(`highlow_runA_true.txt`) and Chebyshev-classified it:
+
+- **ring 0** = bed center **(175,175)** (1 pt) — this is also the print-leveling "center
+  Z-reference" anchoring observation, now explained;
+- **ring k** (k=1..4) = the **8k** points at Chebyshev distance k, each ring walked
+  **clockwise** (top edge L→R → down right edge → bottom edge R→L → up left edge), rings entered
+  outward; **ring 4** = bed edge (5 / 345). Counts: 1+8+16+24+32 = 81. ✓
+- trailing `4.75,5.25` / `5.25,5.25` = `probe_abnormal_retry` jittered reprobes of corner (5,5).
+
+Exact + reproducible. The decomp loop is located (probe section of `FUN_000ddc1c`, after the
+`bmc.probe_helper` access @ L6031; `probe_points` read L9268; list-builds L8394/8973/9341), but
+this annotation dir lacks range()/abs annotations, so the **literal Cython ring-index expression
+is not cleanly readable — and is deliberately not transcribed** (the oracle is ground truth;
+transcribing adds no behavior, only §5d risk). That is the genuine floor.
+
+**high_low thread FULLY CLOSED (0001→0008):** two-temp(refuted) → undetermined →
+order-toggle(over-claimed) → downgraded(unobserved) → probe-order==list-order → residual B
+closed(unconditional/not gated) → residual A resolved(visit-order) → **A′ specified(center-out
+rings)**. Net verdict: the high_low branch constructs a serpentine evaluated every calibrate but
+**runtime-inert**; the actual probe order is this center-out ring walk, flag-independent.
+
+**For the record — separate (non-high_low) open items:** (1) `bed_mesh_fall_comp` rotate-back
+direction / per-column index — **bench-gated** (validated-pending-bench), not a static unknown;
+(2) print-context "bed-plane anchoring" sweeps beyond the 81-grid — a separate untranscribed
+feature (its center-Z-ref part is now explained as the ring-0 start). Neither belongs to high_low.
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance

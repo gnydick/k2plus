@@ -629,6 +629,17 @@ at all. **The bench cannot add anything — the order was already captured.**
 > reading the readable Python (`probe.py`'s `_probe`), not a heroic decomp slice. Only the exact
 > index formula (sub-residual A′) is left — graded open, not guessed.
 
+> **A′ closed, thread complete (2026-05-31, migration 0008).** The same move finished it: read
+> the order off the **oracle** instead of the goto-soup. The 81-point standalone sequence is
+> **center-out concentric square (Chebyshev) rings** — ring 0 = bed center (175,175) (which *is*
+> the "center Z-reference" the print-leveling note had flagged), then rings 1-4 each walked
+> clockwise out to the bed edge — exact and reproducible. The decomp loop is located; its literal
+> Cython index expression is irreducible goto-soup with **zero behavioral value over the oracle**,
+> so it is deliberately *not* transcribed — the honest floor, not a gap. The `high_low` arc is now
+> closed end-to-end (0001→0008); the one thing past this point is cosmetic. That is what "the very
+> end" looks like when you let the device oracle be the ground truth: you stop when reading more
+> bytes can't change the answer.
+
 The lesson, sharper than §7a's:
 
 1. **A clean static read is not a confirmed runtime behavior.** §7a derived a real mechanism

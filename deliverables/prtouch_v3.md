@@ -879,6 +879,19 @@ running the firmware lineage covered by this RE.
    spirals out. **Sub-residual A′ (minor, open):** the exact center-out index formula inside
    `FUN_000ddc1c` is not transcribed. See findings §5h + `understanding/migrations/0007_*`.
 
+   **A′ — CLOSED 2026-05-31 (migration 0008); high_low thread FULLY CLOSED.** The visit order,
+   read exactly off the oracle (the 81-point standalone sequence), is **center-out concentric
+   square (Chebyshev) rings**: ring 0 = bed center (175,175) — which is also the "center
+   Z-reference" the print-leveling note flagged; ring k (k=1..4) = the 8k points at Chebyshev
+   distance k, each ring walked **clockwise** (top L→R → down right → bottom R→L → up left),
+   entered outward, ring 4 = bed edge (5/345). Reproducible and exact. (Trailing `4.75,5.25`/
+   `5.25,5.25` = `probe_abnormal_retry` jittered reprobes of corner (5,5).) The decomp loop is
+   located (probe section after `bmc.probe_helper` @ L6031); the literal Cython ring-index
+   expression is irreducible goto-soup with zero behavioral value over the oracle and is
+   deliberately not transcribed. **high_low residuals: none remain** — the branch constructs a
+   serpentine evaluated every calibrate but runtime-inert; the real order is this center-out ring
+   walk, flag-independent. See findings §5i + `understanding/migrations/0008_*`.
+
    **`CUT_CONT` — RESOLVED 2026-05-29** (see §10.1): `self.run_cont` is a scalar int =
    the number of extrusion/measurement passes (`for _ in range(self.run_cont)`,
    L18913→L18955, `M82`-extrude loop body), also `range(ceil(run_cont/k))` (L14096) and
