@@ -465,11 +465,20 @@ role was left **UNDETERMINED** (its decomp branch affects something not visible 
 **Port corrected:** `regional_bed_mesh.py` now gates on `regional_prtouch_switch` only;
 `high_low_temp_leveling.py` shim + configs updated to stop calling it a gate.
 
-### §5d — high_low_temp_leveling — RESOLVED 2026-05-29 (deep branch transcription)
+### §5d — high_low_temp_leveling — branch read (2026-05-29). **VERDICT DOWNGRADED by §5e (2026-05-31): see below.**
 
-Role now DETERMINED by reading both arms of `if (iVar3 == 0)` (decomp L13090) in
-`FUN_000ddc1c`. **`high_low_temp_leveling` is a probe-traversal-ORDER toggle — it does
-NOT gate leveling and does NOT change the probed point set.**
+> **SUPERSEDED HEADLINE (2026-05-31).** The *branch read* in this section is correct
+> and retained. What is **withdrawn** is the verdict that this is a *live* probe-order
+> toggle that "explains the bench." §5e shows (a) the bench DID capture probe order and
+> it was an identical concentric **spiral** True/False at cold AND hot — not a serpentine
+> in either case — and (b) the function contains **no reorder** that could turn the
+> branch's serpentine into the observed spiral. So the branch's effect was **never
+> manifested in any capture**; role is **UNOBSERVED (HYPOTHESIS)**, not RESOLVED. Read
+> §5d as "what the code constructs," then §5e for "what actually reaches the hardware."
+
+Branch DETERMINED by reading both arms of `if (iVar3 == 0)` (decomp L13090) in
+`FUN_000ddc1c`. The branch **constructs a probe-traversal-ORDER (serpentine) over the
+configured bounds — it does NOT gate leveling and does NOT change the probed point set.**
 
 - FALSE arm (`LAB_000e29a8`, py 1864/1866) = **Y-major serpentine**: outer
   `range(start_y, end_y+1)` (L13254, callable `DAT_0015cc04`=range); per-row `row % 2`
@@ -498,6 +507,53 @@ is `%2` direction-parity (not a "probe-region selector"). Triangulated: agent tr
 which can matter only via thermal-drift-during-probe. A definitive bench confirmation
 would capture `heater_bed.target_temp` at calibrate time (klippy.log) on a flag=True run
 to verify the `<80` vs `≥80` branch taken — order-only, never point selection.
+
+### §5e — high_low_temp_leveling — VERDICT DOWNGRADED to UNOBSERVED/HYPOTHESIS (2026-05-31)
+
+Effort branch `re/highlow-order-reconcile`. Two independent facts retire §5d's "live
+order toggle / explains the bench" verdict. The §5d **branch read stands**; only the
+implication that it reaches the hardware is withdrawn.
+
+**Fact 1 — the bench already captured ORDER, and it did not change.** §5b/§5c record the
+per-probe order for every True/False pairing: A(cold,True) vs B(cold,False) and
+C(hot,False) vs D(hot,True) were all "probe ORDER identical (center-out **spiral**)"
+(this doc L380, L400-402). Re-pulled from the raw logs 2026-05-31: `klippy_tail_E.txt`
+(flag True) traces an 87-point **concentric spiral** — up the `X=90` column
+(`90,132.5→90,302.5`), across the top row (`132.5,302.5→302.5,302.5`), down the right
+column, across the bottom, up the far-left column — i.e. expanding rings, **not** a
+corner-start serpentine. §5d predicts that at **cold** bed (`<80`) True should be
+**X-major** and False **Y-major** (visibly different). The bench (A cold-True vs B
+cold-False) saw **identical spiral**. That prediction is directly falsified by data we
+already had. §5d's premise "order is the only thing it can change, which our comparisons
+could never reveal" is **self-contradicted** by L380/L400 in this same document.
+
+**Fact 2 — there is no reorder to hide a serpentine.** Static grep over the full 32,592-
+line `FUN_000ddc1c` (`evidence/2026-05-28_ghidra_bed_mesh_cal_annotated/RETRY_FUN_000ddc1c@000ddc1c.c`)
+for `sort|Sort|reverse|spiral|hypot|sqrt|distance|argmin|nearest|PyList_Sort` → **zero
+matches**. The serpentine arms (`range(start_y,end_y+1)` × `range(start_x,end_x+1)` with
+`row%2` reversal, L13254/13406/13642/13831) produce a **boustrophedon**; a boustrophedon
+cannot enumerate as concentric rings, and there is no sort to convert one to the other.
+Separately, the primary probed list `self.probe_points` is read at **L9267**
+(`__Pyx_GetAttrStr(self,"probe_points")`) — **before** the high_low branch at L13010 —
+so the probed order is generated upstream/elsewhere, not by this branch.
+
+**Conclusion.** This rules OUT the earlier "reading (1): branch reached, output re-sorted
+to spiral" (no sort exists). It leaves **reading (2): the high_low serpentine is not the
+probed order in any capture** — either the branch is unreached in these runs, or it
+builds a secondary structure (regional/auxiliary) that never becomes the probe sequence.
+Net: `high_low_temp_leveling`'s real runtime effect is **UNOBSERVED in all 5 captures**
+(point set, z-values, AND physical probe order all flag-invariant; order is a spiral
+regardless). Status reverts **RESOLVED → HYPOTHESIS**.
+
+**Residuals (open):** (i) the identity of the spiral generator that feeds `probe_points`
+(a dedicated Creality concentric-ring generator, or a helper called by FUN_000ddc1c —
+note the no-reorder result is for FUN_000ddc1c's own body; a *called* helper could
+reorder, but it would reorder the default list too, so it does not rescue §5d). (ii) the
+outer guard that decides whether the serpentine block at L13010 is entered at all (is it
+regional-only?). Both are static questions answerable from the binary, not the bench.
+**The bench cannot add anything here** — order was already captured True/False at cold
+and hot. Deliverable §10 item 7 + `high_low_temp_leveling.py` header downgraded to match.
+Understanding-ledger migration: `understanding/migrations/0004_*`.
 
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
