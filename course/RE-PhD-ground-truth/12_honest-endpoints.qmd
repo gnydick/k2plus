@@ -607,6 +607,16 @@ unobserved). The two residuals are now *static*, not bench: which generator prod
 observed spiral that feeds `probe_points`, and whether the L13010 serpentine block is reached
 at all. **The bench cannot add anything — the order was already captured.**
 
+> **Residual B closed (2026-05-31, migration 0006).** A structured re-decompile request became a
+> Ghidra **dominator + reachability** analysis (`GuardOfBlock.java`) — the right tool, since a
+> bigger decompile can't de-goto irreducible flow. It proved the high_low read is **reached
+> unconditionally** (not in a loop; its only `regional_switch` dominator is a NULL-check, not a
+> truth-test; `isCalibrateFlg`'s is a *write*; all 137 dominating branches are exception checks).
+> So the branch is **evaluated every calibrate yet stays inert** — the sharpest form of the
+> endpoint. Method note: "is this read gated?" = "which dominators have a successor that can no
+> longer reach it," which separates a real guard from the textual `if`-nesting that first misled
+> §5d. Residual A (the in-`.so` spiral site) is still open.
+
 The lesson, sharper than §7a's:
 
 1. **A clean static read is not a confirmed runtime behavior.** §7a derived a real mechanism

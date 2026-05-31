@@ -93,3 +93,6 @@ scratch/mermaid_test/*.log
 scratch/mermaid_test/*.pdf
 scratch/mermaid_test/*.tex
 scratch/mermaid_test/t_files/
+
+# Ghidra headless project (machine-local binary; re-import the .so to recreate)
+/ghidra/
