@@ -157,18 +157,19 @@ class BedMeshFallComp:
         return (list(vec) + [0.0] * max(0, n - len(vec)))[:n]
 
     def _apply_diagonal(self, probed):
-        # Creality bed_mesh_fall_comp_diagonal (FUN_000516f0): rotate the
-        # probed matrix 90deg (np.rot90, default k=1/CCW — L248/L257 builds a
-        # 1-arg call), add the comp vector as a per-column constant on the
-        # rotated matrix (resized to the rotated width; nested-loop
-        # `rotated[i,j] += fit[col]` + SetItem at L826-860), then rotate back.
-        # This replaces the earlier (i+j)%n modulo-band guess (which was
-        # wrong: it wrapped a short vector around the anti-diagonals).
-        # NOTE: rotate-back direction and the exact per-column vs per-row
-        # index are validated-pending-bench; see
-        # scratch/transcriptions/workflow_findings_2026-05-28.md and
-        # deliverables/prtouch_v3.md S10.9.
-        rotated = _rot90(probed)
+        # Creality bed_mesh_fall_comp_diagonal (FUN_000516f0): rotate the probed
+        # matrix forward with np.rot90 default **k=1 / CCW** (L248 GetAttrStr rot90,
+        # L257 PyTuple_New(1) = 1-arg call), add the comp vector as a per-column
+        # constant on the rotated matrix, then rotate **back with k=-1 / CW**
+        # (L1030 rot90, L1050-1051 PyDict_SetItem("k", DAT_0015d11c=-1)).
+        # ROTATE-BACK DIRECTION RESOLVED 2026-05-31 (migration 0012, static decomp):
+        # forward = CCW (k=1), back = CW (k=-1). The earlier version had this
+        # BACKWARDS — it used _rot90 (CW) forward + _rot270 (CCW) back, which
+        # reverses the comp vector (adds fit[N-1-i] instead of fit[i], verified on a
+        # 2x2). Fixed here: forward = _rot270 (CCW, == np.rot90 default), back =
+        # _rot90 (CW, == np.rot90 k=-1). (This supersedes the (i+j)%n modulo-band
+        # guess that was wrong in a different way.)
+        rotated = _rot270(probed)   # CCW forward, matches np.rot90 default k=1
         if not rotated or not rotated[0]:
             return probed
         width = len(rotated[0])
@@ -176,7 +177,7 @@ class BedMeshFallComp:
         for row in rotated:
             for j in range(len(row)):
                 row[j] = row[j] + fit[j]
-        return _rot270(rotated)
+        return _rot90(rotated)      # CW back, matches np.rot90 k=-1
 
     def _apply_axis(self, probed):
         # Creality bed_mesh_fall_comp_axis (FUN_00054250): per-column constant

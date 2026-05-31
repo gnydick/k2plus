@@ -171,7 +171,7 @@ diagonal rotation-and-band-add my port implements matches the decomp shape.
 | apax score | de-rotation residual (get_bst_time pipeline) | 95th-pct vs median | divergent — documented |
 | PRES amplitude | `max-min` peak-to-peak + threshold-pass count | `max-min` percentile in `_score` | minor (sign confirmed) |
 | **fall_comp_axis** | per-column `z[:,j] += fit(comp_value)[j]`, comp resized to N | ~~3×3 quantised grid~~ → **per-column resize-to-N** | **FIXED 2026-05-28** (`bed_mesh_fall_comp.py`) |
-| **fall_comp_diagonal** | rot90 + per-column resize-to-N on rotated, rot90 back | ~~(i+j)%n modulo band~~ → **rot90 + per-column resize** | **FIXED 2026-05-28** (rotate-back dir + index validated-pending-bench) |
+| **fall_comp_diagonal** | rot90(k=1/CCW) + per-column resize-to-N on rotated, rot90(k=-1/CW) back | ~~(i+j)%n modulo band~~ → **rot90 + per-column resize** | **FIXED 2026-05-28; rotate-back direction RESOLVED static 2026-05-31 (mig 0012) — CCW-fwd/CW-back; caught+fixed a reversed-vector port bug. §5m** |
 | outlier criterion | global mean±(err_vari·std), dead-band FLOOR | 3×3 neighbourhood, fixed threshold | divergent — documented in `load_cell_outlier_check.py` NOTE |
 | thermal now_comp | clamp `[0, ~0.1]` | clamp `≥0` + floor, no upper cap | minor (0.1 cap INFERRED) |
 | precise G28 | `abs(median Z) <= g28_prec`; `delta<max_chps` outlier filter | spread `<= okthr`, no max_chps filter | divergent — documented in `load_cell_g28_precise.py` NOTE |
@@ -742,8 +742,31 @@ Full named sequence: **[nozzle clean @150,355] → precise G28-Z home/center dat
 patch → front-left L edge-reference sweep**. **`bed_plane_anchoring` is behaviorally closed**; only
 the exact v3 plane-fit math (the `get_best_rdy_z` analog) is left — located in the orchestrator, not
 transcribed, no behavioral value over the oracle (the same floor as high_low's literal ring math).
-Project-level, the only remaining open item is `bed_mesh_fall_comp`'s rotate-back direction, which
-is **bench-gated** (validated-pending-bench), not statically closable.
+Project-level, the only remaining open item is `bed_mesh_fall_comp`'s rotate-back direction —
+**which was then itself resolved statically** (§5m / migration 0012), contrary to the
+"not statically closable" expectation here.
+
+### §5m — fall_comp rotate-back direction RESOLVED statically + a port bug fixed (2026-05-31, migration 0012)
+
+Option (a): a static pass at `FUN_000516f0` (bed_mesh_fall_comp_diagonal). Both `np.rot90` call
+sites read cleanly:
+- **forward (L248/L257):** `GetAttrStr(np,"rot90")` then `PyTuple_New(1)` = a positional-only
+  1-arg call ⇒ `np.rot90(z)`, **k=1 / CCW**.
+- **back (L1030, L1050-1051):** `GetAttrStr(np,"rot90")`, `PyDict_New`, `PyDict_SetItem(kwargs,
+  DAT_0015e318="k", DAT_0015d11c)` ⇒ `np.rot90(result, k=DAT_0015d11c)`. `DAT_0015d11c =
+  PyLong(-1)` (the same `-1` step from §5d) ⇒ **k=-1 / CW**.
+
+So Creality is **CCW-forward / CW-back**. This **caught a port bug**: `bed_mesh_fall_comp.py`
+`_apply_diagonal` had the opposite handedness (`_rot90`=CW forward, `_rot270`=CCW back). On a 2×2,
+Creality adds `fit[i]` to row `i` while the old port added `fit[N-1-i]` — the comp vector
+**reversed**. Since the port's `_rot270` == `np.rot90` default (CCW) and `_rot90` == `np.rot90(k=-1)`
+(CW), the fix is to **swap** them: `_apply_diagonal` now does `_rot270(probed)` forward and
+`_rot90(rotated)` back, bit-matching Creality (re-verified on the 2×2). The "per-column index" half
+of the old residual is subsumed (correct rotation ⇒ the per-column add reproduces Creality).
+**No longer bench-gated for correctness** — a bench log would only confirm end-to-end. Triangulated:
+decomp k-args at both sites + the `-1` constant (two prior sources) + the 2×2 arithmetic check.
+This is the "validated-pending-bench" risk closed *without* bench — the static read both resolved
+the direction and found a real correctness bug.
 
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 

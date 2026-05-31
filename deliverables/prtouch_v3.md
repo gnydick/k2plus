@@ -707,7 +707,14 @@ running the firmware lineage covered by this RE.
      per-column resize-to-N (`z[:,j]+=fit[j]`, FUN_00054250); `_apply_diagonal`
      `(i+j)%n` modulo-band → rot90 + per-column resize-to-N + rot90-back
      (FUN_000516f0). The comp vector is pad-0/truncated to the matrix dimension.
-     (Rotate-back direction + per-column index are validated-pending-bench.)
+     **Rotate-back direction RESOLVED 2026-05-31 (migration 0012, static):** forward =
+     `np.rot90(z)` k=1/CCW (L248/L257, 1-arg), back = `np.rot90(result, k=-1)`/CW
+     (L1030, `PyDict_SetItem("k", DAT_0015d11c=-1)`). This **caught + fixed a port bug** —
+     `_apply_diagonal` had the handedness backwards (CW-forward/CCW-back), which reverses the
+     comp vector (adds `fit[N-1-i]` not `fit[i]`, verified on a 2×2); fixed by swapping to
+     `_rot270` (CCW) forward / `_rot90` (CW) back, now bit-matching Creality. The per-column
+     index is subsumed (correct rotation ⇒ the per-column add reproduces Creality). No longer
+     bench-gated for correctness. See findings §5m + `understanding/migrations/0012_*`.
    - apax (bisection vs sweep), the outlier criterion (global mean±k·std + dead-band
      floor vs 3×3 fixed-threshold), and precise-G28 convergence (`abs(median)≤g28_prec`
      + `delta<max_chps` filter) diverge algorithmically; the ports remain behaviorally
