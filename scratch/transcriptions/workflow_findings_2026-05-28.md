@@ -616,6 +616,42 @@ HYPOTHESIS/UNOBSERVED). **Honest caveat:** a few `cmp;b{eq,ne}` guards (#272→`
 proven non-semantic — but none is a regional/isCalibrate truth-test, so none threatens the
 conclusion. **Residual A** (exact in-`.so` spiral-generator site) is untouched, still narrowed.
 
+### §5h — Residual A resolved: the spiral is a VISIT order, not a reorder (2026-05-31, migration 0007)
+
+Effort branch `re/highlow-residual-A`. Chasing A with the Ghidra approach reframed it entirely:
+**there is no list reorder.** The center-out spiral is the wrapper's own probe-grid *visit
+order*. Chain of evidence (triangulated by elimination + wiring):
+
+- **Re-verified the dependent variable (§5d rule):** standalone Run A
+  (`scratch/_logs/highlow_runA_true.txt`) starts at bed center **(175,175)** and spirals
+  outward — a center-out spiral, not the corner-start serpentine.
+- **`probe_points` is READ 5× but WRITTEN 0× in the `.so`** (`SlotRefs.java` →
+  `evidence/2026-05-31_ghidra_guard/slotrefs.txt`): the `.so` never rewrites the list, and the
+  `points` slot appears only in the cdef-decl helper.
+- **Raw `strings` on the `.so`:** has `run_probe`, `lookup_object`, `bed_mesh`, `bmc`,
+  `probe_helper`, `get_mesh`/`set_mesh`, `bed_mesh_probe_finalize`; has **no** `start_probe`/
+  `_move_next`/`update_probe_points`/`ProbePointsHelper`/`spiral`/`sort` (only `PyList_Sort`
+  imported). ⇒ the wrapper bypasses `ProbePointsHelper`'s iterator and **drives `run_probe`
+  itself**, so the order is its loop's, not the helper-list's.
+- **Every `PyList_Sort` site is unrelated to the grid:** `cmd_AUTO_APAX` (PA candidates),
+  `probe_outlier_check` (outlier cells), `get_bst_time`=`FUN_0010d360` (waveform trimmed-mean).
+- **`"probe at"` is the per-point `_probe`/`run_probe`** (probe.py:150-155, *before*
+  `ProbePointsHelper` at 405; Creality-modified — Chinese comment + axis_twist `z_compensation`),
+  logged once per probe call with the actual `epos` XY.
+- **`run_probe` is driven from a `cmd_BED_MESH_CALIBRATE` nested local:** grep over the decomp
+  finds `run_probe` in `FUN_0005e430` = `probe_abnormal_retry` (deliverable §5b); `cal_bst_probe_z`
+  (slot `0x0015d234`) is the per-point probe-Z nested local. The main `FUN_000ddc1c` accesses
+  `bmc.probe_helper` (`probe_points`, decomp L6030) for the grid coords.
+- **`bed_mesh._generate_points` is a serpentine** and `probe.py`'s helper preserves order —
+  neither readable layer produces center-out.
+
+⇒ **Residual A RESOLVED:** `cmd_BED_MESH_CALIBRATE` reads the serpentine grid and **visits it
+center-out via inline index arithmetic, calling `run_probe` per point** — explaining every
+negative (no sort, no list write, no helper iterator). This is consistent with high_low's
+serpentine being a separate, order-irrelevant computation (0004-0006 unchanged). **Sub-residual
+A′ (minor, open):** the exact center-out index formula in `FUN_000ddc1c` is not transcribed
+(focused decomp read; not on a critical path). Deliverable §10 item 7 carries the matching note.
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance

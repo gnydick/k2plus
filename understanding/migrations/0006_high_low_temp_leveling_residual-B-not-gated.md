@@ -5,7 +5,7 @@ title: Residual B closed — the high_low block is reached unconditionally, NOT 
 date: 2026-05-31
 branch: re/highlow-residual-B
 supersedes: 0005
-status: applied
+status: superseded
 confidence: dominator/CFG facts = FACT (first-party Ghidra structural analysis); the "evaluated-but-inert" synthesis = HYPOTHESIS (unchanged from 0004/0005, runtime effect still unobserved)
 evidence:
   - ghidra_scripts/GuardOfBlock.java — dominator + reverse-reachability analysis (listing-level CFG, no decompile)

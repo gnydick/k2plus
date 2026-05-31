@@ -615,7 +615,19 @@ at all. **The bench cannot add anything — the order was already captured.**
 > So the branch is **evaluated every calibrate yet stays inert** — the sharpest form of the
 > endpoint. Method note: "is this read gated?" = "which dominators have a successor that can no
 > longer reach it," which separates a real guard from the textual `if`-nesting that first misled
-> §5d. Residual A (the in-`.so` spiral site) is still open.
+> §5d.
+
+> **Residual A resolved (2026-05-31, migration 0007) — and "reorder" was the wrong question.**
+> Chasing the "in-`.so` spiral generator" with the same toolkit dissolved the premise: there is
+> no list reorder. The center-out spiral is the wrapper's **own probe-grid visit order** —
+> `cmd_BED_MESH_CALIBRATE` reads the serpentine grid (`bmc.probe_helper.probe_points`) and visits
+> it center-out, driving `run_probe` (probe.py `_probe`, the `"probe at"` emitter) per point,
+> bypassing `ProbePointsHelper`'s iterator. Established by *elimination*: the `.so` never writes
+> `probe_points`, has no helper-iterator strings, and every `PyList_Sort` is unrelated to the grid;
+> `bed_mesh`/`probe.py` don't reorder. The lesson echoes the chapter: the cheapest decisive move
+> was re-verifying the dependent variable (the order *is* center-out, from center (175,175)) and
+> reading the readable Python (`probe.py`'s `_probe`), not a heroic decomp slice. Only the exact
+> index formula (sub-residual A′) is left — graded open, not guessed.
 
 The lesson, sharper than §7a's:
 
