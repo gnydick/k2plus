@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 10.
+Last updated: 2026-05-31 (max migration date). Migrations: 11.
 
 ---
 
@@ -28,7 +28,8 @@ Last updated: 2026-05-31 (max migration date). Migrations: 10.
 | 0007 | high_low_temp_leveling | Residual A resolved — the center-out spiral is the wrapper's probe-grid VISIT order, not a list reorder | superseded | location + mechanism-class = FACT (wiring strings + call-site map + readable probe.py + empirical order, all triangulated by elimination); the exact center-out index formula = OPEN sub-residual (not transcribed) | re/highlow-residual-A | 2026-05-31 |
 | 0008 | high_low_temp_leveling | Sub-residual A′ closed — probe order is center-out concentric square rings (oracle-exact); high_low thread fully closed | **applied** | algorithm = FACT (oracle-exact, reproducible from the probe log); decomp loop = LOCATED (FACT); literal Cython ring-index expression = deliberately NOT transcribed (goto-soup, zero behavioral marginal value over the oracle) | re/highlow-residual-A-prime | 2026-05-31 |
 | 0009 | bed_plane_anchoring | Print-leveling anchoring = sparse reference-plane probing (v3 evolution of v1 probe_ready/rdy_pos) | superseded | phase structure + geometry = FACT (oracle, reproducible); mechanism/purpose = FACT-by-ancestry (readable v1 probe_ready/get_best_rdy_z) + v3 strings; exact v3 edge-coordinate driver = partially located (HYPOTHESIS for the back strip's identity) | re/print-anchoring | 2026-05-31 |
-| 0010 | bed_plane_anchoring | Back strip reclassified — it's the nozzle-clean probe (prth_clr_probe_pos:150,355), NOT anchoring | **applied** | back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS | re/anchoring-backstrip | 2026-05-31 |
+| 0010 | bed_plane_anchoring | Back strip reclassified — it's the nozzle-clean probe (prth_clr_probe_pos:150,355), NOT anchoring | superseded | back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS | re/anchoring-backstrip | 2026-05-31 |
+| 0011 | bed_plane_anchoring | Center×6 resolved — it's the precise load-cell G28-Z home (prec_get_zeor_z / NEXT_HOMEZ_NACCU); anchoring behaviorally closed | **applied** | center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains | re/anchoring-center-id | 2026-05-31 |
 
 ---
 
@@ -61,23 +62,26 @@ runtime-inert; the real probe order is this center-out ring walk, independent of
 - chain: 0001(superseded) → 0002(superseded) → 0003(superseded) → 0004(superseded) → 0005(superseded) → 0006(superseded) → 0007(superseded) → 0008(applied)
 - course_grep: `probe-traversal-ORDER toggle|serpentine raster orientation|X-major.*when (false|False)|two-temp(erature)? (path|branch|logic)`
 
-### bed_plane_anchoring — back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS (latest applied: 0010)
+### bed_plane_anchoring — center×6 identity = FACT (G28 homing strings + the documented prec_get_zeor_z routine + the observed 6-probe accumulate/retry pattern, triangulated); only the cosmetic plane-fit transcription remains (latest applied: 0011)
 
-**`bed_plane_anchoring` = the center Z-datum + the front-left L reference sweep**, establishing
-the global bed plane onto which the regional patch is placed (the v3 evolution of v1
-`probe_ready`/`get_best_rdy_z`). **The "back strip" is NOT part of it** — it is the
-**nozzle-clean probe** at the configured clean station `prth_clr_probe_pos: 150,355`
-(`printer.cfg:332`). The observed back-strip probes — (140.075 / 143.075 / 146.075, **355**),
-a small 3-point scan clustering on (150,355) — are `cmd_NOZZLE_CLEAR`'s clean-then-probe Z-check,
-corroborated by the `.so` strings `prth_clr_brush_pos` / `clr_brush_pos` / `BOX_NOZZLE_CLEAN`
-and the already-RE'd `cmd_NOZZLE_CLEAR` (FUN_00065888, §10.6). It merely happens *first* in the
-print-leveling sequence (clean the nozzle before probing).
+The early **center (175,175) ×6** is the **precise load-cell G28-Z home** — `prec_get_zeor_z` with
+the `NEXT_HOMEZ_NACCU` multi-sample accumulate and the G28 accuracy-retry loop (`_handle_homing_move_end`:
+`reprobe` + `avg` + `g28_retry_zthr` + `bst_cnt`; `G28_RE_CHECK`; `ACCURACY G28 retry out of:{} times`).
+The 6 center probes (Z 0.0025→-0.019) are its accumulate/retry samples converging the Z=0 datum. The
+earlier "`prec_get_zeor_z` vs G28-Z home" framing was a **false dichotomy** — `prec_get_zeor_z` *is*
+the precise G28-Z home (the printer's load-cell Z-homing routine). This center datum **doubles as
+the anchoring center reference**.
 
-So the print-leveling sequence is: **[nozzle clean @150,355] → center Z-datum (×6) → regional
-patch → front-left L reference sweep**, of which only the middle/last are bed-plane anchoring.
+So the print-leveling sequence is fully named: **[nozzle clean @150,355 (`cmd_NOZZLE_CLEAR`)] →
+precise G28-Z home / center datum ×6 (`prec_get_zeor_z`/`NACCU`) → regional patch
+(`get_regional_cal_data`) → front-left L edge-reference sweep**. The **anchoring** feature = using
+the center datum + the front-left L edge references to fit the bed plane the regional patch sits
+on (v3 evolution of v1 `probe_ready`/`get_best_rdy_z`). **`bed_plane_anchoring` is now behaviorally
+closed**; the only thing left is cosmetic (the exact v3 plane-fit math, located in the orchestrator,
+not transcribed — same "no behavioral value over the oracle" floor as high_low's literal ring math).
 
-- chain: 0009(superseded) → 0010(applied)
-- course_grep: `back.?edge strip|back strip.*355|140-146,?355`
+- chain: 0009(superseded) → 0010(superseded) → 0011(applied)
+- course_grep: `center.?6 identity|center×6 identity|prec_get_zeor_z.*HYPOTHESIS|G28-Z home, HYPOTHESIS`
 
 ---
 
@@ -92,12 +96,12 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
 - **course:**
   - course/RE-PhD-ground-truth/12_honest-endpoints.qmd §7b — A′ closed line (verdict unchanged)
 
-### bed_plane_anchoring — as of migration 0010 (2026-05-31)
+### bed_plane_anchoring — as of migration 0011 (2026-05-31)
 - **docs:**
-  - deliverables/prtouch_v3.md §10.6 — back strip moved out of anchoring → nozzle-clean probe
-  - scratch/transcriptions/workflow_findings_2026-05-28.md §5k
+  - deliverables/prtouch_v3.md §10.6 — center×6 resolved
+  - scratch/transcriptions/workflow_findings_2026-05-28.md §5l
 - **course:**
-  - course/RE-Masters-verify-scale-reimplement/10_orchestrator-order.qmd — companion note corrected (drop back strip from anchoring)
+  - course/RE-Masters-verify-scale-reimplement/10_orchestrator-order.qmd — center-datum note updated (it's the precise G28-Z home)
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

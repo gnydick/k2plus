@@ -5,7 +5,7 @@ title: Back strip reclassified — it's the nozzle-clean probe (prth_clr_probe_p
 date: 2026-05-31
 branch: re/anchoring-backstrip
 supersedes: 0009
-status: applied
+status: superseded
 confidence: back-strip identity = FACT (config key + observed coords + clean-station strings, triangulated); anchoring-proper (center datum + edge sweep) unchanged from 0009; center×6 identity still HYPOTHESIS
 evidence:
   - rootfs/usr/share/klipper/config/F008_CR0CN240319C13/printer.cfg:332 — `prth_clr_probe_pos:150,355`
