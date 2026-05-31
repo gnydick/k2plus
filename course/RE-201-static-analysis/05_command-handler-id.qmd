@@ -93,7 +93,7 @@ normal case. Chapter 4 stated the procedure in three lines:
 3. The adjacent function pointer is the handler. Decompile it.
 ```
 
-*(the host↔MCU command-handler-ID recipe; command vocabulary in `deliverables/prtouch_v3.md` §3)*
+*(verbatim, `course/04_mcu_and_cs1237.md:64-67`)*
 
 This chapter executes that procedure and then keeps going *into* the handler.
 
