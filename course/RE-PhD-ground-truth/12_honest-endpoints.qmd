@@ -594,6 +594,14 @@ Two facts retire §7a's verdict (not its *read* — the branch genuinely constru
    `self.probe_points` is read at L9267, *before* the branch at L13010. So the serpentine the
    branch builds is **not** the order actually probed. Its runtime effect is **UNOBSERVED**.
 
+3. **And the readable Python seals it (migration 0005).** Klipper's `ProbePointsHelper._move_next`
+   probes `probe_points[len(results)]` in strict sequence — probe order *is* list order — and the
+   shipped `bed_mesh._generate_points` is itself a Y-major serpentine. The observed *spiral* matches
+   neither serpentine, so it's an in-`.so` reorder independent of `high_low` — a third source, from
+   plain source files, none of it a guess. This is the discipline paying off: the cheap, readable
+   channel corroborated what the hard decompile only hinted, instead of us pushing the decompile
+   into another over-claim.
+
 Endpoint: `RESOLVED` → **`HYPOTHESIS`** (branch-construction is FACT; the live effect is
 unobserved). The two residuals are now *static*, not bench: which generator produces the
 observed spiral that feeds `probe_points`, and whether the L13010 serpentine block is reached

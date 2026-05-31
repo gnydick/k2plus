@@ -555,6 +555,35 @@ regional-only?). Both are static questions answerable from the binary, not the b
 and hot. Deliverable §10 item 7 + `high_low_temp_leveling.py` header downgraded to match.
 Understanding-ledger migration: `understanding/migrations/0004_*`.
 
+### §5f — high_low residuals investigated; probe order == list order (2026-05-31, migration 0005)
+
+Effort branch `re/highlow-residuals`. Chasing §5e's two residuals via the **readable shipped
+Python** (not the decomp) settled the mechanism question and added a third evidence line for the
+0004 verdict (which is **unchanged**):
+
+- **Probe order == list order (FACT).** `ProbePointsHelper._move_next`
+  (`rootfs/usr/share/klipper/klippy/extras/probe.py:439-456`) probes
+  `self.probe_points[len(self.results)]` strictly in sequence — no reorder in the helper — and
+  the same helper emits the `"probe at %.3f,%.3f is z=…"` lines (probe.py:150-153). So the
+  observed concentric spiral **is** exactly the order `cmd_BED_MESH_CALIBRATE` hands the helper.
+  This **closes §5e's "is the order normalized downstream?" caveat**: it is not — the passed list
+  order is probed verbatim.
+- **Shipped Python yields a serpentine, not a spiral (FACT).** `bed_mesh._generate_points`
+  (`bed_mesh.py:404-421`) is a Y-major serpentine (`for i in y_cnt / for j in x_cnt`, row reversed
+  on `i%2`) — the **same shape** the high_low FALSE arm builds. Its only other reorder
+  (`bed_mesh.py:423-439`, `is_reversed`) is faulty-region handling gated on `self.faulty_regions`,
+  skipped in a normal cal, and still serpentine. So `bed_mesh.py`/`probe.py` never produce a spiral.
+- **⇒ the spiral is imposed inside the `.so`** (in `cmd_BED_MESH_CALIBRATE` or a helper it calls),
+  **inline and un-strtab-named** (the strtab has exactly one `probe_points` and no
+  spiral/ring/generate identifier). This is the third independent line — after bench order-
+  invariance (§5e) and the no-reorder grep (§5e) — that high_low's serpentine orientation never
+  reaches the probe order. **Residual A narrowed** (in-`.so` inline reorder; exact site unpinned).
+
+**Deliberately NOT guessed** (the §5d over-claim lesson): the exact inline spiral site in the
+`.so`, and **Residual B** (the guard gating the L13010 serpentine block — goto/loop-nested,
+needs a structured re-decompile). Both stay OPEN; neither is on a critical path. Deliverable §10
+item 7 carries the matching "REFINED 2026-05-31 (0005)" note.
+
 ## Unknown #4 — CUT_CONT — RESOLVED (transcribed 2026-05-29)
 
 `CUT_CONT` (gcode arg; `AUTO_APAX RUN_TYPE=%d CUT_CONT=%d`) binds to the cdef instance
