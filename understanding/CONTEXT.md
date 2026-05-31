@@ -19,6 +19,11 @@ facts. Keep dates absolute. Last updated: 2026-05-31.
   in the course book or scripts.
 - **Branch per effort; commit constantly.** Each new effort starts its own git branch; commit at
   logical checkpoints (instruction 2026-05-31). Don't accumulate uncommitted work.
+- **Stack or merge immediately — never linger (instruction 2026-05-31).** A completed effort
+  branch is merged into `main` right away (`git merge --no-ff`, grouped merge commit). A
+  follow-up that depends on an unmerged effort is **stacked** on that branch, not branched off
+  `main`. No long-lived parallel independent branches awaiting arbitrary-order merge (avoids
+  O(n²) rebase churn and concurrent conflicts on the shared `understanding/STATE.md` index).
 - **Understanding-migration discipline (this directory).** Every change to a belief is a reversible
   `migrations/NNNN_*` with UP/DOWN, and updates `STATE.md`. See `SKILL.md`. This is also how we keep
   the deliverable AND the course consistent — each migration lists `affected_docs`/`affected_course`

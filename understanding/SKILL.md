@@ -106,6 +106,16 @@ single-source items HYPOTHESIS.
    below). Update `affected_course` to match what you actually touched.
 6. **Update `STATE.md`** — ledger row + the topic's "current net belief" + consistency row.
 7. **Commit** with a message naming the migration id and the RESOLVED→/→HYPOTHESIS transition.
+8. **Land it (branch policy: stack or merge immediately).** When the effort is complete, merge
+   it into `main` **right away** with `git merge --no-ff` (a grouped merge commit so the whole
+   effort — and its migration — reverts in one `git revert -m 1 <merge>`, the git-level DOWN).
+   Do **not** leave independent effort branches lingering to be merged later in arbitrary order:
+   that re-introduces O(n²) rebase churn and, here, guaranteed conflicts on the shared
+   `STATE.md` index. If a follow-up effort *depends* on one still in review, **stack** it
+   (`git switch -c next off the open branch`) instead of branching off `main`. Net rule: every
+   branch is either merged immediately on completion, or stacked on the branch it depends on —
+   never a third lingering-and-parallel state. (This policy is also why `STATE.md` can stay a
+   single hand-maintained index: nothing else edits it concurrently.)
 
 ### To upgrade (apply / re-apply a belief)
 For a topic, the **latest `status: applied`** migration is truth. To verify a checkout is
