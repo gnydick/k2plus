@@ -110,10 +110,21 @@ format:
     code-copy: true
   pdf:
     documentclass: scrbook
+    classoption: [DIV=14]
     keep-tex: true
     include-in-header:
       text: |
         \usepackage{fvextra}
+        % Wider text block (DIV=14 above) gives room for long citation paths + diagrams
+        % without shrinking the font. Let long INLINE code (paths/identifiers like
+        % evidence/.../RETRY_FUN_000ddc1c@000ddc1c.c) break instead of overflowing the margin:
+        % hyphenat[htt] permits breaks inside \texttt; emergencystretch gives TeX slack.
+        \usepackage[htt]{hyphenat}
+        \emergencystretch=3em
+        % Clamp any OVERSIZED rasterized diagram to the text block (max-width only, so
+        % small diagrams are not upscaled; keep aspect ratio).
+        \usepackage[export]{adjustbox}
+        \setkeys{Gin}{max width=\linewidth,max totalheight=0.9\textheight,keepaspectratio}
         % Wrap long code lines (decomp excerpts can be >1500 chars). breaklines handles the
         % leading indentation (spaces); breakafter adds break points at decomp punctuation
         % so long no-space call chains wrap too.
