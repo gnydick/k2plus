@@ -15,22 +15,22 @@ ghidra_proj/
 ghidra_proj_strtab/
 ghidra_proj_*/
 
-# --- Evidence: ALL of evidence/ is TRACKED (the project's forensic record) ---
-# Ghidra decomp dumps, run logs, klipper dicts, strtab tsvs, guard/slotref reports.
-# Real content is only ~29 MB total -- du over-reports ~40x on Windows (cluster slack
-# on tens of thousands of small decomp files), which earlier made these look like GBs.
-# Kept raw + browsable so the forensic basis of every claim is inspectable; still
-# regeneratable from binaries/ + ghidra_scripts/ if needed. (No ignore rule here.)
+# --- Evidence: CURATED forensic record (the CITED subset, NOT full tool output) ---
+# Kept: name-recovery/protocol maps (*_strtab.tsv, *_plt_thunks.tsv, *_klipper_dict.json),
+# the ~58 cited FUN_xxxx@addr.c / RETRY_*.c (so citations resolve), headless run logs, and the
+# guard/slotref reports. The FULL per-function decomp dump (~2000+ .c per .so) is NOT kept --
+# it is Ghidra OUTPUT, regenerated from binaries/*.so via scripts/ghidra_headless.sh ...
+# -postScript DecompileAllToFolder.java. See evidence/README.md. (The uncited dump .c were
+# pruned, not ignored; no blanket evidence ignore rule.)
 
 # --- Bench-validation logs ---
-# The full ~2 GB of read-only printer-log captures (21 files, mostly redundant
-# klippy.log boilerplate) stays out of git as raw files; the COMPLETE set is preserved
-# compressed at evidence/bench_logs_2026-05.tar.xz (~79 MB). The CITED captures
-# (highlow_* A/B/C/D/F, klippy_tail_E) are kept RAW below so citations resolve from a
-# clone and the analysis basis is browsable. Re-pull others with scratch/catfetch.py.
+# The full ~2 GB of read-only printer-log captures (klippy.log dailies + tails) is NOT kept
+# (re-pull with scratch/catfetch.py; see deliverables/bench_validation_plan.md). Only the
+# CITED captures are kept RAW below so citations resolve and the analysis basis is browsable.
 scratch/_logs/*
 !scratch/_logs/highlow_*.txt
 !scratch/_logs/klippy_tail_E.txt
+!scratch/_logs/tail_capture2.txt
 
 # --- IDE / build droppings ---
 .idea/
