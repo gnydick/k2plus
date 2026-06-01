@@ -98,6 +98,28 @@ small (~15 cmds / 5 resps, 3 families).
 
 ---
 
+## Triangulation resolved (2026-06-01) — ready to code against
+
+- **`cfg_regs`** — 1 byte `[6]=REFO,[5:4]=SPEED(00/01/10/11=10/40/640/1280),[3:2]=PGA
+  (00/01/10/11=1/2/64/128),[1:0]=CH`; stock `0x3C`=1280/128. (`deliverables/prtouch_v3.md`
+  §4 + `mainline_klipper/docs/cs1237_protocol.md`, verified vs 3 live values.)
+- **`tri_hold`/trigger** — `pres_tri_hold=min,max,add` (4000,10000,500); `lmt_dead`=arming
+  dead-zone. `min==max` ⇒ raw streaming (no trigger). K2 path = staged monotonic-rise test
+  (`chk[2]≤chk[3]≤chk[4]` + `min / min+add / min+2·add`), sets `tri_chxs|=1<<ch`. On trigger the
+  MCU sets `acq_tick=0` and asserts `swp_pin` in HW. (§5/§6, `pres_tri_check@00010be0`.)
+- **`get_bst_time`** — HOST-side (`PrtouchApax._handle_resault`/`get_bst_time`), so
+  Python-replaceable. (§6b, deliverable residual list.)
+- **`ticks`/`datas` zip format** — DECODED from `prtouch_write_zip@0001006c` /
+  `prtouch_read_zip@00010108`: `[count][ceil(N/4) tile bytes, 2-bit codes 0..3=1..4B,
+  REVERSED order][LE signed deltas, lst_data resets to 0 per blob]`. Ported as `unzip()` in
+  `mainline_klipper/klippy/extras/prtouch_load_cell.py` (smoke-tested). Caveats to validate vs a
+  captured blob: reversed tile order + a possible +1 pad when `N%4==0`.
+
+**Scaffold created:** `mainline_klipper/klippy/extras/prtouch_load_cell.py` — same host
+interface as `cs1237.py`, prtouch backend; config + MCU bindings + `unzip()` are real, the
+measurement/dispatch + probe-trigger paths are stubbed (see its DESIGN DECISION block: HW
+swap-trigger (A) vs host-side detection (B)).
+
 ## Open items (for the implementation phase)
 - Triangulate the behavioral notes (esp. `get_bst_time` host-side; `cfg_regs` bit layout —
   the dict's `config`/`enumerations` blocks + the deliverable's CS1237 §) before coding.
