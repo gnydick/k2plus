@@ -52,7 +52,7 @@ experience — we build all of that up from zero.
 | The RE writeup (the "answers") | `deliverables/prtouch_v3.md`, `scratch/transcriptions/workflow_findings_2026-05-28.md` |
 | The re-implementation | `mainline_klipper/` |
 | Bench-validation plan + results | `deliverables/bench_validation_plan.md` |
-| Raw evidence (decomps, dumps) | `evidence/` (large dumps are gitignored but regeneratable) |
+| Raw evidence (decomps, dumps, logs) | `evidence/` — **fully tracked** forensic record (Ghidra decomp dumps, run logs, klipper dicts, strtab/guard/slotref reports; ~29 MB real). The full ~2 GB of read-only bench logs is preserved compressed at `evidence/bench_logs_2026-05.tar.xz` (~79 MB); the cited captures are raw in `scratch/_logs/`. |
 
 ## Chapters
 

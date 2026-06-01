@@ -15,28 +15,22 @@ ghidra_proj/
 ghidra_proj_strtab/
 ghidra_proj_*/
 
-# --- Large evidence dumps (regeneratable from Ghidra scripts) ---
-# These two are full per-function decomp dumps of a single .so, ~317 MB each.
-# Reproduce by re-running the headless script:
-#   bash scripts/ghidra_headless.sh <proj> <name> -import <so> -postScript DecompileAllToFolder.java
-# The smaller cited evidence files (.log, .json, .tsv, .txt at evidence/ root)
-# remain tracked.
-evidence/2026-05-27_ghidra_prtouch_v3_so/
-evidence/2026-05-27_ghidra_prtouch_v3_so_annotated/
-# 2026-05-28 full annotated decomp dump (~323 MB), same class — regenerate with
-# scripts/annotate_decomp.py + annotate_thunks.py over a fresh DecompileAllToFolder run.
-evidence/2026-05-28_ghidra_prtouch_v3_so_fully_annotated/
-# All Ghidra decompile-dump SUBDIRECTORIES under evidence/ are large + derived
-# (handle_resault* + nozzle_clear ~160 MB; bed_mesh_cal/full_thunks/getbst dumps;
-# regenerate with ghidra_scripts). Only the small cited root files
-# (.log/.json/.tsv directly in evidence/) are tracked. The already-tracked
-# 2026-05-27_ghidra_prtouch_v3/ MCU dump stays tracked (git keeps tracked files).
-evidence/*/
+# --- Evidence: ALL of evidence/ is TRACKED (the project's forensic record) ---
+# Ghidra decomp dumps, run logs, klipper dicts, strtab tsvs, guard/slotref reports.
+# Real content is only ~29 MB total -- du over-reports ~40x on Windows (cluster slack
+# on tens of thousands of small decomp files), which earlier made these look like GBs.
+# Kept raw + browsable so the forensic basis of every claim is inspectable; still
+# regeneratable from binaries/ + ghidra_scripts/ if needed. (No ignore rule here.)
 
-# --- Bench-validation working data (transient, large) ---
-# Printer logs (~2 GB) pulled read-only off the K2 Plus + live tail captures.
-# Regenerate by re-pulling with scratch/catfetch.py (see deliverables/bench_validation_plan.md).
-scratch/_logs/
+# --- Bench-validation logs ---
+# The full ~2 GB of read-only printer-log captures (21 files, mostly redundant
+# klippy.log boilerplate) stays out of git as raw files; the COMPLETE set is preserved
+# compressed at evidence/bench_logs_2026-05.tar.xz (~79 MB). The CITED captures
+# (highlow_* A/B/C/D/F, klippy_tail_E) are kept RAW below so citations resolve from a
+# clone and the analysis basis is browsable. Re-pull others with scratch/catfetch.py.
+scratch/_logs/*
+!scratch/_logs/highlow_*.txt
+!scratch/_logs/klippy_tail_E.txt
 
 # --- IDE / build droppings ---
 .idea/
