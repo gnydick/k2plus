@@ -321,6 +321,13 @@ klippy.log", "stock AUTO_APAX log", "flashed nozzle MCU"). A reader who wants to
 `outlier_check` knows immediately: it's a Tier-0b test, oracle = "stock mesh-cal log,"
 checking the `mean±k·std, dead-band floor` criterion.
 
+> **Update (2026-06-01):** the Tier-1 row (`CS1237 driver` → oracle "flashed nozzle MCU")
+> later gained a *build-path* blocker sitting in front of the flash: mainline Klipper has no
+> GD32 target, and the MCUs are GD32F303 — so the driver must first be built under the
+> STM32F103 target (unvalidated here) or the MCU kept on Creality's firmware. A residual can
+> move *away* from closed when a deeper dependency surfaces — the same category-drift this
+> section describes. See belief-ledger migration 0016.
+
 The `fall_comp` chamber gate deserves a closer look, because it shows how a residual
 *moves* between categories as evidence arrives. It started in Category 3 (characterized,
 pending bench), but the gate condition itself was then *proven unreachable standalone* by

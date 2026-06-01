@@ -228,6 +228,23 @@ session does not hold. (Note "reversible": the `Full backup` pre-req is what mak
 flash an *approved, bounded* action rather than an irreversible one — the difference
 between DEFERRED-pending-approval and truly OUT-OF-REACH.)
 
+::: {.callout-note title="Update (2026-06-01): the flash channel resolved — and the boundary moved again"}
+After this chapter was written, the deployment channel was pinned down (belief-ledger
+migration 0016; `deliverables/bench_validation_plan.md` "Deployment mechanism + the GD32 gate"):
+
+- **The quoted pre-reqs are now corrected.** Flashing is **not** USB/CAN/CanBoot — the host
+  flashes each MCU over on-board UART via `/usr/bin/mcu_util` (boot service `mcu_update`,
+  version-gated from `fw/F008/*.bin`). And the `Full backup` pre-req is *already satisfied*: the
+  stock OTA `.img` restores host+kernel+u-boot, and the staged `noz0_*.bin` re-flashes the
+  nozzle MCU (`FORCE=noz0`).
+- **A new gate appeared — exactly this chapter's thesis in action.** Mainline Klipper has **no
+  GD32 target**, and the MCUs are GD32F303. So "build, flash nozzle MCU" gained a prerequisite
+  that wasn't visible on paper: the CS1237 MCU driver must be built under the STM32F103 target
+  (unvalidated on this chip) or the MCU kept on Creality's firmware. The CS1237-driver row didn't
+  get *closer* to closed — it revealed a **build-path blocker** sitting in front of the flash.
+  Looking harder moved the boundary, which is the whole point.
+:::
+
 **Tier 2 — differential acceptance. The real "drop-in" proof.**
 
 Source: `deliverables/bench_validation_plan.md:166-181`
