@@ -68,6 +68,16 @@ course/_book/
 # Quarto keep-tex / lualatex artifacts in the book root
 course/*.tex
 course/*.log
+course/*.aux
+course/*.toc
+course/*.out
+course/*.pdf
+
+# Quarto in-place HTML render litter: book output is _book/, but per-chapter .html
+# strays land in the source tree during render. (course/_proof/*.html is a deliberate
+# demo and is already tracked, so it stays.)
+course/*.html
+course/RE-*/*.html
 
 # Quarto executable-cell artifacts (mermaid figure outputs, freeze cache)
 course/**/*_files/
