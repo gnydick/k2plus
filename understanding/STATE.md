@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-05-31 (max migration date). Migrations: 15.
+Last updated: 2026-06-01 (max migration date). Migrations: 16.
 
 ---
 
@@ -34,6 +34,7 @@ Last updated: 2026-05-31 (max migration date). Migrations: 15.
 | 0013 | high_low_temp_leveling | Cosmetic ring-index transcription formally CLOSED-accepted (no port stake; behavior oracle-exact) | **applied** | FACT (the decision); the behavior was already FACT via the oracle (0008) | re/cosmetic-closure | 2026-05-31 |
 | 0014 | bed_plane_anchoring | Cosmetic plane-fit transcription formally CLOSED-accepted (no port stake; behavior = v1 get_best_rdy_z analog) | **applied** | FACT (the decision); behavior characterized via the readable v1 ancestor (0009/0011) | re/cosmetic-closure | 2026-05-31 |
 | 0015 | bed_mesh_fall_comp | Course propagation of the rot90 fix completed — on-disk course_grep sweep caught the drift 0012 missed | **applied** | FACT (consistency action; the 0012 fix belief is unchanged — CCW-forward k=1 / CW-back k=-1, port bug fixed) | re/course-fall-comp-sync | 2026-05-31 |
+| 0016 | deployment_flash | Deployment story resolved — host via rebuildable (unsigned) OTA; MCUs via mcu_util/UART (raw images); NEW gate = mainline has no GD32 target | **applied** | mechanism + OTA-unsigned + raw-image-format + no-mainline-GD32-target = FACT (each multi-source / direct inspection); the STM32F103-target-runs-on-this-GD32F303 fallback = HYPOTHESIS (unvalidated on this chip) | re/deploy-flash-mechanism | 2026-06-01 |
 
 ---
 
@@ -98,6 +99,39 @@ edit. Course is now consistent on fall_comp.
 - chain: 0012(superseded) → 0015(applied)
 - course_grep: `validated-pending-bench`
 
+### deployment_flash — mechanism + OTA-unsigned + raw-image-format + no-mainline-GD32-target = FACT (each multi-source / direct inspection); the STM32F103-target-runs-on-this-GD32F303 fallback = HYPOTHESIS (unvalidated on this chip) (latest applied: 0016)
+
+**Deploying the prtouch_v3 mainline port splits cleanly, and the in-repo OTA
+`CR0CN240110C10_R_202605081127_ota_img_V1.1.5.5.img` is the deployment + rollback vehicle.**
+
+- **Host side (12 of 13 modules + config): viable and reversible (FACT).** The OTA is a
+  SWUpdate cpio (u-boot + kernel + rootfs, A/B; no MCU payload). SWUpdate signing is **not
+  enforced** (no `-k` at the call site; the binary lacks signature-enforcement symbols; the
+  vendor image itself ships unsigned/unhashed yet installs). So we can rebuild the OTA with our
+  modified rootfs and the printer will accept it; rollback = reflash the stock OTA.
+- **MCU flash mechanism (FACT, double-confirmed).** All MCUs are flashed at boot by
+  `etc/init.d/mcu_update` (S13) driving **`/usr/bin/mcu_util` over on-board UART** —
+  **no CanBoot / USB / CAN exists on this hardware.** For F008/K2 Plus: main `mcu0`=`/dev/ttyS2`,
+  nozzle `noz0`=`/dev/ttyS3`, `bed0`=`/dev/ttyS4` (skipped), `rs485`=`/dev/ttyS5`; extruder
+  sub-MCU via transparent mode through `noz0`. `mcu_util` is version-gated against the staged
+  `fw/F008/<hw>*.bin`, so baking our bin in makes `mcu_update` the **delivery mechanism, not an
+  adversary** (it only "fights" if stock bins are left staged). `FORCE=noz0` is the
+  deterministic stock-restore lever.
+- **MCU bin format is a non-issue (FACT).** Stock `noz0`/`mcu0` bins are **raw Cortex-M images**
+  (vector table at offset 0, SP+reset into `0x08000000` flash, no header/CRC/signature wrapper),
+  so `mcu_util` flashes a plain image and a Klipper-built `.bin` is the same kind of artifact.
+- **THE GATE that remains (FACT + a HYPOTHESIS fallback): mainline Klipper has no GD32 target.**
+  At the pinned commit `b7c0329`, `src/` has no `gd32` arch, zero `gd32` refs, no `MACH_GD32`.
+  The nozzle/main MCUs are GD32F303 (`gd32f303xb`/`xe`). So the port's "enable CS1237 → make →
+  flash" **cannot be built as written**. Realistic options: (a) build under the **STM32F103**
+  target (GD32F303 ≈ STM32F103, community-run **with caveats** — HYPOTHESIS, unvalidated here);
+  or (b) keep Creality's GD32 firmware on the MCU and run only the host on mainline (needs the
+  host to speak Creality's prtouch MCU protocol — which the port was built to avoid). This is the
+  blocker for the MCU half; the flash *mechanism/format* are not.
+
+- chain: 0016(applied)
+- course_grep: `flash.{0,20}(the )?mainline build|flash \*\*nozzle MCU|CanBoot|build,? flash`
+
 ---
 
 ## Documentation consistency (derived from each topic's HEAD migration)
@@ -127,6 +161,15 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - course/RE-401-reading-at-scale/12_spec-vs-port-divergence.qmd — §6 resolution box; mermaid divergence node corrected; table row
   - course/RE-Masters-verify-scale-reimplement/09_documenting-divergence.qmd — table row (the worked example was already added in 0012)
   - course/RE-101-foundations/13_synthesis-the-first-contact-map.qmd — table row
+
+### deployment_flash — as of migration 0016 (2026-06-01)
+- **docs:**
+  - deliverables/bench_validation_plan.md — MCU-fw line corrected (main=1.1.0.48); new "Deployment mechanism + GD32 gate" section; Tier-1 pre-reqs fixed (mcu_util/UART, not USB/CAN; backup = the OTA)
+  - mainline_klipper/INSTALL.md §Prereqs/Step4/Rolling-back — CanBoot/USB-CAN replaced with mcu_util/UART reality + GD32-target caveat
+- **course:**
+  - course/RE-PhD-ground-truth/12_honest-endpoints.qmd — DONE: dated callout after the Tier-1 quote (flash = mcu_util/UART not USB/CAN; backup = the OTA + staged noz0 bin; + the GD32 build-path gate, framed as the chapter's own "boundary moves" thesis)
+  - course/RE-PhD-ground-truth/11_taxonomy-of-unknown.qmd — DONE: forward-pointer after the tier/oracle table (the CS1237-driver row gained a GD32 build-path blocker = category-drift away from closed)
+  - course/12_bench_validation.md + course/04_mcu_and_cs1237.md — LEGACY flat draft, NOT in _quarto.yml (not in the rendered book); left as-is, covered by course_grep for any future cleanup
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

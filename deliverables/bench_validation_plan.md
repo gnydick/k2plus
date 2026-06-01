@@ -25,7 +25,18 @@ via `catfetch.py` and grepped locally. Results:
   **on-board UART**, not USB/CAN. Stock config: `[mcu]` main → `/dev/ttyS2`,
   `[mcu nozzle_mcu]` → **`/dev/ttyS3`**, `[mcu rpi]` → `/tmp/klipper_host_mcu`.
   Both config templates updated to `serial: /dev/ttyS3`.
-  MCU fw: nozzle `1.1.0.48-...20241220`, main `K2_1.1.3.2-22-...20260113`.
+  MCU fw (from the three `Loaded MCU` lines, `scratch/_logs/klippy_tail_E.txt:14273`):
+  **main `mcu` = `1.1.0.48-...20241220`** and **nozzle `nozzle_mcu` = `1.1.0.48-...20241220`**
+  (both GD32, identical build), while **`rpi` host-process MCU = `K2_1.1.3.2-22-...20260113`**.
+  CORRECTION (2026-06-01): an earlier draft of this line mislabeled the `rpi` host MCU's
+  `K2_1.1.3.2` string as "main" — it is the Linux `[mcu rpi]` host process, NOT the main board;
+  the real main board reports `1.1.0.48`, same as the nozzle. These per-component Klipper build
+  strings are independent of the **system/OTA umbrella version 1.1.5.5**
+  (`tina.112052.20260508`, the version the printer UI and the OTA `.img` filename show). The
+  unit was on system 1.1.5.5 for all bench captures — so the in-repo OTA
+  `CR0CN240110C10_R_202605081127_ota_img_V1.1.5.5.img` is a faithful restore of that system,
+  and `rootfs/usr/share/klipper/fw/F008/noz0_130_G30-noz0_021_000.bin` is the stock nozzle
+  image it ships.
 - **prtouch_v3 config confirmed** exactly matches the deliverable/template:
   `pres_cfg_regs=60`, `pres_cs0_pin=nozzle_mcu:PB13,PB14`,
   `pres_swap_pin=nozzle_mcu:PA15` ↔ `step_swap_pin=!PC7`,
@@ -144,19 +155,53 @@ These confirm the RE behind the `NOTE` blocks in `load_cell_pa_tune.py`,
 `load_cell_outlier_check.py`, `load_cell_g28_precise.py` before deciding whether
 to adopt Creality's exact algorithm in the port.
 
+## Deployment mechanism + the GD32 gate (2026-06-01)
+
+How the port actually reaches the printer — established from the in-repo OTA
+`CR0CN240110C10_R_202605081127_ota_img_V1.1.5.5.img` + the expanded `rootfs/` +
+the mainline checkout. Full proof: `evidence/2026-06-01_deploy_flash_mechanism.md`
+(belief ledger: `understanding/` migration 0016).
+
+- **Host side (12 of 13 modules + config) — deliver via a rebuilt OTA; reversible.**
+  The OTA is a SWUpdate cpio (u-boot + kernel + rootfs, A/B; **no MCU payload**).
+  Signing is **not enforced** (no `-k` at `swupdate_cmd.sh:53`; `sbin/swupdate` lacks
+  signature-enforcement symbols; the vendor image ships unsigned/unhashed yet installs).
+  → we can rebuild the cpio (+ regenerate `cpio_item_md5`) and the printer accepts it.
+  **Rollback = reflash this stock OTA** (and it's the same system that did the bench
+  prints — system 1.1.5.5 — so it's a faithful restore, not "newer stock").
+- **MCU flash = `/usr/bin/mcu_util` over on-board UART** (NOT CanBoot/USB/CAN — that path
+  does not exist here). `etc/init.d/mcu_update` (S13) flashes from `fw/F008/<hw>*.bin`,
+  version-gated. F008/K2 Plus serials: main `mcu0`=`/dev/ttyS2`, nozzle `noz0`=`/dev/ttyS3`,
+  `bed0`=`/dev/ttyS4` (skipped), `rs485`=`/dev/ttyS5`. Baking our bin into `fw/F008/` makes
+  `mcu_update` the **delivery mechanism**; `FORCE=noz0` is the deterministic stock-restore lever.
+- **MCU bin format is a non-issue** — stock `noz0`/`mcu0` bins are **raw Cortex-M images**
+  (vector table at offset 0; no Creality wrapper/CRC/signature), so a Klipper-built `.bin`
+  is the same kind of artifact `mcu_util` already flashes.
+- **BLOCKER — mainline Klipper has no GD32 target.** At the pinned commit `b7c0329`, `src/`
+  has no `gd32` arch / `MACH_GD32` (chips are `gd32f303xb`/`xe`). So the CS1237 **MCU** driver
+  cannot be built as INSTALL.md describes. Decide: (a) build under the **STM32F103** target
+  (GD32F303 ≈ STM32F103, community-run, **unvalidated on this chip** → HYPOTHESIS), or
+  (b) keep Creality's GD32 firmware on the MCU and run only the host on mainline (needs the
+  host to speak Creality's prtouch MCU protocol). **The flash mechanism/format are fine; this
+  is the open risk for the MCU half.**
+
 ## Tier 1 — port bring-up (flashing, reversible; needs explicit approval)
 
 Validates the part that cannot be checked from stock: the **CS1237 MCU driver**
 and the port loading.
 
 Pre-reqs:
-- **Full backup of the stock firmware images** (so a reflash-back is always possible).
-- Confirm toolhead board link: **USB or CAN** → fills `[mcu nozzle_mcu]` serial path.
+- **RESOLVE the GD32 build gate first** (above) — no mainline MCU build exists yet.
+- **Stock-firmware backup: HAVE IT.** The in-repo OTA V1.1.5.5 restores host+kernel+u-boot;
+  `rootfs/usr/share/klipper/fw/F008/noz0_130_G30-noz0_021_000.bin` is the stock nozzle image,
+  re-flashable via `FORCE=noz0` (assumes Creality's serial bootloader stays resident).
+- Flash transport = **`mcu_util` over `/dev/ttyS3`** (nozzle) — NOT USB/CAN/CanBoot.
 - Confirm load-cell pins (template assumes `sclk=nozzle_mcu:PB13, sdo=PB14` from
   `pres_cs0_pin`).
 
-Steps (per `mainline_klipper/INSTALL.md`):
-1. Apply `cs1237_load_cell.patch`, build, flash **nozzle MCU only** (main untouched).
+Steps (per `mainline_klipper/INSTALL.md`, once the GD32 build path is settled):
+1. Apply `cs1237_load_cell.patch`, build for the GD32F303 (STM32F103 target, pending §gate),
+   flash **nozzle MCU only** via `mcu_util -i /dev/ttyS3 -u -f <bin>` (main untouched).
 2. `LOAD_CELL_DIAGNOSTIC` — samples flow, no overflow warnings.
 3. `LOAD_CELL_CALIBRATE GRAMS=<known weight>` — sign + magnitude correct.
 4. `LOAD_CELL_TEST_TAP` — triggers at `trigger_force`, no spurious idle triggers.

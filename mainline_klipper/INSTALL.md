@@ -55,7 +55,10 @@ The integration is structured in two layers:
 
 - A Klipper checkout (`~/klipper`) on the host that drives the K2 Plus.
 - `arm-none-eabi-gcc` plus the standard Klipper Makefile toolchain.
-- Your existing K2 Plus on its stock CanBoot bootloader.
+- Your existing K2 Plus. **NOTE (2026-06-01):** this hardware has **no
+  CanBoot/USB/CAN** MCU bootloader — MCUs are flashed by the host tool
+  `/usr/bin/mcu_util` over on-board UART (`mcu0`=`/dev/ttyS2`,
+  `noz0`=`/dev/ttyS3`). See Step 4.
 - A `printer.cfg` backup before you start.
 
 ## Step 1 — Drop the source files into your Klipper tree
@@ -116,8 +119,28 @@ For the **nozzle MCU** (toolhead board) enable:
 For the **main MCU** the new option can stay off — the main MCU doesn't
 talk to the CS1237 directly.
 
-`make clean && make` for each, then flash each MCU via the existing
-CanBoot bootloader path (USB or CAN, whichever your K2 Plus uses).
+> **GATE — mainline has no GD32 target (2026-06-01).** The K2 Plus MCUs are
+> **GD32F303** (`gd32f303xb` nozzle / `gd32f303xe` main). Mainline Klipper has
+> no `gd32` architecture / `MACH_GD32` (verified at the pinned commit), so no
+> menuconfig option targets this chip. Realistic path: build under the
+> **STM32F103** target (GD32F303 ≈ STM32F103 — community-run, **with caveats**:
+> flash wait-states, ADC/timing, USB) — **unvalidated on this exact chip, verify
+> before flashing** — or keep Creality's stock GD32 firmware on the MCU and run
+> only the host modules on mainline. See `understanding/` migration 0016 +
+> `deliverables/bench_validation_plan.md` "Deployment mechanism + the GD32 gate".
+
+`make clean && make` for each. **Flashing is NOT CanBoot/USB/CAN** — this
+hardware uses Creality's host flasher over on-board UART:
+
+```
+# nozzle MCU only (main untouched):
+/usr/bin/mcu_util -i /dev/ttyS3 -u -f out/klipper.bin
+```
+
+Or stage the built `.bin` (named to match the `fw/F008/<hw>*` version scheme)
+into `/usr/share/klipper/fw/F008/` and let the boot service `mcu_update` flash
+it — the native, self-healing path. `FORCE=noz0` forces a reflash regardless
+of the running version.
 
 ## Step 5 — Replace your printer.cfg's prtouch sections
 
@@ -222,7 +245,9 @@ endstop / probe input on the same Klipper run. After bring-up succeeds,
 ```
 mv printer.cfg printer.cfg.bad
 cp printer.cfg.backup printer.cfg
-# re-flash Creality's firmware images via CanBoot
+# restore stock MCU firmware: FORCE=noz0 re-run /etc/init.d/mcu_update
+#   (flashes fw/F008/noz0_*.bin via mcu_util over /dev/ttyS3), or reflash the
+#   full stock OTA (.img) to restore host + kernel + the fw/F008 staging
 sudo systemctl restart klipper
 ```
 
