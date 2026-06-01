@@ -8,6 +8,12 @@ reference/
 # Reproduce by re-extracting the K2 Plus firmware squashfs.
 rootfs/
 
+# --- Stock firmware OTA image (the blob rootfs/ is expanded from) ---
+# ~136 MB Creality SWUpdate cpio (e.g. CR0CN240110C10_R_*_ota_img_V*.img). Kept
+# locally only: it's the source for rootfs/ above AND the stock-firmware rollback
+# vehicle (see deliverables/bench_validation_plan.md + understanding/ migration 0016).
+*.img
+
 # --- Ghidra working state ---
 # Project DBs, lock files, transient analysis output. Scripts under
 # ghidra_scripts/ are tracked; the per-project state is not.
