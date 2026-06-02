@@ -1,0 +1,360 @@
+# RE Masters · Chapter 13 — Replacing the Blob: An Open-Python Port Against Stock Firmware
+
+> **Objective.** Chapter 7 attached *feature modules* to a stock host's hooks. This chapter
+> goes one level deeper: replacing the **closed sensing core itself** — Creality's 1.3 MB
+> compiled Cython blob `prtouch_v3_wrapper.cpython-39.so` — with open Python, **without
+> reflashing the MCU**. You'll learn the four moves that make this tractable: (1) decompose a
+> blob by the question *"can this be host Python?"* and find the immovable **floor**; (2) read
+> the MCU's **own command dictionary** as the protocol spec instead of guessing a wire format;
+> (3) recognize when *the signal you need was already reverse-engineered* and just consume it;
+> and (4) reuse the host's own interfaces (subclass, mirror) instead of reinventing. The thread
+> running through all four is the same honesty discipline from Volume PhD: state exactly what
+> compiles-and-is-tested versus what still needs a printer.
+
+---
+
+## 1. Concept — "we have the code" is a trap
+
+Start with the sentence a newcomer says when told the host logic is on disk: *"we already have
+all the prtouch_v3 code, so we just reuse it."* Open the files and that sentence collapses
+(`rootfs/usr/share/klipper/klippy/extras/`):
+
+```text
+prtouch_v3.py                       18 lines  — glue: import the wrapper, register it as probe
+prtouch_v3_wrapper.cpython-39.so   1.3 MB    — stripped ARM Cython .so: ALL the logic
+```
+
+`prtouch_v3.py` is an 18-line loader; every behaviour — CS1237 sensing, the tap, sag-comp,
+outlier reject, precise-G28, PA tune — lives in the `.so`, a **closed, architecture-locked
+(`arm_cortex-a7`) binary with no source.** So "we have the code" is false: we have *the blob we
+are trying to replace* plus our reverse-engineering of it. Having the blob is having the
+problem, not the solution — it is the reference you write the open replacement *against*.
+
+That reframes the goal. It is not "add features the host lacks" (the blob already has them); it
+is **"retire the closed blob in favour of open Python"** — the *replace* half of this
+workspace's one-line mission. And it comes with a hard constraint discovered the migration
+before (`understanding/` migration 0016): mainline Klipper has **no GD32 target**, so reflashing
+the MCU to a mainline driver is its own blocked project. The pragmatic path — the one this
+chapter walks — is to **keep Creality's stock MCU firmware** and replace only the *host* side
+(`understanding/` migration 0017). That immediately raises the organizing question of the whole
+port:
+
+> **Which parts of a closed blob can become host Python at all — and which are an immovable
+> floor?** Answer that first; it tells you the shape and the size of the job before you write a
+> line.
+
+---
+
+## 2. Decompose by "can this be host Python?"
+
+A blob is not one thing. Split it by *where the work must run*:
+
+| Layer | What it is | Host Python? | Status going in |
+|---|---|---|---|
+| **Feature algorithms** | sag-comp, outlier, precise-G28, PA-tune, thermal, … | **Yes** (pure host math) | **already done** — the Chapter-7 modules |
+| **Sensing / probe core** | issue MCU commands, decode waveforms, tap-time refine, orchestrate the probe | **Yes** *if* the MCU exposes the primitives | **the new work** |
+| **Real-time acquisition** | CS1237 register I/O, the digital filter, the trigger comparator, buffering | **No — must run on the MCU** | **the floor** (stays Creality's C) |
+
+Two facts fall out of this table immediately, and both *shrink* the job:
+
+1. **The top layer is already paid for.** The twelve feature modules from Chapter 7 ride the
+   `load_cell` object interface, not any specific sensor — verified: none of them reference the
+   chip driver at all. So they need **zero changes** when the sensor backend swaps. Even
+   `pa_tune` (Chapter 7 §6) rides `load_cell.get_collector()`, so it too is untouched.
+2. **The floor is genuinely immovable, and that's fine.** Bit-banging a 24-bit ADC and watching
+   a force threshold in hard real time *cannot* live on a Linux host across a serial link.
+   Keeping it as Creality's firmware is not a compromise — it is the correct place for it, and
+   it is the *only* part that stays closed.
+
+So the entire job reduces to **one new layer**: a host module that drives the stock MCU's
+sensing protocol and presents the standard `load_cell` interface. Everything above it is reused;
+everything below it can't be Python anyway. Naming the floor first turned "replace a 1.3 MB
+blob" into "write one sensor module."
+
+---
+
+## 3. Read the MCU's own dictionary — don't guess the wire format
+
+To write that one module you need the host↔MCU protocol. The instinct is to reverse it out of
+the `.so`. The shortcut: **a Klipper MCU ships its protocol as a self-describing command
+dictionary**, and we already extracted it (`evidence/2026-05-27_noz0_F008_klipper_dict.json`).
+That file *is* the spec — every command the firmware accepts and every response it emits, with
+exact field formats. Filtering it for the sensor family yields a small, closed surface (full
+table in `scratch/prtouch_mcu_protocol_inventory.md`): ~15 commands / 5 responses across three
+families (`pres` = probing, `apax` = pressure-advance, `step` = the trigger wiring).
+
+The two entries that decide whether the whole port is even *possible*:
+
+```text
+read_prtouch_pres   oid=%c is_src=%c ch=%c idx=%c len=%c          # command: read a buffer
+resault_prtouch_pres oid=%c tri_chxs=%c buf_len=%c ch=%c idx=%c len=%c ticks=%.*s datas=%.*s
+```
+
+That `is_src` flag + the `ticks`/`datas` arrays in the response mean **the firmware will hand
+the host raw (or filtered) sample buffers on demand.** That is the primitive a `load_cell`
+sensor needs. The feasibility gate — *"does stock firmware expose enough to feed a host sensor,
+or only fire a hardware trigger?"* — is answered **yes, from the firmware's own dictionary**, no
+inference required. This is the transferable move:
+
+> **Before reverse-engineering a wire format out of a binary, check whether the device
+> *describes its own protocol*.** Klipper's command dict, USB descriptors, a `.proto`, an
+> introspection endpoint — a self-describing interface is a higher-authority source than a
+> decompile, and it's faster. Reverse the binary only for the parts the description omits.
+
+---
+
+## 4. The signal you need may already be reverse-engineered
+
+Here is the chapter's sharpest lesson, and it began as a *mistake worth showing*. Asked how the
+open probe should detect nozzle contact, the first framing offered two options: **(A)** arm the
+MCU's trigger and let it assert a pin in hardware, versus **(B)** stream samples to the host and
+detect the tap in Python — and (B) was wrongly billed as "more mainline." A one-line question
+from the user cut through it: *"the signal from the probe — didn't you find that code?"*
+
+We had. The deliverable already documented it (`deliverables/prtouch_v3.md` §6): on contact the
+nozzle MCU **asserts the swap pin in hardware** (`prtouch_pres_task@00010e50`), and that pin is
+wired to the main MCU's input (`step_swap_pin`, `!PC7`), watched by `prtouch_step_task@00011280`.
+The "probe signal" is not something the host must *compute from samples* — it is a **GPIO edge
+the firmware already emits on contact.** And a GPIO edge that stops motion is, exactly, an
+**endstop**.
+
+That dissolves the dichotomy, and it corrects the error: mainline's own `load_cell_probe`
+*also* detects on the MCU (via an `MCU_trigger_analog` comparator) and emits a trsync trigger —
+it does **not** software-detect the tap on the host either (`reference/klipper/klippy/extras/load_cell_probe.py:289-365`).
+Creality's swap-pin trigger is the functional twin of mainline's comparator. So "use the hardware
+signal" *is* the mainline-faithful choice, not a shortcut. One verification sealed it — the stock
+**main**-MCU dictionary (`evidence/2026-05-27_mcu0_F008_klipper_dict.json`) carries the full
+standard endstop stack: `config_endstop`, `endstop_home`, `config_trsync`, `trsync_start`,
+`stepper_stop_on_trigger`. So the swap pin wires up as a bog-standard mainline endstop.
+
+> **Inventory what you already know before you design.** A "new" subproblem (host-side tap
+> detection, with all its latency and safety questions) evaporated the moment we re-read our own
+> evidence. The signal was found chapters ago; the only move left was to *consume* it the
+> standard way. When a design fork appears, first ask whether the RE record already collapses it.
+
+---
+
+## 5. Reuse the host's interfaces — subclass, mirror, don't reinvent
+
+With the floor named (§2), the protocol read (§3), and contact resolved to an endstop (§4), the
+code is small because it leans entirely on existing host machinery:
+
+**The sensor mirrors a sibling.** `mainline_klipper/klippy/extras/prtouch_load_cell.py` presents
+the *same* surface as the CS1237 driver (`cs1237.py`) — `get_mcu` / `get_samples_per_second` /
+`get_range` / `add_client` — so `load_cell` consumes it identically. Only the data path differs:
+where `cs1237.py` rides Klipper's standard `sensor_bulk_data`, the prtouch sensor registers a
+handler on `resault_prtouch_pres`, decodes the blobs, and feeds the *same* `bulk_sensor.BatchBulkHelper`
+`add_client` contract. The interface is reused wholesale; only the bytes in the middle are new.
+
+**The probe subclasses mainline.** `mainline_klipper/klippy/extras/prtouch_probe.py` is barely
+more than a subclass of `probe.ProbeEndstopWrapper` — it inherits the swap-pin endstop and the
+descend-via-homing machinery, and adds exactly one behaviour: bracket each descend with arming
+and disarming the MCU trigger. Verbatim, the whole override:
+
+```python
+class PrtouchProbeEndstop(probe.ProbeEndstopWrapper):
+    def _probe_prepare(self):
+        probe.ProbeEndstopWrapper._probe_prepare(self)
+        self._get_sensor().arm_trigger()      # MCU asserts swap pin on contact
+    def _probe_finish(self):
+        try:
+            self._get_sensor().disarm()
+        finally:
+            probe.ProbeEndstopWrapper._probe_finish(self)
+```
+
+Everything else — homing, trsync, multi-sample averaging, the `PROBE`/`QUERY_PROBE` commands —
+is inherited from `PrinterProbe`'s helpers (`ProbeOffsetsHelper`, `SampleAveragingHelper`,
+`HomingViaProbeHelper`). **The amount of original code is proportional to the amount of genuinely
+novel behaviour, and almost nothing here is novel** — it's stock endstop probing with a
+two-line arming bracket. That is the goal: a port whose size reflects its true delta from the
+host, not its apparent scope.
+
+One design fact the code has to respect, and it's worth a comment in the source: the prtouch
+acquisition is **single-mode** — streaming (continuous samples) *or* trigger (the swap pin), never
+both. So the continuous `load_cell` stream and a probing tap are *sequenced*, not simultaneous;
+the probe must ensure no streaming client is live when it arms. Reading the firmware's mode
+switch (`min_hold == max_hold ⇒ stream, else trigger`, `deliverables/prtouch_v3.md` §5–6) is what
+tells you that constraint exists *before* it surprises you at runtime.
+
+---
+
+## 6. Decoding the wire — reverse a compression format, then prove the decoder
+
+The one piece §3's dictionary *doesn't* spell out is how the `ticks=%.*s datas=%.*s` byte blobs
+are packed. They are delta-compressed by `prtouch_write_zip@0001006c` (decomp in
+`evidence/2026-05-27_ghidra_prtouch_v3/`). Reading the compressor yields the format: a count
+byte, then 2-bit-per-sample width codes packed four to a byte (stored in *reverse* tile order),
+then little-endian signed deltas (the first absolute, since the running value resets per blob).
+That became `unzip()` in `prtouch_load_cell.py`.
+
+Two disciplines apply to a decoder reversed from a binary:
+
+1. **Mark the decompiler-derived ambiguities.** The reversed tile order and a possible
+   `N % 4 == 0` pad byte are noted as CAVEATS in the function's docstring — they are the parts a
+   decompile can't fully pin, flagged for validation rather than silently trusted.
+2. **Prove the logic you *can* prove now.** `scratch/test_prtouch_unzip.py` round-trips the
+   decoder against a reference encoder across 7 cases (multi-tile, every byte width, negative
+   deltas) — all pass. But that test only proves the decoder is **self-consistent with our
+   *understanding* of the format**; it does **not** prove the format matches the firmware. That
+   needs a real captured `resault_prtouch_pres` blob, and there isn't one in the read-only logs.
+   So the decoder's status is precisely: *logic-verified, firmware-format pending a capture* —
+   which is the next section's whole point.
+
+---
+
+## 7. The honest ceiling — what compiles is not what's validated
+
+Everything in §§3–6 compiles, and the decoder is unit-tested. None of it has run on the printer.
+Stating that boundary precisely is the deliverable, not an apology (it is the same discipline as
+Volume PhD Chapter 12's "honest endpoints"). The status, recorded verbatim in
+`scratch/prtouch_mcu_protocol_inventory.md` ("Implementation status"), separates three tiers:
+
+- **Done & checkable here:** the protocol surface (from the dict), the sensor + probe modules
+  (compile), the `unzip` *logic* (unit-tested), the feature-module compatibility (verified by
+  grep — none touch the chip driver).
+- **Implemented, but unvalidated without a deploy:** `unzip` vs a *real* blob; the streaming↔
+  trigger mode coordination; the per-sample tick→print-time clock alignment ordering.
+- **Deliberately not built:** `get_bst_time` sub-sample Z refinement (a precision upgrade — the
+  bare trigger Z works without it); Creality's MCU-synced `apax` PA path (the host
+  `get_collector` approximation suffices).
+
+The line that matters: the open host stack **replaces the blob in code**, and the only remaining
+gate is a **host-only deploy** (no flash) to capture a blob and run a `G28` / `BED_MESH_CALIBRATE`.
+Until that, "replaced" means *written, compiling, and unit-tested where possible* — not *proven on
+hardware*. Saying so is what keeps the claim trustworthy.
+
+---
+
+## 8. Diagram — the three layers and the one new module
+
+```{mermaid}
+flowchart TB
+  subgraph FEAT["Feature layer — Chapter 7 modules (UNCHANGED, ride load_cell)"]
+    direction LR
+    F1["bed_mesh_fall_comp"]; F2["load_cell_outlier_check"]
+    F3["load_cell_g28_precise"]; F4["load_cell_pa_tune"]
+  end
+
+  subgraph CORE["Sensing core — the NEW open Python (replaces the blob)"]
+    direction LR
+    S["prtouch_load_cell.py<br/>sensor: same interface as cs1237.py;<br/>arm/disarm + unzip(resault_prtouch_pres)"]
+    P["prtouch_probe.py<br/>subclass of probe.ProbeEndstopWrapper<br/>(swap-pin endstop + arm bracket)"]
+  end
+
+  subgraph FLOOR["The floor — STOCK Creality firmware (cannot be host Python)"]
+    direction LR
+    A["CS1237 register I/O + digital filter"]
+    T["trigger comparator -> asserts swap pin"]
+  end
+
+  FEAT -->|"load_cell object interface"| CORE
+  S -->|"config/start/read/stop_prtouch_pres<br/>(protocol from the MCU's own dict)"| FLOOR
+  P -.->|"swap pin = standard config_endstop<br/>(the signal already RE'd, §4)"| FLOOR
+
+  style FLOOR fill:#0b1f2a,color:#fff
+  style CORE fill:#117733,color:#fff
+  style FEAT fill:#882255,color:#fff
+```
+
+The diagram is the §2 table made visual, and it encodes the whole strategy: the magenta feature
+layer is reused, the green core is the only new code, and the dark floor stays closed because it
+*has* to. The two arrows into the floor are the two protocol seams — the command stream (solid)
+and the hardware trigger consumed as an endstop (dotted).
+
+---
+
+## 9. Recreate-anywhere recipe
+
+To replace a closed host module with open code while keeping a device's firmware:
+
+1. **Disabuse "we have the code."** Locate the real logic; if it's a stripped/compiled blob, you
+   have the *target*, not the source. Your deliverable is the open replacement.
+2. **Decompose by where the work must run** (§2). Tabulate every responsibility as
+   host-portable vs **floor** (hard-real-time / device-local). Name the floor first — it bounds
+   the job and is the part you *keep*.
+3. **Subtract what's already done.** Anything that consumes a stable host interface (not the
+   thing you're replacing) needs no change. Confirm by searching for coupling, don't assume.
+4. **Find a self-describing protocol** (§3) before reversing a wire format from the binary.
+   Use it to answer the feasibility gate (*does the device expose the primitives the host layer
+   needs?*) from the highest-authority source available.
+5. **Inventory the RE you already have** (§4). A "new" subproblem may already be solved in your
+   notes; re-read before you design. A device signal you reverse-engineered earlier may be
+   directly consumable by a *standard* host mechanism (here: a GPIO trigger → an endstop).
+6. **Reuse host interfaces** (§5): mirror a sibling driver's surface, subclass the host's base
+   classes, feed its existing helpers. Keep original code proportional to genuine novelty.
+7. **For any format reversed from a binary** (§6): mark the decompiler-ambiguous parts, and
+   prove what you can (a self-consistency test) while labeling what you can't (firmware match)
+   as pending.
+8. **State the ceiling** (§7): separate *compiles* from *unit-tested* from *validated-on-device*,
+   and name the single gate (here, a deploy) that moves the last one.
+
+**What changes off-target.** A different blob/host shifts mechanics, not moves. Replacing a
+closed camera-pipeline `.so` that talks to an ISP over a kernel ioctl: the ioctl ABI is the
+"self-describing protocol" (read the kernel headers, not the blob); the ISP's real-time AE/AWB
+loop is the floor; a userspace daemon is the open layer. The recipe — name the floor, read the
+described interface, reuse what exists, prove-or-flag, state the ceiling — is invariant.
+
+---
+
+## 10. Pitfalls
+
+- **Believing "we have the code" when you have a blob.** *Symptom:* a plan to "reuse" a
+  1.3 MB stripped `.so` as if it were Python. *Fix:* the blob is the reference; the source is
+  what you write (§1).
+- **Trying to move the floor to the host.** *Symptom:* a plan to bit-bang the ADC or watch the
+  trigger threshold from Linux over a serial link. *Fix:* hard-real-time, device-local work stays
+  on the device; identify it first and keep it (§2).
+- **Reversing a wire format the device already documents.** *Symptom:* hours in the decompiler
+  reconstructing a command you could have read from the MCU's command dict / a header / a
+  descriptor. *Fix:* check for a self-describing interface first (§3).
+- **Re-deriving a signal you already reverse-engineered.** *Symptom:* designing host-side
+  detection for a contact event the firmware already emits as a GPIO edge. *Fix:* inventory the
+  RE record; consume the existing signal the standard way (§4).
+- **Writing original code where a subclass would do.** *Symptom:* a hand-rolled probe/endstop
+  state machine duplicating `ProbeEndstopWrapper`. *Fix:* subclass and override the one method
+  that differs (§5).
+- **Trusting a decompiler-derived decoder without flagging its ambiguities, or shipping it as
+  "validated" on a self-consistency test alone.** *Fix:* mark the CAVEATS; distinguish
+  logic-verified from firmware-validated (§6–7).
+- **Claiming "replaced" when you mean "written."** *Symptom:* a port that compiles described as
+  done. *Fix:* the three-tier ceiling and the named gate (§7).
+
+---
+
+## 11. Exercise
+
+Use only files in this repo; cite line numbers.
+
+1. **Name the floor for a different subsystem.** Pick the AUTO_APAX (PA-tune) path. Using §2's
+   question, list which of its responsibilities are host-portable and which are the floor. (Hint:
+   the `apax` family in `scratch/prtouch_mcu_protocol_inventory.md` co-captures step intervals on
+   the MCU — which side must that be on, and why?) Then explain why the current `pa_tune` port
+   (Chapter 7 §6) is allowed to *skip* the floor entirely.
+
+2. **Verify the feasibility gate yourself.** Open `evidence/2026-05-27_noz0_F008_klipper_dict.json`
+   and find `read_prtouch_pres` and `resault_prtouch_pres`. Argue in two sentences why their
+   existence is what makes a host `load_cell` sensor *possible*, and what the port would have had
+   to do instead if the firmware exposed *only* a hardware trigger and no buffer read-back.
+
+3. **Trace the dichotomy collapse.** Read the "PROBE CONTACT — RESOLVED" block in
+   `prtouch_load_cell.py`. In your own words, why is consuming the swap-pin trigger as an endstop
+   *not* less mainline than host-side detection? Cite the mainline file that shows `load_cell_probe`
+   also detects on the MCU.
+
+4. **Find the one true line of novelty.** In `prtouch_probe.py`, identify the *only* behaviour
+   `PrtouchProbeEndstop` adds over the stock `probe.ProbeEndstopWrapper` it subclasses. Then argue
+   whether that minimal delta is a strength or a risk, and what single runtime fact (§5) the probe
+   must guard against because of it.
+
+5. **Grade the decoder.** Using Chapter 1's CONFIRMED/INFERRED/HYPOTHESIS grades, classify the
+   claim "`unzip()` decodes the firmware's `resault_prtouch_pres` blobs correctly." Which evidence
+   supports it (the test), what's the residual (§6 CAVEATS), and what single artifact would
+   upgrade the grade?
+
+> **Checkpoint:** you can now replace a closed host blob with open code by naming the immovable
+> floor first, reading the device's self-describing protocol instead of guessing, consuming
+> signals you already reverse-engineered through standard host mechanisms, subclassing/mirroring
+> the host's own interfaces so original code tracks genuine novelty, and stating a precise ceiling
+> that separates *written* from *validated*. That is the full re-implementation arc — from the
+> Chapter-7 feature hooks down to the sensing core — on a device whose firmware you never touched.

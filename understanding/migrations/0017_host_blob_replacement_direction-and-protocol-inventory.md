@@ -5,7 +5,7 @@ title: Direction set — replace the host Cython blob with open Python keeping s
 date: 2026-06-01
 branch: re/host-blob-replacement
 supersedes: none
-status: applied
+status: superseded
 confidence: the DIRECTION = a decision (FACT); the prtouch MCU protocol surface = FACT (the nozzle MCU's own embedded command dict); feasibility of the Python sensing layer = HIGH/ANSWERED (raw SRC/FTR readback + a dedicated apax path both exist); the per-command behavioral notes + the Python reimplementation itself = HYPOTHESIS / UNBUILT
 evidence:
   - evidence/2026-05-27_noz0_F008_klipper_dict.json — authoritative: 15 prtouch commands + 5 responses (config/start/read/stop_prtouch_{pres,apax,step})
