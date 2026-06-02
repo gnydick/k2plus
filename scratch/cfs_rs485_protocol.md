@@ -100,11 +100,43 @@ method is a thin wrapper that calls `send_data` with a specific `cmd` byte. Reco
 - `evidence/2026-06-01_ghidra_box_protocol/` (78 decompiled fns incl. `send_data` wrapper `FUN_0018e49c`).
 - Tooling: `scripts/extract_methoddefs.py` (new), `scripts/extract_strtab_relocs.py`.
 
-## Remaining (next sub-step)
-1. **Box-app command catalog:** read the `communication_*` impls (e.g. `get_rfid` `0x000765c0`)
-   for the literal `cmd` byte each passes to `send_data` → table of (operation → function_code,
-   payload layout, response layout). The decomps are large Cython; grep each for the small-int
-   `cmd` constant + the `data=[...]` build.
-2. **serial_485 transport blob:** confirm head/crc placement + any escaping/retry on the wire
-   (or settle it with a read-only bus capture if a CFS is attached).
-3. **`filament_rack_wrapper`** role on the bus.
+## Command catalog — STRUCTURE decoded; numeric values located, not yet extracted
+
+The box-app `function_code` for each operation is **not** an inline literal. Traced from
+`communication_get_rfid` impl (`FUN_0007603c`):
+
+```
+cmd  = <module-level dict @ slot DAT_001f8858>["GET_RFID"]     # operation name -> code byte
+data = self.parse.parse_num_to_byte(n)                          # payload encoder (num->bytes)
+self.send_data(addr, cmd, timeout, data=data)
+```
+
+So the catalog is a **single module-level dict** (Cython global at Ghidra `0x001f8858`) mapping
+operation-name → code byte, built once in the module-init. Helpers on the `ParseData` class:
+- `ParseData.__init__` is a **no-op** (`FUN_0003de68` returns None) — the table is class/module
+  level, not instance state.
+- `ParseData.get_cmd_num` (`FUN_00044560`) is a **slot/lane bitmask decoder** (tests bits 0-3 of
+  a value → which of the 4 box lanes A/B/C/D it targets) — NOT the code table.
+- `ParseData.parse_num_to_byte` / `parse_num_string_to_byte` — payload (int/str → byte list).
+- `ParseData.get_key_from_value` — reverse map (code → name).
+
+**Operation keyspace (FACT — strtab, ~30 keys):** GET_RFID, GET_REMAIN_LEN, GET_BUFFER_STATE,
+GET_BOX_STATE, GET_BOX_MODE, SET_BOX_MODE, GET_FILAMENT_SENSOR_STATE, GET_HARDWARE_STATUS,
+GET_VERSION_SN, PRELOADING, CREATE_CONNECT, CTRL_CONNECTION_MOTOR_ACTION,
+CTRL_MATERIAL_MOTOR_ACTION, MEASURING_WHEEL, EXTRUDE, EXTRUDE_PROCESS, RETRUDE, RETRUDE_PROCESS,
+BUFFER, FLUSH_ARRAY, FLUSH_LENGTH, MODE, CONNECTION(S), … (+ EXTRUDE_ERR*/RETRUDE_ERR* = result
+states, CR_BOX_* = flush/gcode-generation tokens, 6-hex = filament RGB colors — all distinct
+from the wire codes).
+
+**The one piece still missing = the literal `name → byte` values.** They are interned-int
+constants set into the `0x001f8858` dict by the module-init (`__pyx_pymod_exec_box_wrapper`).
+
+## Remaining (next sub-steps, in order)
+1. **Extract the cmd-byte values:** decompile the module-init, find the `PyDict_SetItem(<0x001f8858
+   dict>, "<KEY>", <int>)` build, and resolve each interned `__pyx_int_*` slot (read the
+   PyLongObject's `ob_size`/`ob_digit` from `.data`) → the final operation → function_code table.
+   Cheaper alternative if a CFS is physically attached: a **read-only bus/log capture** prints the
+   `data_send: 0x%x` cmd bytes directly.
+2. **`parse_num_to_byte` payload layout** per command (lengths/endianness of the `data` field).
+3. **serial_485 transport blob:** confirm head/crc placement + escaping/retry on the wire.
+4. **`filament_rack_wrapper`** role on the bus.

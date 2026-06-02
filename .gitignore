@@ -113,3 +113,6 @@ scratch/mermaid_test/t_files/
 evidence/2026-06-01_ghidra_box_protocol/*
 !evidence/2026-06-01_ghidra_box_protocol/FUN_0018e49c@0018e49c.c
 scratch/_box_wrapper_strings.txt
+# cmd-table probe decomps — regenerable (DecompileFuncAddr); findings captured in
+# scratch/cfs_rs485_protocol.md with the function addresses.
+evidence/2026-06-01_ghidra_box_cmdtable/
