@@ -41,27 +41,29 @@ SAMPLE_NO_DATA = -0x80000000     # prtouch_write_zip sentinel (skipped sample)
 
 
 # ===========================================================================
-# DESIGN DECISION (unresolved — needs your call before finishing the module)
+# PROBE CONTACT — RESOLVED (2026-06-01): the swap-pin hardware trigger
 # ---------------------------------------------------------------------------
-# The prtouch firmware can detect contact TWO ways; mainline load_cell_probe
-# assumes the second. We must pick one for probing:
+# Contact is NOT software-detected on the host. The nozzle MCU's prtouch
+# trigger (min/max/add_hold, armed via start_prtouch_pres) asserts the swap pin
+# in HARDWARE on contact (prtouch_pres_task@00010e50); that pin is wired to the
+# main MCU input step_swap_pin = !PC7 (config_prtouch_step,
+# prtouch_step_task@00011280). This is the functional equivalent of mainline's
+# MCU-side load-cell trigger (trigger_analog / load_cell_endstop) — both detect
+# on the MCU and emit a trsync trigger; mainline does NOT host-detect the tap
+# either. So the host consumes it the standard mainline way: the swap pin is a
+# `config_endstop`, homed via `endstop_home` + `trsync` +
+# `stepper_stop_on_trigger` — ALL present in the stock main-MCU command dict
+# (verified 2026-06-01 against evidence/2026-05-27_mcu0_F008_klipper_dict.json).
 #
-#  (A) Hardware trigger (Creality's native, lowest latency): arm the MCU's own
-#      trigger (min/max/add_hold) via start_prtouch_pres; the MCU asserts the
-#      swap pin on contact and the main MCU halts via the wired loopback. The
-#      host just arms + waits on the swap-pin endstop. Reuses the on-MCU
-#      trigger algorithm (the floor) — least new code, but it is NOT how
-#      mainline load_cell_probe works.
-#
-#  (B) Host-side trigger (most "mainline"): run streaming mode
-#      (min_hold == max_hold), decode the continuous sample stream here, and
-#      let mainline load_cell_probe's host logic detect the tap. Uses only the
-#      sample-stream primitive; matches mainline exactly; higher latency +
-#      more host work.
-#
-# This scaffold implements the STREAMING SAMPLE PATH (needed by both, and the
-# whole point of presenting a load_cell sensor). The probe-trigger choice
-# (A vs B) is left as `setup_trigger_analog` / TODO below.
+# Division of labour:
+#   - THIS sensor: arm/disarm the nozzle trigger (start/stop_prtouch_pres) and
+#     stream force samples (read_prtouch_pres -> resault) for force readout / PA
+#     / get_bst_time trigger-Z refinement.
+#   - the PROBE object: a swap-pin endstop driven by standard mainline trsync.
+#     Open sub-step (next): reuse load_cell_probe with the swap pin as its
+#     endstop, vs. a thin prtouch_probe that arms this sensor + homes the
+#     swap-pin endstop. (Note: load_cell_probe's setup_trigger_analog hook
+#     assumes an MCU comparator we don't have on stock fw — see below.)
 # ===========================================================================
 
 
@@ -194,12 +196,14 @@ class PrtouchLoadCellBase:
         self._clients.append(callback)
 
     def setup_trigger_analog(self, trigger_analog_oid):
-        # DESIGN DECISION (A vs B above). Path A would attach the hardware swap
-        # trigger here; path B leaves detection to host load_cell_probe over the
-        # streamed samples. Unresolved -> not wired.
+        # Path A (resolved): contact is the swap-pin HARDWARE endstop, not a
+        # host/trigger_analog comparator. On stock firmware there is no
+        # trigger_analog to attach (that would need our flashed MCU driver), so
+        # this mainline hook is intentionally unsupported — configure the probe
+        # as a swap-pin config_endstop instead (see the PROBE CONTACT block).
         raise self.printer.config_error(
-            "prtouch %s: probe-trigger path not yet implemented "
-            "(see DESIGN DECISION in prtouch_load_cell.py)" % (self.name,))
+            "prtouch %s: no MCU trigger_analog on stock firmware; use the swap "
+            "pin as a config_endstop probe (path A)." % (self.name,))
 
     # ----------------------------------------------------------- data path
     def _handle_resault_pres(self, params):
