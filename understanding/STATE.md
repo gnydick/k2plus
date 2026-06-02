@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-06-01 (max migration date). Migrations: 16.
+Last updated: 2026-06-01 (max migration date). Migrations: 17.
 
 ---
 
@@ -35,6 +35,7 @@ Last updated: 2026-06-01 (max migration date). Migrations: 16.
 | 0014 | bed_plane_anchoring | Cosmetic plane-fit transcription formally CLOSED-accepted (no port stake; behavior = v1 get_best_rdy_z analog) | **applied** | FACT (the decision); behavior characterized via the readable v1 ancestor (0009/0011) | re/cosmetic-closure | 2026-05-31 |
 | 0015 | bed_mesh_fall_comp | Course propagation of the rot90 fix completed — on-disk course_grep sweep caught the drift 0012 missed | **applied** | FACT (consistency action; the 0012 fix belief is unchanged — CCW-forward k=1 / CW-back k=-1, port bug fixed) | re/course-fall-comp-sync | 2026-05-31 |
 | 0016 | deployment_flash | Deployment story resolved — host via rebuildable (unsigned) OTA; MCUs via mcu_util/UART (raw images); NEW gate = mainline has no GD32 target | **applied** | mechanism + OTA-unsigned + raw-image-format + no-mainline-GD32-target = FACT (each multi-source / direct inspection); the STM32F103-target-runs-on-this-GD32F303 fallback = HYPOTHESIS (unvalidated on this chip) | re/deploy-flash-mechanism | 2026-06-01 |
+| 0017 | host_blob_replacement | Direction set — replace the host Cython blob with open Python keeping stock MCU firmware; prtouch MCU protocol inventoried (feasibility gate ANSWERED) | **applied** | the DIRECTION = a decision (FACT); the prtouch MCU protocol surface = FACT (the nozzle MCU's own embedded command dict); feasibility of the Python sensing layer = HIGH/ANSWERED (raw SRC/FTR readback + a dedicated apax path both exist); the per-command behavioral notes + the Python reimplementation itself = HYPOTHESIS / UNBUILT | re/host-blob-replacement | 2026-06-01 |
 
 ---
 
@@ -132,6 +133,35 @@ edit. Course is now consistent on fall_comp.
 - chain: 0016(applied)
 - course_grep: `flash.{0,20}(the )?mainline build|flash \*\*nozzle MCU|CanBoot|build,? flash`
 
+### host_blob_replacement — the DIRECTION = a decision (FACT); the prtouch MCU protocol surface = FACT (the nozzle MCU's own embedded command dict); feasibility of the Python sensing layer = HIGH/ANSWERED (raw SRC/FTR readback + a dedicated apax path both exist); the per-command behavioral notes + the Python reimplementation itself = HYPOTHESIS / UNBUILT (latest applied: 0017)
+
+**Chosen direction (user, 2026-06-01): replace the host blob
+`prtouch_v3_wrapper.cpython-39.so` with open Python in as many places as possible,
+*keeping Creality's stock MCU firmware* (no GD32 flash).** This sidesteps the
+migration-0016 GD32 build gate entirely. The work decomposes into three buckets with a
+hard floor:
+
+- **Feature algorithms** (fall_comp, outlier, precise-G28, PA-tune, thermal-comp, high_low,
+  nozzle-clean, …) — pure host math, **already open Python** in `mainline_klipper/` (they
+  consume the `load_cell`/`probe`/`bed_mesh` *interfaces*, so they retarget, not rewrite).
+- **Sensing / probe core** — the blob's remaining locked logic: drive the prtouch MCU
+  protocol, consume the waveforms, do `get_bst_time` refinement, tare, probe-session
+  orchestration → **the new Python work** (`prtouch_load_cell.py` presenting a mainline-
+  `load_cell`-shaped object; mainline `load_cell_probe` becomes the `probe`).
+- **Real-time MCU acquisition** (CS1237 register I/O, the FTR filter, the trigger-hold
+  comparator, buffering) — **the floor**; stays Creality's stock C on the GD32.
+
+**The feasibility gate is ANSWERED favorably.** The nozzle MCU's command dict exposes raw +
+filtered sample readback (`read_prtouch_pres is_src=…` → `resault_prtouch_pres ticks/datas`)
+*and* a dedicated PA acquisition path (`start_prtouch_apax` → `resault_prtouch_apax
+datas+espds`). The protocol surface is small — ~15 commands / 5 responses across three
+families (`pres`/`apax`/`step`). So an open-Python host that retires the blob is **viable on
+stock firmware**; only the timing-critical on-MCU acquisition stays closed (and it can't be
+host Python regardless).
+
+- chain: 0017(applied)
+- course_grep: `replace the (compiled )?blob|host blob|keep.{0,15}Creality.{0,15}firmware|prtouch.{0,12}protocol`
+
 ---
 
 ## Documentation consistency (derived from each topic's HEAD migration)
@@ -170,6 +200,12 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - course/RE-PhD-ground-truth/12_honest-endpoints.qmd — DONE: dated callout after the Tier-1 quote (flash = mcu_util/UART not USB/CAN; backup = the OTA + staged noz0 bin; + the GD32 build-path gate, framed as the chapter's own "boundary moves" thesis)
   - course/RE-PhD-ground-truth/11_taxonomy-of-unknown.qmd — DONE: forward-pointer after the tier/oracle table (the CS1237-driver row gained a GD32 build-path blocker = category-drift away from closed)
   - course/12_bench_validation.md + course/04_mcu_and_cs1237.md — LEGACY flat draft, NOT in _quarto.yml (not in the rendered book); left as-is, covered by course_grep for any future cleanup
+
+### host_blob_replacement — as of migration 0017 (2026-06-01)
+- **docs:**
+  - scratch/prtouch_mcu_protocol_inventory.md — the working protocol spec (near deliverable-grade; graduate after triangulation)
+- **course:**
+  - (deferred) — no new TAUGHT finding yet; the direction + protocol spec become course material once the Python sensing module exists. course_grep below will locate the strategy framing when it lands.
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,
