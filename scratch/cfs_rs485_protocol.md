@@ -157,6 +157,41 @@ from the wire codes).
 **The one piece still missing = the literal `name → byte` values.** They are interned-int
 constants set into the `0x001f8858` dict by the module-init (`__pyx_pymod_exec_box_wrapper`).
 
+## Payload semantics + the feed-by-distance control model  [decoded 2026-06-01]
+
+**Argument encoding (FACT).** `ParseData.parse_num_to_byte(n)` (`FUN_000ac46c`) =
+`bytes([n])` — each command argument is encoded as a **single byte (0–255)**.
+`parse_num_string_to_byte` handles multi-byte values (for the >255 cases; layout TBD).
+
+**Motor primitives (FACT).** The motors are driven by a **1-byte action code**, not a distance:
+- `BoxAction.communication_ctrl_connection_motor_action(self, addr, act)` →
+  `data = bytes([act])`, `function_code = 0x07`. The connection (CLM) motor does discrete actions.
+- The **material** feed motor (`CTRL_MATERIAL_MOTOR_ACTION` 0x06) and `SET_MOTOR_SPEED` (0x09) go
+  through the generic `BoxAction.motor_send_data(self, data, cmd, addr, state, timeout)` — the
+  caller supplies `cmd` + a 1-byte `data` (act / speed). No dedicated `communication_*` method.
+- `act` / speed code values (run / stop / dir; speed units) live in the callers — TBD (or settle
+  by a live bus capture).
+
+**Encoder reads (FACT).** Separate query commands, not motor feedback:
+- `communication_measuring_wheel(self, addr)` (`0x0E`) — bare encoder query → reading in response.
+- `communication_get_remain_len(self, num, addr)` (`0x03`) — per-slot (`num`) remaining length.
+- Decoded by `ParseData.get_measuring_wheel` / `get_remain_len` (`FUN_000aa798`) — dense
+  string-formatting goto-soup; the **counts→mm calibration** is not cleanly transcribed and is best
+  confirmed by a live capture (not behaviorally needed to drive the loop).
+
+### ⇒ Control model = **B (host-side closed loop)** — matches the user's vision
+There is **no box-side "feed N mm" motor primitive**: the motor commands carry a 1-byte action
+code, and distance comes from a *separate* encoder query. So an open host `cfs.feed(mm)` is:
+```
+ctrl_material_motor_action(addr, act=RUN)   # + set_motor_speed(addr, speed)
+loop: d = measuring_wheel(addr)             # poll the encoder
+      if d >= target: break
+ctrl_material_motor_action(addr, act=STOP)
+```
+i.e. the host runs the motor + reads the encoder + stops — exactly "feed 2 m, read distance fed."
+(A box-side alternative may exist via `EXTRUDE_PROCESS` 0x10 if it takes a length — not yet
+decoded; useful as a reference/fallback, but not required for the primitive control we want.)
+
 ## Remaining (next sub-steps, in order) — re-prioritised for the feed-by-distance goal
 
 Transport + addressing + the full command catalog are now DECODED. For the low-level
