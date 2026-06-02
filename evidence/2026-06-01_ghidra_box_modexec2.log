@@ -1,0 +1,160 @@
+openjdk version "21.0.8" 2025-07-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.8+9 (build 21.0.8+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.8+9 (build 21.0.8+9-LTS, mixed mode)
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (795 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (2305 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 58 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs\cfs_box (HeadlessAnalyzer)  
+INFO  Opening project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs\cfs_box (HeadlessProject)  
+INFO  REPORT: Processing project file: /box_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: /box_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  Resolving External Symbols of [/box_wrapper.cpython-39.so] - 141 unresolved symbols, no external libraries configured - skipping (ExternalSymbolResolverAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            5.285 secs
+    ARM Symbol                                 0.010 secs
+    ASCII Strings                              0.552 secs
+    Apply Data Archives                        0.353 secs
+    Call Convention ID                         0.005 secs
+    Call-Fixup Installer                       0.004 secs
+    Create Address Tables                      0.349 secs
+    Create Function                            0.000 secs
+    Data Reference                             0.232 secs
+    Decompiler Switch Analysis                 2.816 secs
+    Demangler GNU                              0.038 secs
+    Disassemble Entry Points                   0.050 secs
+    Embedded Media                             0.033 secs
+    External Entry References                  0.000 secs
+    External Symbol Resolver                   0.004 secs
+    Function Start Pre Search                  0.024 secs
+    Function Start Search                      0.365 secs
+    Function Start Search After Code           0.087 secs
+    Function Start Search After Data           0.082 secs
+    Function Start Search delayed - One Time   0.000 secs
+    GCC Exception Handlers                     0.016 secs
+    Non-Returning Functions - Discovered       0.336 secs
+    Non-Returning Functions - Known            0.009 secs
+    Reference                                  0.347 secs
+    Shared Return Calls                        0.189 secs
+    Stack                                      0.227 secs
+    Subroutine References                      0.366 secs
+-----------------------------------------------------
+     Total Time   11 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: /box_wrapper.cpython-39.so (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\DecompileFuncAddr.java (HeadlessAnalyzer)  
+INFO  DecompileFuncAddr.java> addr 00028698 -> fn @ 00028698 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00028698 @ 00028698 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_SetString @ 0001c32c (GhidraScript)  
+WARN  Decompiling 001fc0d4, pcode error at 001fc0d4: Unable to disassemble EXTERNAL block location: 001fc0d4 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_SetString @ 001fc0d4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0001ca90 @ 0001ca90 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyOS_snprintf @ 0001c3c8 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote Py_GetVersion @ 0001c71c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyErr_WarnEx @ 0001c248 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyTuple_New @ 0001c488 (GhidraScript)  
+WARN  Decompiling 001fc168, pcode error at 001fc168: Unable to disassemble EXTERNAL block location: 001fc168 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyTuple_New @ 001fc168 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyBytes_FromStringAndSize @ 0001c224 (GhidraScript)  
+WARN  Decompiling 001fc070, pcode error at 001fc070: Unable to disassemble EXTERNAL block location: 001fc070 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyBytes_FromStringAndSize @ 001fc070 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyUnicode_FromStringAndSize @ 0001c674 (GhidraScript)  
+WARN  Decompiling 001fc258, pcode error at 001fc258: Unable to disassemble EXTERNAL block location: 001fc258 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyUnicode_FromStringAndSize @ 001fc258 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0002774c @ 0002774c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027630 @ 00027630 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027788 @ 00027788 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0003ba90 @ 0003ba90 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyModule_GetDict @ 0001c680 (GhidraScript)  
+WARN  Decompiling 001fc25c, pcode error at 001fc25c: Unable to disassemble EXTERNAL block location: 001fc25c (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyModule_GetDict @ 001fc25c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyImport_AddModule @ 0001c218 (GhidraScript)  
+WARN  Decompiling 001fc06c, pcode error at 001fc06c: Unable to disassemble EXTERNAL block location: 001fc06c (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyImport_AddModule @ 001fc06c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_SetAttrString @ 0001c23c (GhidraScript)  
+WARN  Decompiling 001fc07c, pcode error at 001fc07c: Unable to disassemble EXTERNAL block location: 001fc07c (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_SetAttrString @ 001fc07c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027d80 @ 00027d80 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_00027cd0 @ 00027cd0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyFloat_FromDouble @ 0001c41c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyLong_FromLong @ 0001c434 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyImport_GetModuleDict @ 0001c2fc (GhidraScript)  
+WARN  Decompiling 001fc0bc, pcode error at 001fc0bc: Unable to disassemble EXTERNAL block location: 001fc0bc (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyImport_GetModuleDict @ 001fc0bc (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_SetAttr @ 0001c4c4 (GhidraScript)  
+WARN  Decompiling 001fc188, pcode error at 001fc188: Unable to disassemble EXTERNAL block location: 001fc188 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyObject_SetAttr @ 001fc188 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyDict_GetItemString @ 0001c53c (GhidraScript)  
+WARN  Decompiling 001fc1b0, pcode error at 001fc1b0: Unable to disassemble EXTERNAL block location: 001fc1b0 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyDict_GetItemString @ 001fc1b0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote entry @ 0001c770 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0003a2cc @ 0003a2cc (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote PyDict_SetItemString @ 0001c14c (GhidraScript)  
+WARN  Decompiling 001fc018, pcode error at 001fc018: Unable to disassemble EXTERNAL block location: 001fc018 (DecompileCallback)  
+INFO  DecompileFuncAddr.java>   wrote PyDict_SetItemString @ 001fc018 (GhidraScript)  
+Exception in thread "GTimer" java.lang.OutOfMemoryError: Java heap space
+ERROR Abort due to Headless analyzer error: Java heap space: failed reallocation of scalar replaced objects (HeadlessAnalyzer) java.lang.OutOfMemoryError: Java heap space: failed reallocation of scalar replaced objects
+	at java.base/java.util.ArrayList.grow(ArrayList.java:239)
+	at java.base/java.util.ArrayList.grow(ArrayList.java:244)
+	at java.base/java.util.ArrayList.add(ArrayList.java:483)
+	at java.base/java.util.ArrayList.add(ArrayList.java:496)
+	at ghidra.program.model.pcode.PcodeOp.decode(PcodeOp.java:487)
+	at ghidra.program.model.pcode.PcodeSyntaxTree.decodeBasicBlock(PcodeSyntaxTree.java:493)
+	at ghidra.program.model.pcode.PcodeSyntaxTree.decode(PcodeSyntaxTree.java:534)
+	at ghidra.program.model.pcode.HighFunction.decode(HighFunction.java:271)
+	at ghidra.app.decompiler.DecompileResults.decodeStream(DecompileResults.java:232)
+	at ghidra.app.decompiler.DecompileResults.<init>(DecompileResults.java:78)
+	at ghidra.app.decompiler.DecompInterface.decompileFunction(DecompInterface.java:839)
+	at DecompileFuncAddr.dump(DecompileFuncAddr.java:24)
+	at DecompileFuncAddr.dump(DecompileFuncAddr.java:42)
+	at DecompileFuncAddr.run(DecompileFuncAddr.java:63)
+	at ghidra.app.script.GhidraScript.executeNormal(GhidraScript.java:405)
+	at ghidra.app.script.GhidraScript.doExecute(GhidraScript.java:260)
+	at ghidra.app.script.GhidraScript.execute(GhidraScript.java:238)
+	at ghidra.app.util.headless.HeadlessAnalyzer.runScript(HeadlessAnalyzer.java:588)
+	at ghidra.app.util.headless.HeadlessAnalyzer.runScriptsList(HeadlessAnalyzer.java:926)
+	at ghidra.app.util.headless.HeadlessAnalyzer.analyzeProgram(HeadlessAnalyzer.java:1074)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processFileNoImport(HeadlessAnalyzer.java:1172)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processFolderNoImport(HeadlessAnalyzer.java:1344)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processNoImport(HeadlessAnalyzer.java:1373)
+	at ghidra.app.util.headless.HeadlessAnalyzer.processLocal(HeadlessAnalyzer.java:454)
+	at ghidra.app.util.headless.AnalyzeHeadless.launch(AnalyzeHeadless.java:198)
+	at ghidra.GhidraLauncher.launch(GhidraLauncher.java:81)
+	at ghidra.Ghidra.main(Ghidra.java:54)
+ 

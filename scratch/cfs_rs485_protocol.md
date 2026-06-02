@@ -100,7 +100,33 @@ method is a thin wrapper that calls `send_data` with a specific `cmd` byte. Reco
 - `evidence/2026-06-01_ghidra_box_protocol/` (78 decompiled fns incl. `send_data` wrapper `FUN_0018e49c`).
 - Tooling: `scripts/extract_methoddefs.py` (new), `scripts/extract_strtab_relocs.py`.
 
-## Command catalog — STRUCTURE decoded; numeric values located, not yet extracted
+## Command catalog — RESOLVED (operation → function_code)  [FACT]
+
+The full box-app command table (the `Box_cmd` module dict, built in the module-exec
+`FUN_00028698`; codes stored as 1-char `chr(code)` strings, read from `.rodata`):
+
+| function_code | operation | function_code | operation |
+|---|---|---|---|
+| `0x01` | CREATE_CONNECT | `0x0D` | SET_PRE_LOADING |
+| `0x02` | GET_RFID | `0x0E` | **MEASURING_WHEEL** (encoder) |
+| `0x03` | GET_REMAIN_LEN (encoder dist) | `0x0F` | TIGHTEN_UP_ENABLE |
+| `0x04` | SET_BOX_MODE | `0x10` | EXTRUDE_PROCESS |
+| `0x05` | GET_BUFFER_STATE | `0x11` | RETRUDE_PROCESS |
+| `0x06` | **CTRL_MATERIAL_MOTOR_ACTION** | `0x13` | EXTRUDE_PROCESS_MODEL2 |
+| `0x07` | **CTRL_CONNECTION_MOTOR_ACTION** | `0x14` | GET_VERSION_SN |
+| `0x08` | GET_FILAMENT_SENSOR_STATE | `0x15` | GET_HARDWARE_STATUS |
+| `0x09` | **SET_MOTOR_SPEED** | `0x55` | COMMUNICATION_TEST (ping) |
+| `0x0A` | GET_BOX_STATE | | |
+| `0x0C` | GET_BOX_MODE | | |
+
+Sequential `0x01–0x15` + `0x55` ping. Gaps: `0x0B` is the addressing-layer `LOADER_TO_APP`
+(see §addressing), `0x12` reserved/unused. **Bold = the low-level primitives for the
+feed-by-distance control goal** (motor action + speed + encoder). The earlier "interned-int"
+guess was wrong — codes are `chr(code)` strings; `Box_cmd` is the dict named at slot
+`0x001f8858`. Extraction: `FUN_00028698` `_PyDict_NewPresized(0x14)` block → 20
+`PyDict_SetItem(Box_cmd, key, chr(code))`, value byte read from the value-slot strtab string.
+
+### (superseded scratch text below — kept for the method)
 
 The box-app `function_code` for each operation is **not** an inline literal. Traced from
 `communication_get_rfid` impl (`FUN_0007603c`):
@@ -131,12 +157,18 @@ from the wire codes).
 **The one piece still missing = the literal `name → byte` values.** They are interned-int
 constants set into the `0x001f8858` dict by the module-init (`__pyx_pymod_exec_box_wrapper`).
 
-## Remaining (next sub-steps, in order)
-1. **Extract the cmd-byte values:** decompile the module-init, find the `PyDict_SetItem(<0x001f8858
-   dict>, "<KEY>", <int>)` build, and resolve each interned `__pyx_int_*` slot (read the
-   PyLongObject's `ob_size`/`ob_digit` from `.data`) → the final operation → function_code table.
-   Cheaper alternative if a CFS is physically attached: a **read-only bus/log capture** prints the
-   `data_send: 0x%x` cmd bytes directly.
-2. **`parse_num_to_byte` payload layout** per command (lengths/endianness of the `data` field).
-3. **serial_485 transport blob:** confirm head/crc placement + escaping/retry on the wire.
-4. **`filament_rack_wrapper`** role on the bus.
+## Remaining (next sub-steps, in order) — re-prioritised for the feed-by-distance goal
+
+Transport + addressing + the full command catalog are now DECODED. For the low-level
+control direction (`scratch/cfs_box_python_notes.md` "Design direction"), the priority is:
+1. **Payload semantics of the motor + encoder primitives** (the gating question for "feed 2 m"):
+   - `CTRL_MATERIAL_MOTOR_ACTION` (0x06) / `SET_MOTOR_SPEED` (0x09): what does `data` carry —
+     direction / run-stop / distance / steps / speed? (Decides model A box-side vs B host-side
+     closed loop.) Read the `communication_ctrl_*_motor_action` + `communication_set_*` impls'
+     `data=[…]` build + `parse_num_to_byte`.
+   - `MEASURING_WHEEL` (0x0E) / `GET_REMAIN_LEN` (0x03): response encoding → encoder counts and
+     the counts→mm calibration.
+2. **`serial_485` transport blob:** confirm head/crc placement + escaping/retry on the wire.
+3. **`filament_rack_wrapper`** role on the bus.
+4. Optional: the `EXTRUDE_PROCESS`/`RETRUDE_PROCESS` (0x10/0x11) payloads (the box's own
+   higher-level feed routines — useful as a reference even if we drive primitives instead).

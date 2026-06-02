@@ -73,6 +73,43 @@ per slot; supports auto-refill and a "heart"(beat) keep-alive process. There's a
 waste-management** hook (`execute_toolhead_ai_waste_management ai_switch/ai_waste_switch`) that
 ties to the `usr/lib/yolov5/*` models — scope TBD.
 
+## Design direction (2026-06-01, user): LOW-LEVEL primitive control, host-composed
+
+**Goal change.** Stock model = host sends HIGH-LEVEL canned operations ("load new filament" →
+the box MCU autonomously runs the whole cut→retract→extrude→wipe sequence). New goal = expose
+the box's **low-level primitives** and compose the high-level behaviour in **open host Python** —
+e.g. **"feed 2 m"** (using the box's measuring-wheel **encoder** for distance), "run/stop feed
+motor", "read encoder", "actuate cutter", "read buffer/filament sensor". Same philosophy as the
+prtouch host-blob replacement and the open-MMU pattern (Happy Hare / AFC): thin understood
+primitives + host orchestration macros, replacing the blob's canned commands.
+
+**Why the protocol supports it** (from the decoded keyspace — these are primitives, not just
+canned ops):
+- `CTRL_MATERIAL_MOTOR_ACTION` / `CTRL_CONNECTION_MOTOR_ACTION` — direct feed/connection MOTOR actuation.
+- `MEASURING_WHEEL` + `GET_REMAIN_LEN` — the **encoder / distance** feedback.
+- `GET_BUFFER_STATE` (`BUFFER`) — buffer empty/full sensor.
+- `CUT_STATE` / `MOVE_TO_CUT` / `CUT_HALL_*` — cutter actuation + sensor.
+- `GET_FILAMENT_SENSOR_STATE`, `GET_RFID`, `GET_HARDWARE_STATUS` — sensors / identity.
+
+**Key unknown → now the decode priority (payload SEMANTICS, not just cmd bytes).**
+Granularity of feed-by-distance — two models, decided by the `CTRL_*_MOTOR_ACTION` +
+`MEASURING_WHEEL` payloads:
+- **(A) box-side closed loop:** host sends "feed N mm", the box MCU runs the motor and stops at N
+  via its encoder (simplest host; needs the box to accept a distance arg).
+- **(B) host-side closed loop:** box exposes motor on/off/dir/speed + read-encoder-counts; the
+  host polls the encoder and stops at N (more host control + RS485 traffic; works even with no
+  distance arg).
+→ Decoding `CTRL_MATERIAL_MOTOR_ACTION`'s payload (distance? steps? speed? dir?) and
+  `MEASURING_WHEEL`/`GET_REMAIN_LEN`'s read (encoder counts → mm calibration) answers it. This is
+  the gating question; the catalog decode now prioritises the motor + encoder commands.
+
+**Deliverable shift:** from "document/replicate the blob" → "**open low-level CFS control layer**
+(feed-by-distance, motor, cut, encoder, buffer, RFID) + host-composed load/change/unload macros."
+Transport is decoded; the motor/encoder command semantics are the foundation for this control.
+
+**Safety (impl phase):** driving the cutter + feed motors from host primitives needs the
+interlocks the blob's canned ops did internally (buffer-limit, encoder-stall, cut-rebound checks).
+
 ## Open questions / next recon steps
 
 1. **Decode the RS485 box↔`cfs0` protocol** (the core deliverable): RE `BoxAction.communication_*`
