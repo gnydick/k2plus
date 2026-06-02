@@ -83,6 +83,7 @@ book:
         - RE-Masters-verify-scale-reimplement/10_orchestrator-order.qmd
         - RE-Masters-verify-scale-reimplement/11_refute-infer-build-bench.qmd
         - RE-Masters-verify-scale-reimplement/12_self-review-standard.qmd
+        - RE-Masters-verify-scale-reimplement/13_replacing-the-blob.qmd
     - part: "RE PhD — Ground Truth & the Limits"
       chapters:
         - RE-PhD-ground-truth/01_authority-ladder.qmd
