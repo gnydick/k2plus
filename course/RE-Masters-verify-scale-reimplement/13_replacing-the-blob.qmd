@@ -199,7 +199,13 @@ Two disciplines apply to a decoder reversed from a binary:
    *understanding* of the format**; it does **not** prove the format matches the firmware. That
    needs a real captured `resault_prtouch_pres` blob, and there isn't one in the read-only logs.
    So the decoder's status is precisely: *logic-verified, firmware-format pending a capture* —
-   which is the next section's whole point.
+   which is the next section's whole point. `‡ refresh-when:` a real captured
+   `resault_prtouch_pres` blob confirms the format, then upgrade this grade.
+
+> `‡` marks a **deliberately dated snapshot** — a statement that is correct *now* but whose
+> stated condition, once met, should trigger a refresh (and a new migration). It is *not* a
+> `TODO`: it carries its trigger, in the spirit of this course's conditioned endpoints (Vol.
+> PhD, Ch. 11). It is greppable book-wide (`grep ‡`).
 
 ---
 
@@ -222,7 +228,8 @@ Volume PhD Chapter 12's "honest endpoints"). The status, recorded verbatim in
 The line that matters: the open host stack **replaces the blob in code**, and the only remaining
 gate is a **host-only deploy** (no flash) to capture a blob and run a `G28` / `BED_MESH_CALIBRATE`.
 Until that, "replaced" means *written, compiling, and unit-tested where possible* — not *proven on
-hardware*. Saying so is what keeps the claim trustworthy.
+hardware*. Saying so is what keeps the claim trustworthy. `‡ refresh-when:` a host deploy
+validates the stack, then soften this ceiling (see `understanding/` migration 0018).
 
 ---
 
