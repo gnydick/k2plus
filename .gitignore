@@ -106,3 +106,10 @@ scratch/mermaid_test/t_files/
 
 # Ghidra headless project (machine-local binary; re-import the .so to recreate)
 /ghidra/
+
+# CFS box_wrapper RE: keep the CITED decomps + the name maps; the full per-function
+# decomp dump (incl. CPython-API stubs + the 874 KB send_data impl) and the raw strings
+# dump are regenerable (re-run scripts/extract_*.py + DecompileFuncAddr). Keep status clean.
+evidence/2026-06-01_ghidra_box_protocol/*
+!evidence/2026-06-01_ghidra_box_protocol/FUN_0018e49c@0018e49c.c
+scratch/_box_wrapper_strings.txt

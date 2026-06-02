@@ -1,0 +1,110 @@
+# CFS RS485 protocol — decoded (transport + addressing)
+
+**Status:** transport + addressing layers **DECODED** (FACT — from readable Python +
+first-party decomp), 2026-06-01, branch `re/cfs-rs485-protocol`. The box-app **command
+catalog** (which `function_code` = which box operation) is the remaining sub-task (in the
+`box_wrapper` blob's `communication_*` methods).
+
+## Stack (3 layers)
+
+```
+box_wrapper.so  BoxAction.send_data(self, addr, cmd, timeout, state, data, report_err)
+   |  builds the box-app command (function_code = cmd, payload = data)
+serial_485.so   cmd_send_data_with_response(data_send, timeout, ...)   [transport, blob]
+   |  prepends HEAD(0xF7), appends CRC8; drives /dev/ttyS6 @460800
+RS485 bus  ->  cfs0 GD32 slave(s) (+ closed-loop / belt-tension motor slaves)
+```
+`auto_addr_wrapper.py` (READABLE) speaks the SAME framing for device addressing, so it is the
+authoritative spec for the wire format below.
+
+## Wire frame  (FACT — `auto_addr_wrapper.py` `DataPackage` + `data_handler` response parse)
+
+```
++------+-----------+--------+--------+---------------+-----------+--------+
+| HEAD | slave_addr| length | status | function_code | data[0..n]| crc8   |
+| 0xF7 |   1 B     |  1 B   |  1 B   |     1 B       |   n B     |  1 B   |
++------+-----------+--------+--------+---------------+-----------+--------+
+```
+- **HEAD** = `0xF7` (`PACK_HEAD`).
+- **length** = `len(data) + 3`  (counts status + function_code + data + crc).
+- **status** = `0x00` = `STATUS_OK` (response carries the slave's status).
+- **crc8** = CRC-8, **poly `0x07`, init `0x00`, MSB-first, no reflect/xorout** (`crc8_cal`),
+  computed over **`[length, status, function_code, *data]`** (excludes HEAD, slave_addr, crc — per `cal_pack_crc`).
+- Response is the same shape: `data_handler` unpacks `ret = [head, slave_addr, length, status,
+  function_code, *data, crc]`. So HEAD + slave_addr sit OUTSIDE the CRC.
+- `send_package` hands `[slave_addr, length, status, function_code, *data]` to `serial_485`,
+  which adds HEAD + crc on the wire (the transport blob is the actual byte mover — a bus capture
+  would confirm head/crc placement end-to-end; CRC *definition* is already FACT from `crc8_cal`).
+
+Reference CRC (Python, from `crc8_cal`):
+```python
+def crc8(buf):              # poly 0x07, init 0
+    crc = 0
+    for b in buf:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x07) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc
+# frame crc = crc8([length, status, function_code, *data])
+```
+
+## Addresses & device types  (FACT — `auto_addr_wrapper.py`)
+
+| Device type | id | addr range | broadcast |
+|---|---|---|---|
+| **MB** material box (CFS) | 1 | `0x01–0x04` | `0xFE` |
+| CLM closed-loop motor | 2 | `0x81–0x84` | `0xFD` (defined, currently disabled) |
+| BTM belt-tension motor | 3 | `0x91–0x92` | `0xFC` (defined, disabled) |
+| global broadcast | — | — | `0xFF` |
+
+Only **MB** is active in `dev_table_map_table` (CLM/BTM commented out). Up to 4 boxes.
+
+## Addressing function codes  (FACT)
+
+| function_code | name | purpose |
+|---|---|---|
+| `0xA0` | CMD_SET_SLAVE_ADDR | assign an address to a slave (by uniid) |
+| `0xA1` | CMD_GET_SLAVE_INFO | broadcast discovery → slave returns dev_type/mode/uniid |
+| `0xA2` | CMD_ONLINE_CHECK | periodic liveness check |
+| `0xA3` | CMD_GET_ADDR_TABLE | read back the slave's address mapping |
+| `0x0B` | CMD_LOADER_TO_APP | jump slave from bootloader → application |
+
+**Addressing ack payload** = `[dev_type, mode, *uniid]` (`FcAckData`; `mode` 0=APP, 1=LOADER).
+**Handshake:** broadcast `GET_SLAVE_INFO` → collect uniids → `addr_allocate` (prefers the
+previously-saved uniid↔addr mapping persisted in `[auto_addr] mb_addr_table_uniids`) →
+`SET_SLAVE_ADDR` → ack flips the slot ONLINE; `ONLINE_CHECK` keeps it alive; uniid↔addr table is
+saved via `CXSAVE_CONFIG`.
+
+## Box-app command interface  (FACT — methoddef + send_data signature)
+
+`BoxAction.send_data(self, addr, cmd, timeout, state, data, report_err)` — `cmd` becomes the
+frame's `function_code`, `data` the payload, `addr` the target box. Every `communication_*`
+method is a thin wrapper that calls `send_data` with a specific `cmd` byte. Recovered addresses
+(Ghidra, `evidence/2026-06-01_box_wrapper_methoddefs.tsv`):
+
+| method | fn @ Ghidra |
+|---|---|
+| `send_data` (impl `FUN_0017dcd4`) | wrapper `0x0018e49c` |
+| `cmd_send_data` / `BOX_SEND_DATA` (raw gcode) | `0x000ce680` |
+| `motor_send_data` | `0x0008d428` |
+| `communication_get_rfid` | `0x000765c0` |
+| `communication_get_remain_len` | `0x00075e18` |
+| `communication_get_buffer_state` | `0x00076d34` |
+| `communication_set_pre_loading` | `0x0017bfa0` |
+| (+ get_box_state/mode, extrude/retrude_process, get_version_sn, get_hardware_status, …) | see tsv |
+
+## Evidence
+- `rootfs/usr/share/klipper/klippy/extras/auto_addr_wrapper.py` (readable) — `DataPackage`,
+  `crc8_cal`/`cal_pack_crc`, `data_pack`/`send_package`/`data_handler`, the CMD_*/addr constants.
+- `evidence/2026-06-01_box_wrapper_methoddefs.tsv` (39 method→addr) + `..._strtab.tsv` (1855 names).
+- `evidence/2026-06-01_ghidra_box_protocol/` (78 decompiled fns incl. `send_data` wrapper `FUN_0018e49c`).
+- Tooling: `scripts/extract_methoddefs.py` (new), `scripts/extract_strtab_relocs.py`.
+
+## Remaining (next sub-step)
+1. **Box-app command catalog:** read the `communication_*` impls (e.g. `get_rfid` `0x000765c0`)
+   for the literal `cmd` byte each passes to `send_data` → table of (operation → function_code,
+   payload layout, response layout). The decomps are large Cython; grep each for the small-int
+   `cmd` constant + the `data=[...]` build.
+2. **serial_485 transport blob:** confirm head/crc placement + any escaping/retry on the wire
+   (or settle it with a read-only bus capture if a CFS is attached).
+3. **`filament_rack_wrapper`** role on the bus.
