@@ -120,6 +120,31 @@ interface as `cs1237.py`, prtouch backend; config + MCU bindings + `unzip()` are
 measurement/dispatch + probe-trigger paths are stubbed (see its DESIGN DECISION block: HW
 swap-trigger (A) vs host-side detection (B)).
 
+## Implementation status (2026-06-01)
+
+Open-Python host stack on stock MCU firmware — what exists now (all compiles):
+
+- **Sensor — `mainline_klipper/klippy/extras/prtouch_load_cell.py`:** complete. Same host
+  interface as `cs1237.py`; streams force via `config/start/stop_prtouch_pres` (streaming mode
+  `min==max`) → `resault_prtouch_pres` → `unzip()` → `BatchBulkHelper` `add_client`. Also exposes
+  `arm_trigger()`/`disarm()`/`read_waveform()` for the probe. `unzip()` passes a 7-case
+  self-consistency test (`scratch/test_prtouch_unzip.py`).
+- **Probe — `mainline_klipper/klippy/extras/prtouch_probe.py`:** complete (path A). Subclasses
+  mainline `probe.ProbeEndstopWrapper` (swap-pin `config_endstop`), brackets each descend with
+  `arm_trigger()`/`disarm()`. Registers as the printer `probe`.
+- **Feature modules (12) + `load_cell_pa_tune`:** NO changes needed — verified none reference
+  `cs1237`; all ride the `load_cell` object interface (`pa_tune` via `get_collector()`).
+- **Registration:** add `prtouch` to mainline `load_cell.py`'s sensor dict (sibling to the
+  `cs1237_load_cell.patch` line).
+
+NOT done / needs a deploy to validate:
+- `unzip()` vs a **real captured blob** (the two CAVEATS above) — no raw blob in the read-only logs.
+- `get_bst_time` sub-sample trigger-Z refinement (precision upgrade; bare trigger Z works without it).
+- Streaming↔trigger mode coordination at runtime (single-mode acquisition) and tick clock-alignment
+  ordering — both reasoned, neither runtime-verified.
+- Optional: Creality's MCU-synced `apax` path for higher-precision PA (current `pa_tune` uses the
+  host `get_collector` approximation, which works as-is).
+
 ## Open items (for the implementation phase)
 - Triangulate the behavioral notes (esp. `get_bst_time` host-side; `cfg_regs` bit layout —
   the dict's `config`/`enumerations` blocks + the deliverable's CS1237 §) before coding.
