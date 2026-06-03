@@ -1,0 +1,332 @@
+# CFS I · Chapter 1 — First Contact with a Second Target: Scoping the Filament Bus
+
+> **Objective.** After this chapter you can take an unfamiliar device subsystem and, in
+> one read-only pass, produce a **first-contact map**: the host glue, the closed blob,
+> the *transport*, the bus topology, and the slave MCU — five layers — plus the public
+> command surface and a first sketch of the mechanism, all *before* you decompile a
+> single function. You will do it here on a target structurally unlike the main book's
+> probe: a multi-drop RS485 filament changer.
+
+---
+
+## 1. Concept — scope the whole stack before you reverse any of it
+
+The fastest way to waste a week on a new subsystem is to open the biggest binary and
+start decompiling. The disciplined first move is **reconnaissance**: find every layer
+the feature is built from and draw how they connect, using only the readable surface —
+directory listings, `file`, `strings`, config, glue scripts, error messages. The map
+tells you *what* to reverse, *which binary owns each part*, and — often — *roughly how
+it works*, before any heavy tooling.
+
+For a **bus-attached** subsystem (a peripheral on a shared serial bus, not a single
+point-to-point MCU), the map has five layers, and you want all five named on day one:
+
+```
+host gcode / API  ──>  glue  ──>  the CLOSED BLOB  ──>  transport  ──>  BUS  ──>  slave MCU(s)
+```
+
+1. **Glue** — the thin loader that registers the feature (usually readable).
+2. **The blob** — where the real logic lives (usually closed/compiled).
+3. **The transport** — what turns bytes into bus traffic (here a *second* blob).
+4. **The bus** — the wire and its topology (point-to-point? multi-drop? how many peers?).
+5. **The slave(s)** — the firmware on the other end that interprets the commands.
+
+Miss the *bus* and *slave* layers and you will mis-scope the job — you will think you
+are reversing "the box code" when half the behaviour lives in a separate MCU you never
+opened. So we map all five, then add the **public surface** (the commands a user can
+issue) and the **error vocabulary** (which, as we'll see, hands you the mechanism for
+free). Our target: Creality's CFS — the K2 Plus multi-colour filament changer ("box").
+
+---
+
+## 2. Worked example — five layers of the CFS, from the readable surface
+
+### 2.1 The glue and the blob
+
+Klipper host extensions live in one directory. List the box-related files with sizes:
+
+```text
+$ cd rootfs/usr/share/klipper/klippy/extras
+$ ls -la box.py box_wrapper.cpython-39.so
+-rw-r--r-- 1 ... 129     box.py
+-rw-r--r-- 1 ... 1930624 box_wrapper.cpython-39.so
+```
+
+A 129-byte script next to a 1.9 MB binary is the classic glue-plus-blob shape. Confirm
+what each *is* with `file`:
+
+```text
+$ file box.py box_wrapper.cpython-39.so
+box.py:                    Python script, ASCII text executable
+box_wrapper.cpython-39.so: ELF 32-bit LSB shared object, ARM, EABI5 version 1 (SYSV),
+                           dynamically linked, stripped
+```
+
+So the logic is a **stripped ARM shared object** — a compiled Cython module, not Python
+bytecode (a `.pyc` would say "python 2.7 byte-compiled"; this is an ELF). Open the glue
+and it confirms the split in three lines:
+
+```python
+# box.py
+from .box_wrapper import MultiColorMeterialBoxWrapper
+def load_config(config):
+    return(MultiColorMeterialBoxWrapper(config))
+```
+
+The glue does nothing but import one class from the blob and register it. That class
+name — `MultiColorMeterialBoxWrapper`, with Creality's durable "Meterial" misspelling —
+is your **grep anchor** into the blob, and it confirms the subsystem: a *multi-colour
+material* changer. Layer 1 (glue) and layer 2 (the blob, our eventual RE target) are
+named. We have not decompiled anything.
+
+### 2.2 The transport and the bus
+
+Now the layer a single-MCU mental model would miss. How does the box talk to hardware?
+Two clues, both readable. First, the same directory has a *second* glue-plus-blob pair:
+
+```text
+$ ls -la serial_485.py serial_485_wrapper.cpython-39.so
+-rw-r--r-- 1 ... 122    serial_485.py
+-rw-r--r-- 1 ... 143704 serial_485_wrapper.cpython-39.so
+```
+
+The name says it: **RS-485**, a multi-drop serial bus. This is the *transport* (layer 3),
+and it is its own closed blob. Second, the box's config wires it up
+(`rootfs/usr/share/klipper/config/F008/box.cfg`):
+
+```ini
+[serial_485 serial485]
+serial: /dev/ttyS6
+baud: 460800
+
+[auto_addr]
+
+[box]
+bus:serial485
+filament_sensor:filament_sensor
+```
+
+Three facts fall out. (a) The bus is `/dev/ttyS6` at `460800` baud (layer 4). (b) The
+`[box]` section's `bus:serial485` confirms the box drives hardware *through* the
+transport, not directly. (c) There is an `[auto_addr]` section — **automatic
+addressing** — which only exists on a bus with *multiple* peers that need addresses
+assigned. That one word tells you the topology is multi-drop before you have read a
+single frame.
+
+A reconciliation worth doing now, because it bites later: the *runtime* bus is `ttyS6`,
+but the **firmware-flash** path uses a different port. Grep the boot scripts:
+
+```text
+$ grep -rn 'ttyS5\|rs485\|cfs' rootfs/etc/init.d/mcu_update
+... rs485 ... /dev/ttyS5 ...
+```
+
+So `ttyS5` (flash) and `ttyS6` (run) are *two different UARTs* — not a stale duplicate.
+Noting this on the map now saves an afternoon of "why are there two RS485 ports?" later.
+
+### 2.3 The slave MCU
+
+A bus implies something on the other end. The box is not just a motor — it has its own
+microcontroller, and the host ships its firmware. Find it:
+
+```text
+$ ls rootfs/usr/share/klipper/fw/cfs/
+cfs0_050_G30-cfs0_000_142.bin
+cfs0_050_G32-cfs0_000_142.bin
+version.json
+```
+
+`cfs0` is the **slave MCU** (layer 5) — a GD32, flashed over the `ttyS5` RS485 path by
+Creality's `mcu_util_485`. This is the half of the system that *interprets* the byte
+commands the host sends. Naming it now is important: when, later, a numeric constant
+turns out to live "in the slave," you already know that's a separate ARM binary, not a
+gap in your host RE. (That distinction — host blob vs. slave firmware — is the whole
+point of mapping layer 5 early.)
+
+### 2.4 The public surface
+
+With the layers mapped, enumerate what a *user* can do. The blob registers its gcode
+commands as string literals; `strings` lists them:
+
+```text
+$ strings box_wrapper.cpython-39.so | grep -oE 'BOX_[A-Z0-9_]+' | sort -u | wc -l
+78
+$ strings box_wrapper.cpython-39.so | grep -oE 'BOX_[A-Z0-9_]+' | sort -u | grep -E 'CUT|EXTRUDE|MATERIAL'
+BOX_CUT
+BOX_CUT_MATERIAL
+BOX_CUT_STATE
+BOX_EXTRUDE
+BOX_EXTRUDER_EXTRUDE
+BOX_EXTRUDE_MATERIAL
+BOX_EXTRUDE_PROCESS
+BOX_EXTRUSION_ALL_MATERIALS
+BOX_GET_BUFFER_STATE
+...
+```
+
+Seventy-eight `BOX_*` commands — the public surface (layer 0). Even unread, the verbs
+sketch the behaviour: **cut**, **extrude**, **retrude** (retract), **material**,
+**buffer**, **flush**. The `[box]` config section fills in the physical parameters with
+the vendor's own (Chinese) comments — read it as a free spec of the mechanism:
+
+```ini
+pre_cut_pos_x: 10        #预撞刀的位置 (pre-cut / "ram the cutter" position)
+cut_pos_x: -5            #
+Tn_retrude: -6           #切料后，使耗材退出挤出齿轮的长度 (retract len after cut)
+Tn_extrude_temp: 220     #挤出温度 (extrude temperature)
+buffer_empty_len: 30     #缓冲器回抽预留长度 (buffer empty reserve length)
+clean_left_pos_x: 137    #铁氟龙擦嘴的左位置 (teflon nozzle-wipe left position)
+extrude_pos_x: 135       #切换料吐料的位置 (purge position on material change)
+```
+
+The tool-change choreography is already legible: pre-position and **cut** the filament,
+**retract** it clear of the extruder gears, heat and **extrude/purge** the new material
+at a flush position, **wipe** the nozzle on a teflon pad. We have the *story* before any
+decompilation — exactly what a first-contact pass should yield.
+
+### 2.5 The mechanism, for free, from the error vocabulary
+
+The single richest readable artifact in a Creality blob is its **error-code table**.
+Each fault is a JSON string with a key and a human message; listing them is like reading
+the engineer's own notes on what can break — and a broken thing reveals a mechanism.
+
+```text
+$ strings box_wrapper.cpython-39.so | grep -oE 'key8[0-9][0-9]' | sort -u | tr '\n' ' '
+key831 key834 key835 key836 key837 key838 key839 key840 key841 key843 key844 key845
+key846 key847 key848 key849 key850 key851 key852 key853 key855 key856 key857 key858
+key859 key860 key861 key862 key863 key864 key865 key890
+```
+
+Pull two of the full strings and the protocol shape and the sensors appear:
+
+```text
+$ strings box_wrapper.cpython-39.so | grep -iE 'addr:|rfid slot'
+GET_RFID slot_rfid_scrap is unavailable, addr: %s, value: %s
+!! {"code":"key890", "msg":"rfid slot", "values": [%d,%d,%d,%s]}
+```
+
+Read what these *imply*:
+
+- An error that prints **`addr:`** and (elsewhere) **`cmd:0x%x`** means the bus protocol
+  is **addressed byte-commands** — each operation is a numbered command sent to a numbered
+  peer. That is the entire shape of the wire protocol, inferred from one format string.
+- **`rfid slot ... [%d,%d,%d,%s]`** means the box tracks **RFID** filament tags *per
+  slot* — material identity is read off the spools.
+- The cluster around `key841/855/856` (cutter sensor / rebound / position) means the
+  **cutter has a hall sensor and a rebound check**; the `key850/851/860/864` cluster
+  (retrude/extrude/buffer limits) means a **buffer with empty/full limit switches** gates
+  feeding. Sensors and interlocks, named — from `grep`.
+
+None of this required Ghidra. The error table converted "a 1.9 MB mystery blob" into "an
+RS485-addressed multi-colour changer with a hall-sensored cutter, a limit-switched
+buffer, per-slot RFID, and ~78 host commands" — a scoped target.
+
+---
+
+## 3. Diagram — the first-contact map
+
+```{mermaid}
+flowchart TB
+  U["host gcode — 78x BOX_* (CUT / EXTRUDE / RETRUDE / FLUSH / GET_*)"]
+  subgraph HOSTSW["K2 Plus host (OpenWrt / A7)"]
+    G["box.py — 3-line glue (readable)"]
+    B["box_wrapper.cpython-39.so — 1.9 MB stripped ARM Cython (THE BLOB)"]
+    AA["auto_addr_wrapper.py — RS485 addressing (READABLE)"]
+    T["serial_485_wrapper.so — RS485 transport (the floor)"]
+  end
+  BUS["RS485 bus — /dev/ttyS6 @460800 (run) · ttyS5 (flash)"]
+  S["cfs0 GD32 SLAVE MCU — interprets the commands (fw/cfs/cfs0_*.bin)"]
+
+  U --> G --> B
+  B --> T
+  AA -. "assigns slave addresses" .-> T
+  T --> BUS --> S
+
+  style B fill:#882255,color:#fff
+  style T fill:#0b1f2a,color:#fff
+  style S fill:#0b1f2a,color:#fff
+  style AA fill:#117733,color:#fff
+```
+
+The magenta blob is the RE target; the dark transport and slave are the bus floor + the
+*other* binary; the green `auto_addr` is a readable gift (Chapter 2's whole subject). The
+map is the deliverable of first contact: it says exactly what to reverse next and where
+each unknown lives.
+
+---
+
+## 4. Recreate-anywhere recipe
+
+To scope any unfamiliar device subsystem before reversing it:
+
+1. **Find the entry and the logic.** Locate the feature's loader/registration; from it,
+   find the file that actually holds the code. A tiny script next to a big binary is
+   glue + blob — you have the *target*, not the source.
+2. **Classify the blob.** `file` it. ELF shared object → compiled (Cython/native), use a
+   disassembler; `.pyc` → bytecode, use a decompiler. Note the architecture and that it's
+   stripped — that sizes the job.
+3. **Find the transport and the bus.** What turns the blob's calls into hardware I/O? A
+   second library, a kernel device (`/dev/tty*`, an ioctl), a socket. Read the **config**
+   for the device path, baud/speed, and — critically — any **addressing/discovery**
+   section, which reveals a *multi-peer bus*.
+4. **Find the slave(s).** A bus implies firmware on the other end. Look for shipped
+   firmware images, a separate MCU, a flash path. Name it as a *separate* binary so you
+   don't later mistake its internals for a hole in your host RE.
+5. **Enumerate the public surface.** `strings | grep` the command prefix; count and
+   skim. The verbs sketch the behaviour for free.
+6. **Read the error vocabulary.** Dump the fault strings. Addressed errors reveal the
+   protocol shape; per-X errors reveal sensors and interlocks. This is the highest
+   mechanism-per-minute artifact in the binary.
+7. **Draw the map.** Five layers + the public surface, with each unknown pinned to the
+   layer (and the binary) that owns it. *That* is what first contact produces.
+
+**What changes off-target.** A USB gadget: the "transport" is the kernel driver + the
+USB descriptors (read those, not the blob); the "bus" topology is the device tree; the
+"slave" is the gadget's own firmware. A network appliance: the transport is a socket, the
+"bus" is the protocol port, the error vocabulary is in the log catalog. The five-layer
+scope and the read-the-strings-and-config-first discipline are invariant.
+
+---
+
+## 5. Pitfalls
+
+- **Decompiling before scoping.** *Symptom:* hours in Ghidra on the 1.9 MB blob with no
+  map. *Fix:* the readable pass (this chapter) first; it tells you *what* to decompile.
+- **Single-MCU mental model on a bus.** *Symptom:* treating "the box" as one peer,
+  missing `[auto_addr]` and the slave MCU, then being surprised behaviour lives
+  off-host. *Fix:* explicitly hunt layers 3–5; the addressing config is the tell.
+- **Confusing the two RS485 ports.** *Symptom:* assuming `ttyS5` and `ttyS6` are the same
+  channel. *Fix:* `ttyS6` runs the protocol, `ttyS5` flashes the slave — note both.
+- **Ignoring the error table.** *Symptom:* planning a decompilation campaign to learn
+  what `grep key8` would have told you in a minute. *Fix:* read the fault strings first.
+- **Misreading the blob type.** *Symptom:* reaching for `uncompyle6` on a `.cpython-39.so`
+  (it's native ELF, not bytecode). *Fix:* `file` it; ELF → disassembler, `.pyc` →
+  decompiler.
+
+---
+
+## 6. Exercise
+
+Use only files in this repo; cite paths.
+
+1. **Map the five layers yourself.** From `rootfs/usr/share/klipper/klippy/extras/` and
+   `config/F008/box.cfg`, write the one-line identity of each layer (glue, blob,
+   transport, bus, slave) with the file that evidences it. Which layer is named only by a
+   *config section*, not a file?
+2. **Read the surface, predict the protocol.** From the `BOX_*` list and the `addr:` /
+   `cmd:0x%x` error strings, write the two-sentence hypothesis for the wire protocol's
+   shape (what a frame must carry) *before* Chapter 5 confirms it. What does the
+   `[auto_addr]` section force you to add to that hypothesis?
+3. **Mine the error table.** `grep` the `key8xx` strings and group them: which sensor or
+   mechanism does each cluster reveal (cutter, buffer, RFID, comms)? Name one fault whose
+   message implies a *hardware* sensor you would otherwise not have known existed.
+4. **Find the slave's identity.** Using `fw/cfs/` and `etc/init.d/mcu_update`, state what
+   chip the slave is, which UART flashes it, and why that port differs from the runtime
+   bus. Why does naming the slave as a *separate binary* matter for scoping the RE?
+
+> **Checkpoint:** you can take an unknown device feature and produce a first-contact map —
+> glue, blob, transport, bus, slave, public surface, and a mechanism sketch — entirely
+> from the readable layer, with each unknown pinned to the binary that owns it. That map
+> is the plan for the rest of this volume: Chapter 2 reads the readable addressing sibling
+> that hands us the wire format, and Chapters 5–7 turn this sketch into the exact frame,
+> CRC, and addressing handshake.

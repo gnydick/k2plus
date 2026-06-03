@@ -120,3 +120,7 @@ evidence/2026-06-01_ghidra_box_modinit/
 evidence/2026-06-01_ghidra_box_modexec/
 evidence/2026-06-01_ghidra_box_modexec2/
 evidence/2026-06-01_ghidra_box_motor/
+
+# course-cfs sibling Quarto book — ignore build artifacts (same as course/)
+course-cfs/_book/
+course-cfs/.quarto/

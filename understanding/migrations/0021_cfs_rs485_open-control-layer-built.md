@@ -6,7 +6,7 @@ date: 2026-06-02
 branch: re/cfs-rs485-protocol
 supersedes: 0020
 confidence: the module + its pure logic = FACT (compiles; frame/CRC/parse/encoder-decode/feed-target unit-tested vs the readable oracle in scratch/test_cfs.py); the wire behaviour against a REAL box = UNVALIDATED (no CFS hardware / no bus capture); the three numeric constants (motor act/speed, encoder counts→mm) = HYPOTHESIS still (live-capture-gated, unchanged from 0019) — now config-overridable + safety-gated so they cannot silently drive a motor
-status: applied
+status: superseded
 evidence:
   - mainline_klipper/klippy/extras/cfs.py — NEW open module (reuses serial_485 floor + readable [auto_addr]; replaces box_wrapper logic)
   - scratch/test_cfs.py — passes: crc8 vs auto_addr_wrapper.crc8_cal on 500 random buffers, frame build/parse/CRC-verify round-trip, encoder decode, feed-target math, motor-gate set

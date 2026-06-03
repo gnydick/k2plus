@@ -1,0 +1,65 @@
+# Reverse Engineering a Filament Bus — Curriculum & Authoring Standard
+
+A second-target RE track. One real subsystem runs through the whole thing — the
+Creality K2 Plus **Filament System (CFS / "box")**, an RS485-addressed multi-colour
+changer with a closed host blob (`box_wrapper.cpython-39.so`) and a `cfs0` GD32 slave —
+so every technique is shown **end to end on a genuine binary**, with the actual
+commands, verbatim decompiled excerpts, and diagrams. Every chapter closes with a
+**target-agnostic recipe** so the reader can run the same play on any device protocol.
+
+This book is the applied sibling of **[Reverse Engineering, 101 → PhD](../course)**. It
+assumes that book's method foundations (unpacking, file-type triage, headless Ghidra,
+reading Cython, triangulation) and spends its pages on what is *different* about a bus
+target — it does not re-teach shared mechanics.
+
+## The authoring standard (the depth contract)
+
+Identical to the main book. A chapter is not done until it has all seven:
+
+1. **Objective** — the transferable skill, one line.
+2. **Concept** — the technique stated independent of the target.
+3. **Worked example** — the *real* thing: exact commands, **verbatim** tool output, and
+   **verbatim decompiled/source excerpts** in fenced blocks, each carrying enough
+   surrounding context that the reader can orient. Walk the landmarks that are actually
+   there and say why each is a signpost.
+4. **Diagram** — a Mermaid (or ASCII) figure of how the artifacts relate.
+5. **Recreate-anywhere recipe** — a numbered, generalized procedure + what changes for
+   other transports/toolchains.
+6. **Pitfalls** — the specific traps, with symptom and fix.
+7. **Exercise** — a do-it-yourself task with a checkable result.
+
+**Banned:** "I wrote a script to do X" (show it + its output + one result row);
+single-line excerpts torn from their function; summarizing decompiled logic in prose
+instead of showing it.
+
+## The three-volume plan (≈17 chapters)
+
+Status: ◻ planned · ▣ authored.
+
+### CFS I — Foundations & the Bus Protocol
+- ▣ 1. First contact with a second target — scoping the CFS subsystem
+- ◻ 2. The readable layer as the wire oracle — `auto_addr_wrapper.py`
+- ◻ 3. The public surface — the `BOX_*` gcode + `box.cfg`
+- ◻ 4. A multi-drop bus and a slave MCU — `cfs0` GD32, `ttyS6` vs `ttyS5`
+- ◻ 5. The RS485 frame + the CRC-8 (poly 0x07), recovered and verified
+- ◻ 6. Addressing & discovery — device types, ranges, the handshake
+- ◻ 7. Capstone — the bus transport + addressing spec
+
+### CFS II — The Compiled Box & Reading at Scale
+- ◻ 1. Triaging `box_wrapper.so` — the Cython blob
+- ◻ 2. Method tables & the catalog from the module-exec (`Box_cmd` `chr(code)` dict)
+- ◻ 3. Reading the `communication_*` impls and the motor-caller goto-soup
+- ◻ 4. The control-model decision from payload byte-widths (Model A vs B)
+- ◻ 5. Capstone — the box command/behaviour spec
+
+### CFS III — Reimplementing + the Limits
+- ◻ 1. The strategy — keep the transport floor, open the control logic
+- ◻ 2. Building `cfs.py` — the frame layer + the read-only primitives
+- ◻ 3. The feed-by-distance host loop (Model B) + the safety gate
+- ◻ 4. Prove-or-flag — the self-consistency test
+- ◻ 5. The live-capture-gated residual + designing the discovery experiment
+
+## Build
+
+Same toolchain as the main book. See `BUILD.md`. From the repo root:
+`quarto render course-cfs` builds HTML + PDF + EPUB into `course-cfs/_book/`.

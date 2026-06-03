@@ -1,0 +1,53 @@
+# Reverse Engineering a Filament Bus {.unnumbered}
+
+A second-target reverse-engineering track, taught end-to-end on the **Creality
+Filament System (CFS)** — the K2 Plus's multi-colour filament changer ("box"), an
+RS485-addressed external unit with its own `cfs0` GD32 slave MCU and a closed host
+brain, `box_wrapper.cpython-39.so`.
+
+## Why a second target
+
+The companion book — **[Reverse Engineering, 101 → PhD](../course)** — teaches the
+craft on *one* running example, the `prtouch_v3` load-cell bed probe. That is the
+right way to learn a method. But a method you have only ever run on one target is a
+method you only *think* you understand. This track re-applies the **whole craft** to a
+target that is structurally different in every layer:
+
+| Layer | The probe (main book) | The filament bus (this book) |
+|---|---|---|
+| Transport | one host↔MCU serial link | a **multi-drop RS485 bus** (≤4 boxes), addressed |
+| Protocol spec | the MCU's own command dict | a **readable sibling module** (`auto_addr_wrapper.py`) |
+| The blob | `prtouch_v3_wrapper.so` (sensing) | `box_wrapper.so` (motor/cut/RFID **control**) |
+| The goal | replace a sensing core | compose **feed-by-distance** from primitives |
+| The residual | compiles-but-unvalidated | a **live-capture-gated** numeric unknown |
+
+So the lessons here are not repetition. Reading a *readable sibling* as the wire
+oracle, recovering a command catalog from a Cython **module-exec**, deciding a control
+architecture from **payload byte-widths**, and grading a residual that static RE
+genuinely *cannot* close — these are techniques the probe never forced. If the main
+book taught you the moves, this book proves you can transfer them.
+
+## How it is built
+
+Same authoring standard as the main book (the seven-part depth contract — see the
+**[Curriculum](CURRICULUM.qmd)**): every chapter shows the *real* work — verbatim
+decompiled excerpts with their context, the actual tool output, a diagram of how the
+pieces relate, and a *recreate-it-on-any-target* recipe. Nothing paraphrased; if it
+can't be shown, it isn't taught.
+
+It is a **compact three-volume arc**, built one fully-realized chapter at a time:
+
+1. **CFS I — Foundations & the Bus Protocol.** Scope the box, read the readable layer,
+   map the multi-drop bus and the slave MCU, and recover the wire frame, the CRC, and
+   the addressing/discovery handshake.
+2. **CFS II — The Compiled Box & Reading at Scale.** Triage the Cython blob, recover the
+   command catalog from the module-exec, read the `communication_*` impls and the
+   motor-caller goto-soup, and decide the control model from payload semantics.
+3. **CFS III — Reimplementing + the Limits.** Build the open `cfs.py` control layer on
+   top of the kept transport floor, compose the feed-by-distance host loop, prove the
+   logic, and grade the live-capture-gated residual honestly.
+
+> **Status.** Under active construction, chapter by chapter. The evidence and the
+> finished RE this book teaches from are in `deliverables/cfs_rs485.md`,
+> `mainline_klipper/klippy/extras/cfs.py`, and the `understanding/` ledger
+> (migrations 0019–0021). Build the HTML/PDF/EPUB per `BUILD.md`.

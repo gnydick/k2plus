@@ -1,0 +1,57 @@
+project:
+  type: book
+  output-dir: _book
+
+book:
+  title: "Reverse Engineering a Filament Bus"
+  subtitle: "A second-target RE track — the Creality Filament System (CFS) over RS485"
+  author: "Gabe E. Nydick"
+  search: true
+  reader-mode: true
+  # Sibling to the main "Reverse Engineering, 101 -> PhD" book (../course). That
+  # book teaches the craft on the load-cell probe; this one re-applies the whole
+  # craft to a STRUCTURALLY DIFFERENT second target — a multi-drop RS485 bus and a
+  # host-composed control layer — to prove the skills transfer. Compact 3-volume
+  # arc (~17 chapters), built one fully-realized chapter at a time. Chapters are
+  # added here as they are authored; the full plan + status is in CURRICULUM.qmd.
+  chapters:
+    - index.qmd
+    - CURRICULUM.qmd
+    - part: "CFS I — Foundations & the Bus Protocol"
+      chapters:
+        - CFS-101-foundations-and-bus/01_first-contact-second-target.qmd
+
+# NOTE: the main book's semantic-thread highlighter (course/_filters/threads.lua) is
+# prtouch-specific and intentionally NOT wired in yet — add a CFS threads.yaml + the
+# filter later. Chapters render fully without it.
+
+format:
+  html:
+    theme: cosmo
+    css: _assets/threads.css
+    toc: true
+    code-overflow: wrap
+    code-copy: true
+  pdf:
+    documentclass: scrbook
+    classoption: [DIV=14]
+    keep-tex: true
+    include-in-header:
+      text: |
+        \usepackage{fvextra}
+        \usepackage[htt]{hyphenat}
+        \emergencystretch=3em
+        \usepackage[export]{adjustbox}
+        \setkeys{Gin}{max width=\linewidth,max totalheight=0.9\textheight,keepaspectratio}
+        % Do NOT use breakanywhere — Quarto loads microtype, and breakanywhere x
+        % microtype makes \@setfontsize recurse and overflows TeX's input stack.
+        \fvset{breaklines=true,breakafter={,()/;:}}
+        \usepackage{xcolor}
+        \DefineVerbatimEnvironment{Highlighting}{Verbatim}{breaklines,breakafter={,()/;:},commandchars=\\\{\}}
+  epub:
+    css: _assets/threads.css
+
+# Mermaid diagrams render natively (HTML via mermaid.js, PDF/EPUB rasterized).
+# Color nodes with the palette in _assets/threads.mmd.
+mermaid:
+  theme: neutral
