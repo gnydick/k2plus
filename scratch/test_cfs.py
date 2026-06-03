@@ -1,0 +1,171 @@
+#!/usr/bin/env python3
+"""Self-consistency tests for cfs.py pure logic.
+
+Covers the wire-critical, hardware-independent parts: the CRC-8 (cross-checked
+against the readable oracle auto_addr_wrapper.crc8_cal), the frame build +
+response parse + CRC-verify round-trip (via a fake serial_485), the encoder
+decode, and the feed-target math.
+
+IMPORTANT: this validates the LOGIC against our understanding of the wire
+(deliverables/cfs_rs485.md). It does NOT prove behaviour against a real box --
+that needs a bus capture (the three UNVERIFIED numbers, deliverable §8). The
+motor act/speed values are NOT exercised here because they are unknown.
+
+Run:  py -3 scratch/test_cfs.py
+"""
+import os, sys, importlib.util
+
+_PATH = os.path.join(os.path.dirname(__file__), "..", "mainline_klipper",
+                     "klippy", "extras", "cfs.py")
+_spec = importlib.util.spec_from_file_location("cfs", _PATH)
+cfs = importlib.util.module_from_spec(_spec)
+_spec.loader.exec_module(cfs)
+
+_fail = []
+def check(name, cond):
+    print(("  ok  " if cond else " FAIL ") + name)
+    if not cond:
+        _fail.append(name)
+
+
+# --- reference CRC from the readable oracle (auto_addr_wrapper.crc8_cal) -------
+def crc8_oracle(data):
+    crc = 0
+    for b in data:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x07) & 0xFF if (crc & 0x80) else (crc << 1) & 0xFF
+    return crc
+
+
+def test_crc8():
+    print("crc8 vs the readable oracle:")
+    check("null vector -> 0", cfs.crc8([0, 0]) == 0)
+    check("ping frame [0x03,0x00,0x55] -> 0x11",
+          cfs.crc8([0x03, 0x00, 0x55]) == 0x11)
+    import random
+    rng = random.Random(1234)
+    ok = all(cfs.crc8(v) == crc8_oracle(v)
+             for v in ([rng.randrange(256) for _ in range(rng.randrange(1, 20))]
+                       for _ in range(500)))
+    check("matches auto_addr_wrapper.crc8_cal on 500 random buffers", ok)
+
+
+def test_decode_uint():
+    print("decode_uint:")
+    check("empty -> 0", cfs.decode_uint([]) == 0)
+    check("big-endian [0x01,0x02] -> 258",
+          cfs.decode_uint([0x01, 0x02], 'big') == 258)
+    check("little-endian [0x01,0x02] -> 513",
+          cfs.decode_uint([0x01, 0x02], 'little') == 513)
+    check("single byte [0x2A] -> 42", cfs.decode_uint([0x2A]) == 42)
+
+
+class FakeSerial:
+    """Mimics serial_485's one public method. Records the TX payload and returns
+    a well-formed response frame [head, addr, length, status, fn, *data, crc]."""
+    def __init__(self, resp_data=(), resp_fn=None, corrupt_crc=False,
+                 timeout_none=False):
+        self.last_payload = None
+        self.resp_data = list(resp_data)
+        self.resp_fn = resp_fn
+        self.corrupt_crc = corrupt_crc
+        self.timeout_none = timeout_none
+
+    def cmd_send_data_with_response(self, payload, timeout, report_err):
+        self.last_payload = bytes(payload)
+        if self.timeout_none:
+            return None
+        addr = payload[0]
+        fn = payload[3] if self.resp_fn is None else self.resp_fn
+        data = self.resp_data
+        length = len(data) + 3
+        body = [length, STATUS, fn] + data
+        crc = cfs.crc8(body)
+        if self.corrupt_crc:
+            crc ^= 0xFF
+        return bytes([cfs.PACK_HEAD, addr] + body + [crc])
+
+
+class FakePrinter:
+    def __init__(self, serial):
+        self._serial = serial
+    def lookup_object(self, name):
+        assert name == "serial_485 serial485", name
+        return self._serial
+
+
+STATUS = cfs.STATUS_OK
+
+
+def test_frame_roundtrip():
+    print("frame build + response parse + CRC verify:")
+    fs = FakeSerial(resp_data=[0x12, 0x34])
+    bus = cfs.CFSBus(FakePrinter(fs), "serial485")
+    resp = bus.transfer(0x02, cfs.CMD['MEASURING_WHEEL'], data=[0x07], timeout=0.1)
+    # TX payload = [addr, length=len(data)+3, status, cmd, *data]
+    check("TX payload bytes",
+          fs.last_payload == bytes([0x02, 0x04, 0x00, 0x0E, 0x07]))
+    check("TX length field = len(data)+3", fs.last_payload[1] == 4)
+    check("RX addr parsed", resp['addr'] == 0x02)
+    check("RX function_code parsed", resp['function_code'] == 0x0E)
+    check("RX data parsed", resp['data'] == [0x12, 0x34])
+    check("RX status OK", resp['status'] == cfs.STATUS_OK)
+    # encoder decode on top of the parse
+    check("encoder big-endian decode = 0x1234",
+          cfs.decode_uint(resp['data'], 'big') == 0x1234)
+
+
+def test_crc_verify_rejects_corruption():
+    print("CRC verification rejects a corrupted response:")
+    fs = FakeSerial(resp_data=[0x01], corrupt_crc=True)
+    bus = cfs.CFSBus(FakePrinter(fs), "serial485")
+    raised = False
+    try:
+        bus.transfer(0x01, cfs.CMD['GET_BUFFER_STATE'], timeout=0.1)
+    except cfs.CFSError:
+        raised = True
+    check("bad CRC raises CFSError", raised)
+
+
+def test_timeout_returns_none():
+    print("transport timeout -> None:")
+    fs = FakeSerial(timeout_none=True)
+    bus = cfs.CFSBus(FakePrinter(fs), "serial485")
+    check("None on no response",
+          bus.transfer(0x01, cfs.CMD['COMMUNICATION_TEST'], timeout=0.05) is None)
+
+
+def test_feed_target_math():
+    print("feed-target math (counts = round(dist_mm * counts_per_mm)):")
+    # the formula used in CFS.feed(); verified directly (the loop needs Klipper)
+    cpm = 12.5
+    check("100mm @ 12.5 cnt/mm -> 1250", int(round(100.0 * cpm)) == 1250)
+    check("abs() on negative dist", int(round(abs(-30.0) * cpm)) == 375)
+
+
+def test_motor_cmds_set():
+    print("motor-gate command set:")
+    for op in ('CTRL_MATERIAL_MOTOR_ACTION', 'CTRL_CONNECTION_MOTOR_ACTION',
+               'SET_MOTOR_SPEED', 'EXTRUDE_PROCESS', 'RETRUDE_PROCESS'):
+        check("%s is gated" % op, cfs.CMD[op] in cfs._MOTOR_CMDS)
+    for op in ('GET_RFID', 'MEASURING_WHEEL', 'GET_BUFFER_STATE',
+               'COMMUNICATION_TEST'):
+        check("%s is NOT gated (read-only)" % op, cfs.CMD[op] not in cfs._MOTOR_CMDS)
+
+
+if __name__ == "__main__":
+    test_crc8()
+    test_decode_uint()
+    test_frame_roundtrip()
+    test_crc_verify_rejects_corruption()
+    test_timeout_returns_none()
+    test_feed_target_math()
+    test_motor_cmds_set()
+    print()
+    if _fail:
+        print("FAILED: %d" % len(_fail))
+        for f in _fail:
+            print("  - " + f)
+        sys.exit(1)
+    print("all cfs.py self-consistency tests passed")

@@ -13,6 +13,14 @@ control-model are **DECODED (FACT)**. Remaining residuals are **numeric-only** (
 action/speed byte *values*, encoder counts→mm calibration) and are **confirmed
 live-capture / cfs0-slave-firmware territory** — see §8. Branch `re/cfs-rs485-protocol`.
 
+> **Open implementation BUILT (2026-06-02, migration 0021).** This spec is now implemented by
+> `mainline_klipper/klippy/extras/cfs.py` — the primitives + the Model-B `CFS_FEED` host loop,
+> reusing the stock `serial_485` transport (the floor). It **compiles** and its pure logic is
+> **unit-tested** (`scratch/test_cfs.py`); it is **not yet validated on a real box**. The three
+> §8 numeric constants are config-overridable and every motor-driving command is gated behind
+> `motor_constants_verified: 1`, so a placeholder can never silently drive a motor. Example
+> config + the constant-discovery procedure: `mainline_klipper/config/cfs.cfg`.
+
 > This deliverable graduates `scratch/cfs_rs485_protocol.md` + `scratch/cfs_box_python_notes.md`.
 > The host blob `box_wrapper.cpython-39.so` (1.9 MB, stripped ARM Cython) is the RE target;
 > `auto_addr_wrapper.py` (readable rootfs Python) is the **authoritative wire-format spec** and

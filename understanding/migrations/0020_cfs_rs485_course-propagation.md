@@ -6,7 +6,7 @@ date: 2026-06-02
 branch: re/cfs-rs485-protocol
 supersedes: 0019
 confidence: FACT (consistency action; the 0019 decode belief is UNCHANGED — frame/CRC/addressing/catalog/payload + control-model B are FACT, the act/speed/counts numeric residual is live-capture-gated HYPOTHESIS)
-status: applied
+status: superseded
 evidence:
   - course/RE-Masters-verify-scale-reimplement/14_a-bus-and-a-readable-oracle.qmd — NEW chapter; renders to HTML clean (quarto 1.9.38, RC=0, chapter [63])
   - deliverables/cfs_rs485.md — the source of record the chapter teaches from

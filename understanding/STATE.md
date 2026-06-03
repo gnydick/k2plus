@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-06-02 (max migration date). Migrations: 20.
+Last updated: 2026-06-02 (max migration date). Migrations: 21.
 
 ---
 
@@ -38,7 +38,8 @@ Last updated: 2026-06-02 (max migration date). Migrations: 20.
 | 0017 | host_blob_replacement | Direction set — replace the host Cython blob with open Python keeping stock MCU firmware; prtouch MCU protocol inventoried (feasibility gate ANSWERED) | superseded | the DIRECTION = a decision (FACT); the prtouch MCU protocol surface = FACT (the nozzle MCU's own embedded command dict); feasibility of the Python sensing layer = HIGH/ANSWERED (raw SRC/FTR readback + a dedicated apax path both exist); the per-command behavioral notes + the Python reimplementation itself = HYPOTHESIS / UNBUILT | re/host-blob-replacement | 2026-06-01 |
 | 0018 | host_blob_replacement | Course propagation — RE-Masters ch.13 "Replacing the Blob" teaches the open-Python port arc | **applied** | FACT (consistency action; the 0017 direction + implementation belief is UNCHANGED — replace the host blob with open Python keeping stock MCU firmware; sensor + path-A probe built, pending live validation) | re/course-host-blob | 2026-06-01 |
 | 0019 | cfs_rs485 | CFS/box RS485 protocol decoded — transport + addressing + command catalog + control-model B; numeric residuals are live-capture-gated | superseded | transport/addressing/CRC = FACT (readable auto_addr_wrapper.py, multi-source); command catalog (op→fn_code) = FACT (the Box_cmd module dict build in FUN_00028698); payload-encoding (1-byte-per-arg) + control-model B = FACT (decomp of motor_send_data/conn-motor + parse_num_to_byte); the literal motor act/speed VALUES + encoder counts→mm = HYPOTHESIS / UNRECOVERED-STATICALLY (verified this session: callers are gcode-string + goto-soup; live-capture or cfs0-slave-firmware gated) | re/cfs-rs485-protocol | 2026-06-02 |
-| 0020 | cfs_rs485 | Course propagation — RE-Masters ch.14 "A Bus and a Readable Oracle" teaches the CFS RS485 port arc | **applied** | FACT (consistency action; the 0019 decode belief is UNCHANGED — frame/CRC/addressing/catalog/payload + control-model B are FACT, the act/speed/counts numeric residual is live-capture-gated HYPOTHESIS) | re/cfs-rs485-protocol | 2026-06-02 |
+| 0020 | cfs_rs485 | Course propagation — RE-Masters ch.14 "A Bus and a Readable Oracle" teaches the CFS RS485 port arc | superseded | FACT (consistency action; the 0019 decode belief is UNCHANGED — frame/CRC/addressing/catalog/payload + control-model B are FACT, the act/speed/counts numeric residual is live-capture-gated HYPOTHESIS) | re/cfs-rs485-protocol | 2026-06-02 |
+| 0021 | cfs_rs485 | Open cfs.py control layer BUILT — primitives + feed-by-distance host loop; compiles + unit-tested; motor constants safety-gated, pending a live box | **applied** | the module + its pure logic = FACT (compiles; frame/CRC/parse/encoder-decode/feed-target unit-tested vs the readable oracle in scratch/test_cfs.py); the wire behaviour against a REAL box = UNVALIDATED (no CFS hardware / no bus capture); the three numeric constants (motor act/speed, encoder counts→mm) = HYPOTHESIS still (live-capture-gated, unchanged from 0019) — now config-overridable + safety-gated so they cannot silently drive a motor | re/cfs-rs485-protocol | 2026-06-02 |
 
 ---
 
@@ -158,29 +159,36 @@ unit-tested vs validated-on-device) faithfully.
 - chain: 0017(superseded) → 0018(applied)
 - course_grep: `Replacing the Blob|replace.{0,12}(closed )?blob|can this be (host )?Python|the floor`
 
-### cfs_rs485 — FACT (consistency action; the 0019 decode belief is UNCHANGED — frame/CRC/addressing/catalog/payload + control-model B are FACT, the act/speed/counts numeric residual is live-capture-gated HYPOTHESIS) (latest applied: 0020)
+### cfs_rs485 — the module + its pure logic = FACT (compiles; frame/CRC/parse/encoder-decode/feed-target unit-tested vs the readable oracle in scratch/test_cfs.py); the wire behaviour against a REAL box = UNVALIDATED (no CFS hardware / no bus capture); the three numeric constants (motor act/speed, encoder counts→mm) = HYPOTHESIS still (live-capture-gated, unchanged from 0019) — now config-overridable + safety-gated so they cannot silently drive a motor (latest applied: 0021)
 
-The 0019 CFS RS485 belief is **unchanged** (frame `HEAD 0xF7 | addr | len | status | fn | data |
-crc8`, CRC-8 poly 0x07 over `[len,status,fn,*data]`; addressing layer; `Box_cmd` catalog
-`0x01–0x15`+`0x55`; 1-byte payloads; **control-model B**, host-side closed loop; numeric act/speed/
-counts residual live-capture-gated). What this migration adds: the CFS decode, which 0019 left as a
-**pending** course touchpoint, is now **taught** as **RE-Masters Chapter 14 — "A Second Blob, a Bus,
-and a Readable Oracle."**
+**The open `cfs.py` control layer is built.** It replaces the box LOGIC blob
+(`box_wrapper.cpython-39.so`) with open Python while KEEPING two pieces: the stock
+`serial_485` transport (the half-duplex RS485 floor — line-turnaround + HEAD 0xF7 + CRC, reused
+via `cmd_send_data_with_response` exactly as the readable `auto_addr_wrapper.py` does) and the
+readable `[auto_addr]` discovery module. The 0019/0020 decode belief is **unchanged**; this
+migration records the *implementation*.
 
-It is the deliberate sibling to ch.13 ("Replacing the Blob"): ch.13 replaced a single-MCU sensing
-blob by reading the device's own command dict; ch.14 replaces a **bus-attached** blob and teaches
-the four moves that case adds — (1) when a **readable sibling module** speaks the same transport,
-read the wire format from *it* (`auto_addr_wrapper.py`), not the blob; (2) recover the command
-**catalog from the module-exec** (`chr(code)` dict, `FUN_00028698`); (3) **own the bus discovery/
-addressing layer** a single-MCU port never needed; (4) decide the **control model from payload
-semantics** — a 1-byte argument width by itself rules out a distance-carrying "feed N mm" command,
-forcing **Model B** (host runs motor + polls encoder + stops); and (5) grade the residual by
-**kind** — *live-capture-gated* (static RE verified unable to yield the constant) vs ch.13's
-*compiles-but-unvalidated* — and name the experiment (bus capture or `cfs0_*.bin` decode) that
-closes it. The chapter carries the §6 honesty ceiling and a `‡ refresh-when` on the numeric residual.
+What the module provides:
+- **Transport** (`CFSBus`): builds `[addr, len+3, status, cmd, *data]`, calls the stock
+  transport, parses `[head, addr, len, status, fn, *data, crc]`, and **verifies the response CRC**.
+- **Primitives**: ping, measuring-wheel encoder read, remain-len, buffer/filament-sensor/RFID/
+  box-state/hardware/version queries (read-only); material/connection motor action, set-speed
+  (motor-class).
+- **Feed-by-distance** (`CFS.feed` / `CFS_FEED`): the headline **Model-B host loop** — set speed,
+  run motor, poll the encoder until target counts, **always stop in `finally`** (timeout, stall,
+  and shutdown guarded). This is the user's "feed 2 m, read the distance fed."
+- **Gcode**: `CFS_PING/STATUS/GET_ENCODER/GET_BUFFER/GET_SENSOR/GET_RFID/GET_REMAIN` (read-only),
+  `CFS_SET_SPEED/MOTOR/FEED` (motor-class), `CFS_SEND` (raw frame — the constant-discovery tool).
 
-- chain: 0019(superseded) → 0020(applied)
-- course_grep: `readable oracle|readable sibling|Box_cmd|control-model|Model B|live-capture-gated|measuring.?wheel|auto_addr_wrapper`
+**Safety design for the live-capture residual:** the three unverified numbers (motor act bytes,
+speed units, encoder counts→mm) are **config-overridable** and every motor-driving command is
+**gated behind `motor_constants_verified: 1`** (default 0). Read-only queries always work; motor
+commands refuse until a human validates the constants (via `CFS_SEND` on a known box). So a wrong
+placeholder can never silently run a motor — the architecture is complete and the three numbers are
+honest fill-ins.
+
+- chain: 0019(superseded) → 0020(superseded) → 0021(applied)
+- course_grep: `cfs\.py|open control layer|motor_constants_verified|CFS_FEED|feed-by-distance host loop|serial_485 floor`
 
 ---
 
@@ -228,12 +236,14 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - course/RE-Masters-verify-scale-reimplement/13_replacing-the-blob.qmd — NEW capstone chapter (load-bearing): decompose-by-"can-this-be-Python" + the floor; read the MCU's own command dict as the protocol spec; the "signal already RE'd → consume as a standard endstop" lesson; reuse/subclass mainline interfaces; reverse the zip format then prove-or-flag; the honest compiles-vs-unit-tested-vs-validated ceiling
   - course/_quarto.yml — RE-Masters part: 13 chapters now
 
-### cfs_rs485 — as of migration 0020 (2026-06-02)
+### cfs_rs485 — as of migration 0021 (2026-06-02)
 - **docs:**
-  - (none new) — 0019 covered the deliverable/scratch/ledger touchpoints; this migration is course-only
+  - mainline_klipper/klippy/extras/cfs.py — NEW (load-bearing)
+  - mainline_klipper/config/cfs.cfg — NEW
+  - scratch/test_cfs.py — NEW
+  - deliverables/cfs_rs485.md — status note: open implementation now exists (compiles + unit-tested, pending a live box)
 - **course:**
-  - course/RE-Masters-verify-scale-reimplement/14_a-bus-and-a-readable-oracle.qmd — NEW capstone-sibling to ch.13: (1) read the wire format from a READABLE SIBLING (auto_addr_wrapper.py) not the blob; (2) recover the catalog from the Cython module-exec (chr(code) dict in FUN_00028698); (3) own the multi-drop bus discovery/addressing layer; (4) decide control-model A-vs-B from PAYLOAD SEMANTICS (1-byte arg width rules out box-side feed-by-distance ⇒ Model B host-side loop); (5) grade a residual by KIND — live-capture-gated vs compiles-but-unvalidated — and name the bus-capture / cfs0-slave-firmware experiment that closes it (‡ refresh-when carried)
-  - course/_quarto.yml — RE-Masters chapter list (13 → 14)
+  - course/RE-Masters-verify-scale-reimplement/14_a-bus-and-a-readable-oracle.qmd — §7 dated callout: the module is now BUILT (the design arc the chapter taught is implemented; honest ceiling = compiles + unit-tested vs validated-on-box)
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

@@ -245,6 +245,18 @@ whether feed-by-distance was even host-composable. (This is the Volume-PhD disci
 after refutation*, Ch. 5, and *the numeric-reproduction limit*, Ch. 9, applied to a protocol
 constant instead of an algorithm.)
 
+> **`‡` Built (2026-06-02).** The open layer this chapter argued for now exists:
+> `mainline_klipper/klippy/extras/cfs.py` — the primitives, the Model-B `CFS_FEED` host loop
+> (which *always* stops the motor in a `finally`), and a `CFS_SEND` raw-frame tool to discover the
+> three constants on a real box. It **reuses the stock `serial_485` transport** (the half-duplex
+> floor) exactly as `auto_addr_wrapper.py` does, so the module is pure protocol logic with a
+> unit-tested core (`scratch/test_cfs.py`: CRC vs the readable oracle, frame round-trip, encoder
+> decode). The residual-by-kind lesson is enforced *in code*: every motor-driving command is
+> **gated behind `motor_constants_verified: 1`**, so a placeholder byte can never silently run a
+> motor. Honest ceiling, unchanged: **compiles + unit-tested, not validated on a box** (none on the
+> bench). `‡ refresh-when:` a live box runs the read-only commands + the `CFS_SEND` discovery
+> procedure, then the three constants graduate and the gate flips (next migration).
+
 ---
 
 ## 7. Diagram — three protocol layers and the host's job
