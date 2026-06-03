@@ -6,7 +6,7 @@ date: 2026-06-02
 branch: re/cfs-rs485-protocol
 supersedes: none
 confidence: transport/addressing/CRC = FACT (readable auto_addr_wrapper.py, multi-source); command catalog (op→fn_code) = FACT (the Box_cmd module dict build in FUN_00028698); payload-encoding (1-byte-per-arg) + control-model B = FACT (decomp of motor_send_data/conn-motor + parse_num_to_byte); the literal motor act/speed VALUES + encoder counts→mm = HYPOTHESIS / UNRECOVERED-STATICALLY (verified this session: callers are gcode-string + goto-soup; live-capture or cfs0-slave-firmware gated)
-status: applied
+status: superseded
 evidence:
   - rootfs/usr/share/klipper/klippy/extras/auto_addr_wrapper.py — readable: DataPackage, crc8_cal/cal_pack_crc, data_pack/send_package/data_handler, CMD_*/addr constants (authoritative wire-format spec)
   - deliverables/cfs_rs485.md — the graduated writeup (§§2-9)

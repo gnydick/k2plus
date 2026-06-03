@@ -1,0 +1,381 @@
+# RE Masters · Chapter 14 — A Second Blob, a Bus, and a Readable Oracle: Porting the CFS RS485 Protocol
+
+> **Objective.** Chapter 13 replaced a *single-MCU* sensing blob by reading the device's own
+> command dictionary. This chapter replaces a **bus-attached** blob — Creality's 1.9 MB
+> `box_wrapper.cpython-39.so`, the host brain of the multi-colour Filament System ("box") — and
+> teaches four moves the first port didn't need: (1) when the **wire format lives in a *readable
+> sibling module***, read it instead of reversing the blob's bytes; (2) recover a command
+> **catalog from the Cython module-exec** (an `op→code` dict built once at import); (3) make the
+> **one architecture decision that shapes the entire port** — is "feed 2 m" a *box-side* or a
+> *host-side* closed loop? — by reading **payload semantics**, not function names; and (4)
+> recognize a residual that is **live-capture-gated**, a different kind of stop than Chapter 13's
+> *compiles-but-unvalidated*, and name the experiment that closes it. The honesty thread from
+> Volume PhD runs through all four.
+
+---
+
+## 1. Concept — the same trap, a bigger device
+
+The newcomer sentence returns, one subsystem over: *"the box code is on disk, let's reuse it."*
+Open the directory and it collapses exactly as it did for prtouch
+(`rootfs/usr/share/klipper/klippy/extras/`):
+
+```text
+box.py                        3 lines   — glue: import the wrapper, register it
+box_wrapper.cpython-39.so     1.9 MB    — stripped ARM Cython .so: ALL the box logic
+```
+
+`box.py` instantiates `MultiColorMeterialBoxWrapper` (Creality's "Meterial" misspelling is a
+durable grep anchor) and nothing else; the cut→retract→extrude→purge→wipe sequence, the RFID
+tracking, the buffer interlocks, the per-lane motor control all live in the `.so`. So again:
+**having the blob is having the problem.** The blob is the reference we write an open replacement
+*against*.
+
+But the goal here is sharper than "retire the blob." The user set a *direction*: don't just
+re-implement the box's canned high-level operations — **expose its low-level primitives and
+compose the high-level behaviour in open host macros.** Concretely, the test case is **"feed
+2 m of filament, using the box's measuring-wheel encoder for distance."** That is the open-MMU
+philosophy (Happy Hare / AFC / ERCF): thin understood primitives + host orchestration, replacing
+a vendor's sealed sequence. Whether it's even *possible* — and what shape the host code takes —
+turns entirely on one protocol question we'll reach in §5. First, the wire.
+
+---
+
+## 2. The wire format is in a readable sibling — don't reverse the blob
+
+Chapter 13's shortcut was *the device describes its own protocol* (the MCU command dict). Here the
+shortcut is one notch better and worth its own move:
+
+> **Before reversing a wire format out of the blob, check whether a *sibling module on disk* already
+> speaks it — in source.** A vendor often reuses one transport across several features, and ships at
+> least one user of it as plaintext.
+
+The box transport is RS485. Sitting beside the blob is `auto_addr_wrapper.py` — **readable Python**
+— whose job is auto-addressing the RS485 slaves. To do that it must build and parse the *same
+frames* the box-app uses. So it is a complete, authoritative, line-numbered spec for the wire
+format, with zero decompilation:
+
+```text
++------+------------+--------+--------+---------------+-----------+--------+
+| HEAD | slave_addr | length | status | function_code | data[0..n]| crc8   |
+| 0xF7 |    1 B     |  1 B   |  1 B   |     1 B       |    n B    |  1 B   |
++------+------------+--------+--------+---------------+-----------+--------+
+```
+
+From `auto_addr_wrapper.py` directly (`DataPackage`, `crc8_cal`/`cal_pack_crc`, `data_pack`/
+`send_package`/`data_handler`): `HEAD = 0xF7`; `length = len(data) + 3`; `status = 0x00` on a
+request; and the CRC is **CRC-8, poly `0x07`, init `0x00`, MSB-first, no reflect/xorout**, computed
+over `[length, status, function_code, *data]` — HEAD, slave_addr and the crc byte itself are
+**outside** the CRC. The whole checksum is twelve lines you can lift verbatim:
+
+```python
+def crc8(buf):                          # poly 0x07, init 0, MSB-first
+    crc = 0
+    for b in buf:
+        crc ^= b
+        for _ in range(8):
+            crc = ((crc << 1) ^ 0x07) & 0xFF if crc & 0x80 else (crc << 1) & 0xFF
+    return crc
+# frame_crc = crc8([length, status, function_code, *data])
+```
+
+Contrast the cost. The prtouch sample blobs (Ch. 13 §6) had to be reversed out of
+`prtouch_write_zip` because nothing readable packed them. The box frame did **not** — a sibling
+hands it over for free, and at higher authority than any decompile, because it is *source the
+device actually runs*. The lesson is to **look sideways before you look down**: the readable
+neighbour may already be the spec.
+
+---
+
+## 3. Addressing — a multi-drop bus has a discovery layer
+
+A single-MCU port (Ch. 13) had one peer. A bus has many, so the protocol carries an **addressing
+layer** the prtouch port never needed. `auto_addr_wrapper.py` spells it out:
+
+| Device type | id | addr range | broadcast | active? |
+|---|---|---|---|---|
+| **MB** material box (CFS) | 1 | `0x01–0x04` | `0xFE` | **yes** (≤ 4 boxes) |
+| CLM closed-loop motor | 2 | `0x81–0x84` | `0xFD` | defined, disabled |
+| BTM belt-tension motor | 3 | `0x91–0x92` | `0xFC` | defined, disabled |
+| global broadcast | — | — | `0xFF` | — |
+
+with a small addressing command set distinct from the box-app commands:
+
+```text
+0xA0 SET_SLAVE_ADDR   0xA1 GET_SLAVE_INFO   0xA2 ONLINE_CHECK   0xA3 GET_ADDR_TABLE   0x0B LOADER_TO_APP
+```
+
+The handshake is the recognizable embedded-bus pattern: broadcast `GET_SLAVE_INFO` → each slave
+answers with `[dev_type, mode, *uniid]` → `addr_allocate` assigns an address (preferring the
+uniid↔addr mapping persisted in `[auto_addr] mb_addr_table_uniids`) → `SET_SLAVE_ADDR` flips the
+slot online → `ONLINE_CHECK` keeps it alive. **A host port must own this layer**: there is no
+single fixed peer to talk to; you discover and address boxes before any feed command means
+anything. Naming this layer early is the bus analogue of Chapter 13's "name the floor" — it sizes a
+part of the job that a single-MCU mental model would miss entirely.
+
+---
+
+## 4. The command catalog lives in the module-exec
+
+With framing and addressing free, the remaining decode is the box-app **catalog**: which
+`function_code` is which operation. This is the one piece the readable sibling does *not* carry
+(it only knows addressing), so it comes from the blob — but from a specific, friendly place.
+
+A Cython module builds its constants once, in `__pyx_pymod_exec_box_wrapper` (Ghidra
+`FUN_00028698`). There you find a `_PyDict_NewPresized(0x14)` followed by twenty
+`PyDict_SetItem(Box_cmd, key, value)` calls — the `Box_cmd` operation table. The decode subtlety,
+and a transferable one: the code values are stored as **one-character `chr(code)` strings** read
+from `.rodata`, not as integers (an early guess of "interned ints" was wrong — §superseded note in
+`scratch/cfs_rs485_protocol.md`). Reading the value-slot bytes yields the full map:
+
+| code | op | code | op | code | op |
+|---|---|---|---|---|---|
+| `0x01` | CREATE_CONNECT | `0x08` | GET_FILAMENT_SENSOR_STATE | `0x0F` | TIGHTEN_UP_ENABLE |
+| `0x02` | GET_RFID | `0x09` | **SET_MOTOR_SPEED** | `0x10` | EXTRUDE_PROCESS |
+| `0x03` | **GET_REMAIN_LEN** | `0x0A` | GET_BOX_STATE | `0x11` | RETRUDE_PROCESS |
+| `0x04` | SET_BOX_MODE | `0x0C` | GET_BOX_MODE | `0x13` | EXTRUDE_PROCESS_MODEL2 |
+| `0x05` | **GET_BUFFER_STATE** | `0x0D` | SET_PRE_LOADING | `0x14` | GET_VERSION_SN |
+| `0x06` | **CTRL_MATERIAL_MOTOR_ACTION** | `0x0E` | **MEASURING_WHEEL** | `0x15` | GET_HARDWARE_STATUS |
+| `0x07` | **CTRL_CONNECTION_MOTOR_ACTION** | | | `0x55` | COMMUNICATION_TEST (ping) |
+
+Sequential `0x01–0x15` plus a `0x55` ping; `0x0B` is the addressing layer's `LOADER_TO_APP` (§3),
+`0x12` is unused. **Bold = the primitives the feed-by-distance goal needs.** The move:
+
+> **A compiled module's enums are assembled in its init/exec function.** Find the
+> `module-exec`/`__pyx_pymod_exec`, read the dict-build, and you recover the catalog without
+> touching a single feature function. (Evidence: `evidence/2026-06-01_ghidra_box_cmdtable.log`.)
+
+---
+
+## 5. The decision that shapes the whole port: payload semantics, not names
+
+Now the pivot of the chapter. We have a `CTRL_MATERIAL_MOTOR_ACTION` code and a `MEASURING_WHEEL`
+code. A port author is tempted to stop here — "I have the commands." But the **shape of the entire
+host implementation** depends on a question the names don't answer:
+
+> **Is "feed 2 m" a single box-side command, or a host-side loop?**
+>
+> - **Model A — box-side closed loop:** the host sends `feed(distance=2000mm)`; the box MCU runs
+>   its motor and stops itself at 2 m using its own encoder. Host code = one command.
+> - **Model B — host-side closed loop:** the box exposes only motor run/stop and read-encoder; the
+>   **host** runs the motor, polls the encoder, and stops at 2 m. Host code = a control loop + a
+>   lot more bus traffic.
+
+These produce *completely different* ports, and the only thing that decides between them is the
+**payload encoding** of the motor and encoder commands. So you read the encoders, not the names:
+
+- `ParseData.parse_num_to_byte(n)` (`FUN_000ac46c`) = `bytes([n])` — **each argument is a single
+  byte (0–255).** A 2000 mm distance cannot fit; a distance-carrying "feed N mm" command is
+  therefore *not* what these primitives are.
+- `communication_ctrl_connection_motor_action(self, addr, act)` builds `data = bytes([act])`,
+  `function_code = 0x07` — a **1-byte action code**, not a distance. The material motor (`0x06`)
+  and speed (`0x09`) go the same way, through the generic `motor_send_data(data, cmd, addr, …)`.
+- `MEASURING_WHEEL` (`0x0E`) and `GET_REMAIN_LEN` (`0x03`) are **separate query commands** that
+  return an encoder reading — i.e. distance is *read back*, never *commanded*.
+
+That settles it: **there is no box-side feed-by-distance primitive, so the port is Model B.** The
+box gives you on/off/direction/speed plus an encoder you poll; the host closes the loop:
+
+```python
+ctrl_material_motor_action(addr, act=RUN)        # + set_motor_speed(addr, speed)
+while measuring_wheel(addr) < target_counts:     # poll the encoder
+    pass
+ctrl_material_motor_action(addr, act=STOP)
+```
+
+This is *exactly* the user's vision ("feed 2 m, read the distance fed") and exactly the open-MMU
+pattern — and we know it from byte-width arithmetic, before writing a line of the port.
+
+> **Read payload semantics to learn the control architecture.** Function names tell you *what
+> exists*; argument encodings tell you *who closes the loop* — and that, not the name list,
+> determines the shape, the traffic, and the safety surface of your port. (Evidence:
+> `deliverables/cfs_rs485.md` §6.)
+
+A subtlety the port must respect, the bus-traffic analogue of Chapter 13's stream-vs-trigger
+constraint: Model B means the feed loop is **chatty** (a `MEASURING_WHEEL` round-trip per poll over
+a 460800-baud half-duplex bus shared with up to four boxes). The loop's poll rate, not the motor,
+is the throughput limit — design for it.
+
+---
+
+## 6. The honest residual — when static RE *can't* give you the constant
+
+Model B's loop needs three numbers it does not yet have: the `act` byte for RUN / STOP /
+direction (`0x06`/`0x07`), the speed encoding (`0x09`), and the encoder **counts→mm** factor
+(`0x0E`). Chapter 13's residual was *"it compiles but hasn't run."* This one is different and worth
+distinguishing carefully, because it changes what "finish the decode" even means.
+
+We went looking for the `act` literals the obvious way — decompile the callers that drive the
+motor — and **found that the static record does not cleanly contain them**:
+
+- `make_material_loose` (`FUN_0006a520`) looked like a motor caller; it is actually **gcode-string
+  composition** — `PyUnicode_Format` over attribute lookups, building host extruder moves, *not*
+  `motor_send_data` calls.
+- `check_speed_and_extrude` (`FUN_00093a70`) tail-calls a body (`func_0x0009328c`) that is
+  format-string **goto-soup** — no clean integer literal to read.
+- `motor_send_data`'s own body (`FUN_0008c87c`) is **pure frame assembly** (it concatenates
+  `addr + length + cmd + data` byte-lists via `PyNumber_Add`) — by construction it holds no
+  action values; they arrive as parameters.
+
+So the constants are real, but they are **diffused through goto-soup and supplied at call sites
+that don't survive decompilation as readable literals.** This is not laziness-deferral; it is a
+*category* of residual: the value exists on the device but the static artifact won't yield it
+cleanly. The honest move is to name the **two experiments that would**, and stop:
+
+1. a **live RS485 bus capture** while the stock blob runs a feed — the act/speed/counts bytes
+   appear on the wire directly; or
+2. an RE pass on the **`cfs0` GD32 slave firmware** (`fw/cfs/cfs0_*.bin`), which *interprets* the
+   action codes and so must contain their definitions.
+
+Neither is available under the current authorization (read-only file SSH; no command execution to
+sniff the bus, and the slave bin is a separate target). So the grade is precise:
+
+> The CFS **architecture** is decoded (CONFIRMED): frame, CRC, addressing, catalog, payload
+> encoding, and the Model-B control structure. The **numeric constants** (motor act/speed values,
+> encoder counts→mm) are **HYPOTHESIS, live-capture-gated** — verified *not* statically
+> recoverable, pending a bus capture or the slave-firmware decode.
+> `‡ refresh-when:` a bus capture or a `cfs0_*.bin` decode yields the act/speed/counts values,
+> then upgrade this grade and open a migration.
+
+Crucially, this residual **does not block the port's architecture**: the Model-B loop above is
+correct regardless of the specific byte for RUN, and the host poll-until-`counts ≥ target` works on
+raw counts even before the mm factor is known. You can build the whole open control layer and leave
+three named constants as fill-in-on-capture — which is a far stronger position than not knowing
+whether feed-by-distance was even host-composable. (This is the Volume-PhD discipline of *bounding
+after refutation*, Ch. 5, and *the numeric-reproduction limit*, Ch. 9, applied to a protocol
+constant instead of an algorithm.)
+
+---
+
+## 7. Diagram — three protocol layers and the host's job
+
+```{mermaid}
+flowchart TB
+  subgraph HOST["Open host control layer — the NEW Python (composes primitives)"]
+    direction LR
+    M["cfs feed/change/unload MACROS<br/>(host-side closed loop, Model B)"]
+    L["feed(mm): run motor -> poll MEASURING_WHEEL -> stop"]
+  end
+
+  subgraph BOXAPP["Box-app command layer — catalog from FUN_00028698"]
+    direction LR
+    C["0x06/0x07 motor action · 0x09 speed<br/>0x0E measuring wheel · 0x03 remain · 0x05 buffer"]
+  end
+
+  subgraph XPORT["Transport + addressing — SPEC IS READABLE (auto_addr_wrapper.py)"]
+    direction LR
+    F["frame: F7 · addr · len · status · fn · data · crc8<br/>CRC-8 poly 0x07 over [len,status,fn,*data]"]
+    A["discovery: GET_SLAVE_INFO -> addr_allocate -> SET_SLAVE_ADDR -> ONLINE_CHECK"]
+  end
+
+  subgraph SLAVE["cfs0 GD32 slave (RS485) — interprets act/speed; holds the numeric residual"]
+    direction LR
+    G["motor driver + encoder (counts) + cutter + RFID + buffer"]
+  end
+
+  HOST -->|"op name -> function_code"| BOXAPP
+  BOXAPP -->|"bytes([arg]) payloads"| XPORT
+  XPORT -->|"/dev/ttyS6 @460800, half-duplex"| SLAVE
+
+  style XPORT fill:#117733,color:#fff
+  style HOST fill:#882255,color:#fff
+  style SLAVE fill:#0b1f2a,color:#fff
+  style BOXAPP fill:#332288,color:#fff
+```
+
+The green layer is *free* (a readable sibling); the indigo catalog came from the module-exec; the
+magenta host layer is the only code we write; and the dark slave holds the three numeric constants
+static RE can't reach (§6). Compare Chapter 13's diagram: there the **floor** was dark because it
+*must* run on the device; here the slave is dark because it's a *second binary we haven't reversed*
+— a different reason for the same colour, and a useful distinction to teach.
+
+---
+
+## 8. Recreate-anywhere recipe
+
+To port a **bus-attached** vendor blob to an open host control layer:
+
+1. **Disabuse "we have the code"** (§1) — the 1.9 MB `.so` is the target, not the source; name the
+   *control direction* (here: expose primitives, compose high-level in host macros).
+2. **Look sideways for the wire spec** (§2). Before reversing framing from the blob, find a
+   *readable sibling* that speaks the same transport (here `auto_addr_wrapper.py`). Source the
+   device runs outranks any decompile.
+3. **Account for the bus's discovery layer** (§3). A multi-drop protocol needs addressing/
+   online-check the host must own; size it early — it's the "name the floor" of a bus.
+4. **Recover the catalog from the module-exec** (§4), reading how constants are *stored*
+   (here `chr(code)` strings, not ints) so you don't misread the values.
+5. **Decide the control model from payload semantics** (§5). Read argument *encodings*, not
+   function names, to learn whether the device or the host closes the loop — it dictates the entire
+   port shape. A 1-byte arg width can by itself rule out a distance-carrying command.
+6. **Grade the residual by *kind*** (§6). Separate "compiles-but-unvalidated" (Ch. 13) from
+   "static RE can't yield this constant." For the latter, *verify* it's unrecoverable (decompile the
+   callers and show the goto-soup / string-composition), then name the experiment — a bus capture or
+   the *other* binary — that would close it, and proceed with the architecture in hand.
+
+**What changes off-target.** A USB or I²C vendor gadget: the readable sibling might be a Linux
+userspace tool or a vendor SDK sample (§2); the discovery layer might be USB enumeration instead of
+RS485 addressing (§3); the catalog might be an `ioctl` enum in a header. The moves — read the
+readable neighbour, own the discovery layer, recover the catalog from where constants are built,
+decide the control model from payload widths, and grade the residual by kind — are invariant.
+
+---
+
+## 9. Pitfalls
+
+- **Reversing a wire format the vendor ships in source.** *Symptom:* hours in Ghidra on the frame
+  builder when `auto_addr_wrapper.py` is plaintext beside it. *Fix:* look sideways first (§2).
+- **Single-MCU mental model on a bus.** *Symptom:* a port that talks to "the box" as if there were
+  one fixed peer, with no discovery/addressing. *Fix:* own the addressing layer; there are up to
+  four boxes and the address is assigned at runtime (§3).
+- **Misreading a `chr(code)` table as integers.** *Symptom:* an op→code map that's off because the
+  values were read as interned ints. *Fix:* read *how* the module-exec stores each value (§4).
+- **Trusting function names for control architecture.** *Symptom:* assuming a `…_motor_action`
+  command carries a distance, designing a Model-A port, then discovering arguments are one byte
+  wide. *Fix:* read payload encodings; let argument width decide the model (§5).
+- **Treating a live-capture-gated constant like a goto-soup-deferred one — or fabricating it.**
+  *Symptom:* a confidently-stated `act=1` with no source, or an indefinite "TODO: find the code."
+  *Fix:* verify it's not statically recoverable, then name the *capture* or the *second binary*
+  that yields it, and carry a `‡ refresh-when` (§6).
+- **Blocking the whole port on the missing constants.** *Symptom:* not building the Model-B loop
+  because RUN's byte is unknown. *Fix:* the architecture is independent of the constant; build the
+  loop and leave three named fill-ins (§6).
+
+---
+
+## 10. Exercise
+
+Use only files in this repo; cite line numbers.
+
+1. **Lift the spec from the sibling.** Open `rootfs/usr/share/klipper/klippy/extras/auto_addr_wrapper.py`
+   and locate `crc8_cal` / `cal_pack_crc`. State exactly which bytes the CRC covers and which are
+   excluded, and explain in one sentence why HEAD and slave_addr sitting *outside* the CRC is
+   consistent with `length = len(data) + 3`.
+
+2. **Run the catalog decode.** In `evidence/2026-06-01_ghidra_box_cmdtable.log`, find the
+   `_PyDict_NewPresized` and the `PyDict_SetItem(Box_cmd, …)` block. Argue why the values being
+   `chr(code)` strings (not ints) is the kind of detail that silently corrupts a catalog if missed,
+   and name one operation whose code you would double-check against a second source.
+
+3. **Decide the control model yourself.** Using only `parse_num_to_byte = bytes([n])`
+   (`deliverables/cfs_rs485.md` §6) and the existence of a separate `MEASURING_WHEEL` query, write
+   the two-sentence argument that the CFS feed-by-distance must be **Model B**. Then state what
+   single change to the payload encoding would have made it Model A.
+
+4. **Grade the residual.** Classify the claim "the RUN action byte for `CTRL_MATERIAL_MOTOR_ACTION`
+   is known" using Chapter 1's grades. Cite the three functions from §6 that were checked, say why
+   each fails to yield the literal, and name the two experiments (§6) that would upgrade the grade —
+   noting which is blocked by the current authorization and why.
+
+5. **Contrast the two dark boxes.** In Chapter 13's diagram the dark layer is the **floor**
+   (must run on the device); in this chapter's diagram the dark layer is the **`cfs0` slave** (a
+   second binary not yet reversed). Explain why both are dark but for different reasons, and what
+   that implies about whether each could *ever* become host Python.
+
+> **Checkpoint:** you can now port a bus-attached vendor blob by reading the wire format from a
+> *readable sibling* instead of the binary, owning the bus's discovery/addressing layer, recovering
+> the command catalog from the module-exec, deciding the host-vs-device control model from payload
+> *encodings* rather than function names, and grading a residual by *kind* — separating
+> compiles-but-unvalidated from static-RE-can't-reach, and naming the capture or second binary that
+> closes the latter. That is the re-implementation arc carried onto a multi-drop bus, with the
+> architecture in hand and only three honest, named numbers left on the wire.
+</content>
