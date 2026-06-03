@@ -192,18 +192,32 @@ i.e. the host runs the motor + reads the encoder + stops — exactly "feed 2 m, 
 (A box-side alternative may exist via `EXTRUDE_PROCESS` 0x10 if it takes a length — not yet
 decoded; useful as a reference/fallback, but not required for the primitive control we want.)
 
+## GRADUATED → `deliverables/cfs_rs485.md` + migration 0019 (2026-06-02)
+
+This scratch is now consolidated into the deliverable and recorded in the portable ledger
+(`understanding/migrations/0019_cfs_rs485_protocol_decoded.md`, topic `cfs_rs485`). The
+deliverable is the HEAD; this file stays as the decode log.
+
 ## Remaining (next sub-steps, in order) — re-prioritised for the feed-by-distance goal
 
-Transport + addressing + the full command catalog are now DECODED. For the low-level
-control direction (`scratch/cfs_box_python_notes.md` "Design direction"), the priority is:
-1. **Payload semantics of the motor + encoder primitives** (the gating question for "feed 2 m"):
-   - `CTRL_MATERIAL_MOTOR_ACTION` (0x06) / `SET_MOTOR_SPEED` (0x09): what does `data` carry —
-     direction / run-stop / distance / steps / speed? (Decides model A box-side vs B host-side
-     closed loop.) Read the `communication_ctrl_*_motor_action` + `communication_set_*` impls'
-     `data=[…]` build + `parse_num_to_byte`.
+Transport + addressing + the full command catalog + payload-encoding + control-model are now
+DECODED. The remaining items are **numeric-only** and (1–2) are **live-capture-gated** —
+verified 2026-06-02, see below.
+
+1. **Motor act/speed byte VALUES** (the gating numerics for "feed 2 m"):
+   - `CTRL_MATERIAL_MOTOR_ACTION` (0x06) / `SET_MOTOR_SPEED` (0x09): the literal run/stop/dir
+     codes + speed units. **VERIFIED NOT STATICALLY RECOVERABLE (2026-06-02):** decompiled the
+     candidate callers — `make_material_loose` (`FUN_0006a520`) composes **gcode strings**
+     (`PyUnicode_Format` + attribute dispatch), NOT raw `motor_send_data`; `check_speed_and_extrude`
+     (`FUN_00093a70`) tail-calls a body (`func_0x0009328c`) in format-string goto-soup; and
+     `motor_send_data` body (`FUN_0008c87c`) is pure frame assembly with no literals. ⇒ settle by
+     a **live RS485 bus capture** or by decoding the **`cfs0` GD32 slave firmware**.
+     Evidence: `evidence/2026-06-02_ghidra_box_motor_callers/`.
    - `MEASURING_WHEEL` (0x0E) / `GET_REMAIN_LEN` (0x03): response encoding → encoder counts and
-     the counts→mm calibration.
+     the counts→mm calibration (`get_measuring_wheel` `FUN_001ca584`, 38 KB goto-soup). The host
+     poll loop works on raw counts; real-mm feed needs the factor. Same gate.
 2. **`serial_485` transport blob:** confirm head/crc placement + escaping/retry on the wire.
 3. **`filament_rack_wrapper`** role on the bus.
-4. Optional: the `EXTRUDE_PROCESS`/`RETRUDE_PROCESS` (0x10/0x11) payloads (the box's own
-   higher-level feed routines — useful as a reference even if we drive primitives instead).
+4. **`EXTRUDE_PROCESS`/`EXTRUDE_PROCESS_MODEL2`** (0x10/0x13) payloads — the box's own model-A
+   feed routines (`communication_extrude_process` `FUN_00079d34`); useful as a reference/fallback.
+5. **Course chapter** for CFS (no coverage yet — next operation, per migration 0019).

@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-06-01 (max migration date). Migrations: 18.
+Last updated: 2026-06-02 (max migration date). Migrations: 19.
 
 ---
 
@@ -37,6 +37,7 @@ Last updated: 2026-06-01 (max migration date). Migrations: 18.
 | 0016 | deployment_flash | Deployment story resolved — host via rebuildable (unsigned) OTA; MCUs via mcu_util/UART (raw images); NEW gate = mainline has no GD32 target | **applied** | mechanism + OTA-unsigned + raw-image-format + no-mainline-GD32-target = FACT (each multi-source / direct inspection); the STM32F103-target-runs-on-this-GD32F303 fallback = HYPOTHESIS (unvalidated on this chip) | re/deploy-flash-mechanism | 2026-06-01 |
 | 0017 | host_blob_replacement | Direction set — replace the host Cython blob with open Python keeping stock MCU firmware; prtouch MCU protocol inventoried (feasibility gate ANSWERED) | superseded | the DIRECTION = a decision (FACT); the prtouch MCU protocol surface = FACT (the nozzle MCU's own embedded command dict); feasibility of the Python sensing layer = HIGH/ANSWERED (raw SRC/FTR readback + a dedicated apax path both exist); the per-command behavioral notes + the Python reimplementation itself = HYPOTHESIS / UNBUILT | re/host-blob-replacement | 2026-06-01 |
 | 0018 | host_blob_replacement | Course propagation — RE-Masters ch.13 "Replacing the Blob" teaches the open-Python port arc | **applied** | FACT (consistency action; the 0017 direction + implementation belief is UNCHANGED — replace the host blob with open Python keeping stock MCU firmware; sensor + path-A probe built, pending live validation) | re/course-host-blob | 2026-06-01 |
+| 0019 | cfs_rs485 | CFS/box RS485 protocol decoded — transport + addressing + command catalog + control-model B; numeric residuals are live-capture-gated | **applied** | transport/addressing/CRC = FACT (readable auto_addr_wrapper.py, multi-source); command catalog (op→fn_code) = FACT (the Box_cmd module dict build in FUN_00028698); payload-encoding (1-byte-per-arg) + control-model B = FACT (decomp of motor_send_data/conn-motor + parse_num_to_byte); the literal motor act/speed VALUES + encoder counts→mm = HYPOTHESIS / UNRECOVERED-STATICALLY (verified this session: callers are gcode-string + goto-soup; live-capture or cfs0-slave-firmware gated) | re/cfs-rs485-protocol | 2026-06-02 |
 
 ---
 
@@ -156,6 +157,40 @@ unit-tested vs validated-on-device) faithfully.
 - chain: 0017(superseded) → 0018(applied)
 - course_grep: `Replacing the Blob|replace.{0,12}(closed )?blob|can this be (host )?Python|the floor`
 
+### cfs_rs485 — transport/addressing/CRC = FACT (readable auto_addr_wrapper.py, multi-source); command catalog (op→fn_code) = FACT (the Box_cmd module dict build in FUN_00028698); payload-encoding (1-byte-per-arg) + control-model B = FACT (decomp of motor_send_data/conn-motor + parse_num_to_byte); the literal motor act/speed VALUES + encoder counts→mm = HYPOTHESIS / UNRECOVERED-STATICALLY (verified this session: callers are gcode-string + goto-soup; live-capture or cfs0-slave-firmware gated) (latest applied: 0019)
+
+**The Creality Filament System (CFS / "box") host↔box RS485 protocol is decoded down to the
+byte, except for a small set of numeric constants that are confirmed live-capture-gated.** The
+host blob `box_wrapper.cpython-39.so` speaks a 3-layer stack to the box's `cfs0` GD32 slave over
+`/dev/ttyS6 @460800`:
+
+1. **Wire frame (FACT):** `HEAD(0xF7) | slave_addr | length | status | function_code | data… |
+   crc8`. `length = len(data)+3`; **CRC-8 poly 0x07, init 0, MSB-first** over
+   `[length, status, function_code, *data]` (HEAD/addr/crc excluded). Triangulated from the
+   **readable** `auto_addr_wrapper.py`, which speaks the *same* framing for device addressing.
+2. **Addressing (FACT):** device types MB=1 (`0x01–0x04`, bcast `0xFE`, the only active type),
+   CLM=2 / BTM=3 (defined, disabled), global `0xFF`; addressing fn-codes `0xA0` SET_SLAVE_ADDR /
+   `0xA1` GET_SLAVE_INFO / `0xA2` ONLINE_CHECK / `0xA3` GET_ADDR_TABLE / `0x0B` LOADER_TO_APP;
+   handshake = broadcast-discover → addr_allocate (uniid↔addr persisted) → set-addr → online-check.
+3. **Command catalog (FACT):** the `Box_cmd` module dict (built in module-exec `FUN_00028698` as
+   `chr(code)` strings) maps 21 operations to `0x01–0x15` + `0x55` ping. The
+   feed-by-distance primitives are `CTRL_MATERIAL_MOTOR_ACTION 0x06`, `CTRL_CONNECTION_MOTOR_ACTION
+   0x07`, `SET_MOTOR_SPEED 0x09`, `MEASURING_WHEEL 0x0E`, `GET_REMAIN_LEN 0x03`,
+   `GET_BUFFER_STATE 0x05`.
+4. **Payload + control model (FACT):** `parse_num_to_byte = bytes([n])` (1 byte/arg); motors take
+   a 1-byte action/speed code, distance comes from a *separate* encoder query ⇒ **no box-side
+   "feed N mm" primitive** ⇒ **control model B (host-side closed loop)**: host runs motor + polls
+   encoder + stops. This matches the user's "feed 2 m, read distance fed" goal and the open-MMU
+   (Happy Hare / AFC) pattern.
+
+**The residuals are numeric, not architectural** (see RESIDUALS): the literal motor *act*/speed
+byte values and the encoder counts→mm factor. Verified this session that they are **not cleanly
+recoverable from static decomp** and are gated on a live bus capture or a `cfs0`-slave-firmware
+RE pass. The architecture needed to build the open host control layer is complete without them.
+
+- chain: 0019(applied)
+- course_grep: `CFS|material box|RS485|0xF7|Box_cmd|feed-by-distance|measuring.?wheel|MultiColorMeterial`
+
 ---
 
 ## Documentation consistency (derived from each topic's HEAD migration)
@@ -201,6 +236,13 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
 - **course:**
   - course/RE-Masters-verify-scale-reimplement/13_replacing-the-blob.qmd — NEW capstone chapter (load-bearing): decompose-by-"can-this-be-Python" + the floor; read the MCU's own command dict as the protocol spec; the "signal already RE'd → consume as a standard endstop" lesson; reuse/subclass mainline interfaces; reverse the zip format then prove-or-flag; the honest compiles-vs-unit-tested-vs-validated ceiling
   - course/_quarto.yml — RE-Masters part: 13 chapters now
+
+### cfs_rs485 — as of migration 0019 (2026-06-02)
+- **docs:**
+  - deliverables/cfs_rs485.md — NEW (graduates scratch/cfs_rs485_protocol.md + scratch/cfs_box_python_notes.md)
+  - scratch/cfs_rs485_protocol.md — the working decode log (now reflected in the deliverable)
+- **course:**
+  - (pending) — CFS is a NEW subsystem with no course coverage yet; a dedicated chapter (RS485-addressed-blob: framing/CRC from a readable sibling, op→code dict in module-exec, control-model A-vs-B, and the "numeric residual is live-capture territory" honesty move) is the next course operation. course_grep below will locate it once written.
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,
