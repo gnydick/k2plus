@@ -8,10 +8,12 @@ run/stop, encoder read, cutter, buffer/filament sensors — and compose load/cha
 host macros (same philosophy as the prtouch host-blob replacement; community framing =
 Happy Hare / AFC / ERCF).
 
-**Status (2026-06-02):** transport + addressing + command catalog + payload-encoding +
-control-model are **DECODED (FACT)**. Remaining residuals are **numeric-only** (motor
-action/speed byte *values*, encoder counts→mm calibration) and are **confirmed
-live-capture / cfs0-slave-firmware territory** — see §8. Branch `re/cfs-rs485-protocol`.
+**Status (2026-06-03):** transport + addressing + command catalog + payload-encoding +
+control-model + **the motor/speed/encoder semantics** are now **DECODED (FACT)**. The three
+numeric residuals that §8 (2026-06-02) called "live-capture-gated" were **closed statically by
+reverse-engineering the `cfs0` slave firmware** (see `scratch/cfs0_slave_decode.md` and §6 below).
+What remains is two *one-time hardware confirmations* (the direction sign + the counts→mm
+calibration), not protocol unknowns. Branch `re/cfs-rs485-protocol`.
 
 > **Open implementation BUILT (2026-06-02, migration 0021).** This spec is now implemented by
 > `mainline_klipper/klippy/extras/cfs.py` — the primitives + the Model-B `CFS_FEED` host loop,
@@ -196,7 +198,30 @@ Evidence: `evidence/2026-06-01_box_wrapper_methoddefs_all.tsv` (299 method→add
 
 ---
 
-## 6. Payload semantics + control model  — FACT (encoding) / HYPOTHESIS (numeric values)
+## 6. Payload semantics + control model  — FACT
+
+> **Slave-side decode (2026-06-03) closed the numeric residuals.** The host blob only *sends*
+> the bytes; the **`cfs0` GD32 slave firmware** *interprets* them, and it is readable (RT-Thread,
+> base `0x08010000`). Reverse-engineering its RS485 dispatcher (`FUN_0801c080`, a `tbb` table at
+> `0x0801c0b6`) and the motor/encoder handlers yields the exact semantics — full write-up in
+> `scratch/cfs0_slave_decode.md`. **The box has two DC motors on AT8236/MS3791 H-bridges**
+> (`FUN_08019ffc` = direction-GPIO + PWM-duty): **motor 0 = material/feed, motor 1 =
+> connection/coupling**. Decoded handler payloads:
+>
+> | fn | op | data | semantics (FACT) |
+> |---|---|---|---|
+> | `0x06` | CTRL_MATERIAL_MOTOR_ACTION | `[slot_bitmask, act]` | slot = `1<<lane` (A–D = `0x01/02/04/08`); **act 0=stop, 1=run dir-0 (pwm=ctx[1]), 2=run dir-1 (pwm=ctx[6])** (`FUN_0801b9de`) |
+> | `0x07` | CTRL_CONNECTION_MOTOR_ACTION | `[act]` | **act 0=stop, 1=run dir-0 (pwm=ctx[2]), 2=run dir-1 (pwm=ctx[7])** (`FUN_0801ba2a`) |
+> | `0x09` | SET_MOTOR_SPEED | `[motor_sel, dir_sel, pwm]` | stores **PWM duty 0–255** for `(motor 0/1, dir 0/1)` (`FUN_0801bad6`) |
+> | `0x0E` | MEASURING_WHEEL | `[sub]` | **sub 0 = reset/zero, sub 1 = read** → reply is a **4-byte BIG-ENDIAN** raw count (`FUN_0801bdca`) |
+> | `0x03` | GET_REMAIN_LEN | `[slot]` | per-lane remaining length (`FUN_0801bd6a`) |
+>
+> So **act enum (both motors) = {0:stop, 1:dir-0, 2:dir-1}**; speed = PWM duty (0–255), set per
+> (motor, direction); the encoder returns raw 4-byte big-endian counts. The slave decodes the
+> one-hot slot bitmask to a lane index (`FUN_0801b98c` == host `ParseData.get_cmd_num`). The only
+> hardware-confirmation items left: **which act physically feeds vs retracts** (H-bridge wiring,
+> not in firmware) and the **counts→mm** factor (measuring-wheel circumference; the slave returns
+> raw counts). Evidence: `evidence/2026-06-03_ghidra_cfs0_*`.
 
 **Argument encoding (FACT).** `ParseData.parse_num_to_byte(n)` (`FUN_000ac46c`) = `bytes([n])`
 — each command argument is encoded as a **single byte (0–255)**. `parse_num_string_to_byte`
@@ -277,33 +302,34 @@ Evidence: `scratch/cfs_box_python_notes.md`; `box.cfg`; `evidence/2026-06-01_box
 
 ## 8. Unknowns (mandatory)
 
-1. **Motor action byte values** — the literal `act` codes for `CTRL_MATERIAL_MOTOR_ACTION`
-   (`0x06`) and `CTRL_CONNECTION_MOTOR_ACTION` (`0x07`): which values = run-forward / run-reverse
-   / stop. **Verified this session that these are NOT cleanly recoverable from static decomp:**
-   the candidate caller `make_material_loose` (`FUN_0006a520`) composes **gcode strings**
-   (`PyUnicode_Format` + attribute dispatch), not raw `motor_send_data` calls, and
-   `check_speed_and_extrude` (`FUN_00093a70`) tail-calls a body (`func_0x0009328c`) in
-   format-string goto-soup. ⇒ **best settled by a live RS485 bus capture, or by decoding the
-   `cfs0` GD32 slave firmware** (which interprets the codes). HYPOTHESIS until then.
-2. **`SET_MOTOR_SPEED` (`0x09`) units** — what the 1-byte speed value maps to (mm/s? PWM duty?
-   step rate?). Same live-capture / slave-firmware gate as (1).
-3. **Encoder calibration** — `MEASURING_WHEEL` (`0x0E`) / `GET_REMAIN_LEN` (`0x03`) response
-   layout and the **counts→mm** conversion (`get_measuring_wheel` `FUN_001ca584`, 38 KB goto-soup;
-   `get_remain_len` `FUN_000aa798`). Behaviorally the host just polls until `counts ≥ target`, so
-   the loop works without the exact mm factor, but feed-by-*distance* in real mm needs it.
-4. **`serial_485` transport blob** — on-wire confirmation of HEAD/crc placement, byte escaping,
-   and retry/timeout behaviour (the `.so` is the actual byte-mover; not yet decompiled).
-5. **`EXTRUDE_PROCESS` (`0x10`) / `EXTRUDE_PROCESS_MODEL2` (`0x13`) payloads** — whether the box's
-   own canned feed routines take a length arg (the Model-A fallback). `communication_extrude_process`
-   = `FUN_00079d34`, not yet decoded for its `data=[…]` build.
-6. **`filament_rack_wrapper.cpython-39.so`** (207 KB) — the rack/spool side's role on the bus.
-7. **AI waste-management hook** (`execute_toolhead_ai_waste_management`, ties to `usr/lib/yolov5/`)
-   — in/out of scope for this control layer (decision pending).
+1. **~~Motor action byte values~~ — RESOLVED (2026-06-03, slave RE).** act = `{0:stop, 1:dir-0,
+   2:dir-1}` for both `0x06`/`0x07` (`FUN_0801b9de`/`FUN_0801ba2a`). The host blob hid them
+   (gcode-string + goto-soup callers), but the slave firmware that *interprets* them defines them
+   plainly. See §6 + `scratch/cfs0_slave_decode.md`.
+2. **~~`SET_MOTOR_SPEED` units~~ — RESOLVED.** `0x09 [motor_sel, dir_sel, pwm]` stores a **PWM
+   duty byte 0–255** per (motor, direction) (`FUN_0801bad6`; AT8236/MS3791 H-bridge PWM).
+3. **~~Encoder response layout~~ — RESOLVED (layout) / 1 calibration left.** `0x0E [1]` returns a
+   **4-byte big-endian** raw count, `0x0E [0]` zeroes it (`FUN_0801bdca`). The slave sends **raw
+   counts**; the **counts→mm** factor is a *host* calibration (measuring-wheel circumference /
+   resolution) — measure one known feed on a real box and set `encoder_counts_per_mm`.
+4. **DIRECTION SIGN (the one real residual)** — which act (1=dir-0 vs 2=dir-1) physically feeds
+   filament *out* vs *retracts* it. The firmware only toggles a GPIO (`FUN_0801d078`); the
+   filament direction depends on H-bridge wiring. The feeder enum (`FEEDER_DIR_OUT/IN`) *suggests*
+   dir-0 = out, but act-codes (1/2) ≠ task-codes (0/1) — **HYPOTHESIS, confirm on a box** (run act
+   1, watch the filament). `cfs.py` gates motor commands behind `motor_constants_verified` until
+   this + (3) are set.
+5. **`serial_485` transport blob** — on-wire confirmation of HEAD/crc placement, byte escaping,
+   retry/timeout (the `.so` is the byte-mover; not decompiled — not needed, we reuse it).
+6. **`EXTRUDE_PROCESS` (`0x10`) / `MODEL2` (`0x13`) payloads** — the box's own canned feed
+   (Model-A reference); `communication_extrude_process` = `FUN_00079d34`, not decoded. Not needed
+   for the primitive control layer.
+7. **`filament_rack_wrapper.cpython-39.so`** (207 KB) — rack/spool side's bus role.
+8. **AI waste-management hook** — in/out of scope (decision pending).
 
-**Closing 1–3 needs either a physically-attached CFS box with authorised serial capture (command
-execution is NOT currently authorised — only read-only file SSH per CLAUDE.md) or a separate RE
-pass on the `cfs0_*.bin` GD32 slave.** The *architecture* needed to build the open host control
-layer is complete without them; only the final numeric constants are gated.
+**The protocol RE is complete** (transport + addressing + catalog + payload + the motor/speed/
+encoder semantics, all FACT). The only items that need a physical box are the **direction sign**
+(item 4) and the **counts→mm calibration** (item 3) — two one-time confirmations, both already
+wired as config in `cfs.py` (`feed_act`, `encoder_counts_per_mm`).
 
 ---
 

@@ -192,6 +192,14 @@ i.e. the host runs the motor + reads the encoder + stops — exactly "feed 2 m, 
 (A box-side alternative may exist via `EXTRUDE_PROCESS` 0x10 if it takes a length — not yet
 decoded; useful as a reference/fallback, but not required for the primitive control we want.)
 
+## RESIDUALS CLOSED → slave firmware RE (2026-06-03, migration 0023)
+
+The three numeric residuals below ("Remaining" item 1) were **closed statically** by RE'ing the
+`cfs0` GD32 slave firmware — see `scratch/cfs0_slave_decode.md`. act = {0=stop,1=dir0,2=dir1};
+speed = PWM 0-255 via `0x09 [motor,dir,pwm]`; encoder = `0x0E [0=reset|1=read]` → 4-byte
+big-endian counts. Only the direction *sign* + counts→mm calibration need a live box now. `cfs.py`
+updated to the real protocol.
+
 ## GRADUATED → `deliverables/cfs_rs485.md` + migration 0019 (2026-06-02)
 
 This scratch is now consolidated into the deliverable and recorded in the portable ledger

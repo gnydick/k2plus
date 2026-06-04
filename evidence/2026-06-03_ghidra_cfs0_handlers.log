@@ -1,0 +1,129 @@
+openjdk version "21.0.8" 2025-07-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.8+9 (build 21.0.8+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.8+9 (build 21.0.8+9-LTS, mixed mode)
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (681 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (1946 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 58 extension points (18 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Opening existing project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs0\cfs0 (HeadlessAnalyzer)  
+INFO  Opening project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs0\cfs0 (HeadlessProject)  
+INFO  REPORT: Processing project file: /cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  ANALYZING all memory and code: /cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            1.847 secs
+    ARM Symbol                                 0.011 secs
+    ASCII Strings                              0.275 secs
+    Apply Data Archives                        0.326 secs
+    Call Convention ID                         0.007 secs
+    Call-Fixup Installer                       0.008 secs
+    Create Address Tables                      0.036 secs
+    Create Function                            0.002 secs
+    Data Reference                             0.458 secs
+    Decompiler Switch Analysis                 2.349 secs
+    Demangler GNU                              0.024 secs
+    Disassemble Entry Points                   0.071 secs
+    Embedded Media                             0.011 secs
+    External Entry References                  0.001 secs
+    Function Start Pre Search                  0.010 secs
+    Function Start Search                      0.228 secs
+    Function Start Search After Code           0.071 secs
+    Function Start Search After Data           0.062 secs
+    Non-Returning Functions - Discovered       0.221 secs
+    Reference                                  0.758 secs
+    Shared Return Calls                        0.035 secs
+    Stack                                      0.807 secs
+    Subroutine References                      0.113 secs
+    Subroutine References - One Time           0.000 secs
+-----------------------------------------------------
+     Total Time   7 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: /cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\DecompileFuncAddr.java (HeadlessAnalyzer)  
+INFO  DecompileFuncAddr.java> addr 0801b9de -> fn @ 0801b9de (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801b9de @ 0801b9de (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote thunk_FUN_0802d084 @ 08022a8c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802d462 @ 0802d462 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802d61e @ 0802d61e (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802d43c @ 0802d43c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801b7f0 @ 0801b7f0 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08023708 @ 08023708 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802cdc6 @ 0802cdc6 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802de70 @ 0802de70 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802ce66 @ 0802ce66 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote thunk_FUN_0802d330 @ 08022a98 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802d76a @ 0802d76a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08010e3a @ 08010e3a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801da56 @ 0801da56 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08019ffc @ 08019ffc (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801d078 @ 0801d078 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801ce20 @ 0801ce20 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801a07e @ 0801a07e (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801a052 @ 0801a052 (GhidraScript)  
+INFO  DecompileFuncAddr.java> addr 0801ba2a -> fn @ 0801ba2a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801ba2a @ 0801ba2a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801df30 @ 0801df30 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08025bc4 @ 08025bc4 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801de7e @ 0801de7e (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801de98 @ 0801de98 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801df4a @ 0801df4a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801df64 @ 0801df64 (GhidraScript)  
+INFO  DecompileFuncAddr.java> addr 0801bad6 -> fn @ 0801bad6 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801bad6 @ 0801bad6 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801b8f6 @ 0801b8f6 (GhidraScript)  
+INFO  DecompileFuncAddr.java> addr 0801bdca -> fn @ 0801bdca (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801bdca @ 0801bdca (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08018598 @ 08018598 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08019cb2 @ 08019cb2 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801840a @ 0801840a (GhidraScript)  
+INFO  DecompileFuncAddr.java> addr 0801bd6a -> fn @ 0801bd6a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801bd6a @ 0801bd6a (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801216c @ 0801216c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801b694 @ 0801b694 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801b590 @ 0801b590 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0802eb00 @ 0802eb00 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08012298 @ 08012298 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08012206 @ 08012206 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_08012246 @ 08012246 (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801220e @ 0801220e (GhidraScript)  
+INFO  DecompileFuncAddr.java> addr 0801b98c -> fn @ 0801b98c (GhidraScript)  
+INFO  DecompileFuncAddr.java>   wrote FUN_0801b98c @ 0801b98c (GhidraScript)  
+INFO  DecompileFuncAddr.java> DecompileFuncAddr: done -> I:\eclipse-workspace\K2Plus\evidence\2026-06-03_ghidra_cfs0_handlers (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: /cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: /cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  REPORT: Save succeeded for processed file: /cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  

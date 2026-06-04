@@ -6,7 +6,7 @@ date: 2026-06-02
 branch: re/cfs-rs485-protocol
 supersedes: 0021
 confidence: FACT (a course-structure decision + first increment; the 0019–0021 decode/build belief is UNCHANGED). The track is a separate Quarto book; Vol I ch.1 authored to the 7-part contract; whole-book HTML render RC=0
-status: applied
+status: superseded
 evidence:
   - course-cfs/_quarto.yml + index.qmd + CURRICULUM.qmd + BUILD.md — NEW sibling book scaffold (own build, mirrors the main book's format/PDF header)
   - course-cfs/CFS-101-foundations-and-bus/01_first-contact-second-target.qmd — NEW Vol I ch.1 (renders; verbatim ls/file/strings/box.cfg/error-vocab worked example)

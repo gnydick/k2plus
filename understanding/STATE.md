@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-06-02 (max migration date). Migrations: 22.
+Last updated: 2026-06-03 (max migration date). Migrations: 23.
 
 ---
 
@@ -40,7 +40,8 @@ Last updated: 2026-06-02 (max migration date). Migrations: 22.
 | 0019 | cfs_rs485 | CFS/box RS485 protocol decoded — transport + addressing + command catalog + control-model B; numeric residuals are live-capture-gated | superseded | transport/addressing/CRC = FACT (readable auto_addr_wrapper.py, multi-source); command catalog (op→fn_code) = FACT (the Box_cmd module dict build in FUN_00028698); payload-encoding (1-byte-per-arg) + control-model B = FACT (decomp of motor_send_data/conn-motor + parse_num_to_byte); the literal motor act/speed VALUES + encoder counts→mm = HYPOTHESIS / UNRECOVERED-STATICALLY (verified this session: callers are gcode-string + goto-soup; live-capture or cfs0-slave-firmware gated) | re/cfs-rs485-protocol | 2026-06-02 |
 | 0020 | cfs_rs485 | Course propagation — RE-Masters ch.14 "A Bus and a Readable Oracle" teaches the CFS RS485 port arc | superseded | FACT (consistency action; the 0019 decode belief is UNCHANGED — frame/CRC/addressing/catalog/payload + control-model B are FACT, the act/speed/counts numeric residual is live-capture-gated HYPOTHESIS) | re/cfs-rs485-protocol | 2026-06-02 |
 | 0021 | cfs_rs485 | Open cfs.py control layer BUILT — primitives + feed-by-distance host loop; compiles + unit-tested; motor constants safety-gated, pending a live box | superseded | the module + its pure logic = FACT (compiles; frame/CRC/parse/encoder-decode/feed-target unit-tested vs the readable oracle in scratch/test_cfs.py); the wire behaviour against a REAL box = UNVALIDATED (no CFS hardware / no bus capture); the three numeric constants (motor act/speed, encoder counts→mm) = HYPOTHESIS still (live-capture-gated, unchanged from 0019) — now config-overridable + safety-gated so they cannot silently drive a motor | re/cfs-rs485-protocol | 2026-06-02 |
-| 0022 | cfs_rs485 | Dedicated CFS course track started — separate sibling book course-cfs/ (compact 3-volume arc); Vol I ch.1 authored, scaffold builds | **applied** | FACT (a course-structure decision + first increment; the 0019–0021 decode/build belief is UNCHANGED). The track is a separate Quarto book; Vol I ch.1 authored to the 7-part contract; whole-book HTML render RC=0 | re/cfs-rs485-protocol | 2026-06-02 |
+| 0022 | cfs_rs485 | Dedicated CFS course track started — separate sibling book course-cfs/ (compact 3-volume arc); Vol I ch.1 authored, scaffold builds | superseded | FACT (a course-structure decision + first increment; the 0019–0021 decode/build belief is UNCHANGED). The track is a separate Quarto book; Vol I ch.1 authored to the 7-part contract; whole-book HTML render RC=0 | re/cfs-rs485-protocol | 2026-06-02 |
+| 0023 | cfs_rs485 | RE COMPLETE — cfs0 slave firmware decode closes the 3 numeric residuals; cfs.py updated to the real protocol | **applied** | the motor/speed/encoder SEMANTICS are now FACT (first-party RE of the readable cfs0 RT-Thread slave firmware: dispatcher FUN_0801c080 + handlers FUN_0801b9de/ba2a/bad6/bdca, all triangulated against the host-side ParseData.get_cmd_num). Two items remain HYPOTHESIS, both 1-time HARDWARE confirmations (NOT protocol unknowns): the direction SIGN (which act feeds vs retracts) and the encoder counts->mm calibration. cfs.py updated + unit-tested; still UNVALIDATED on a live box. | re/cfs-rs485-protocol | 2026-06-03 |
 
 ---
 
@@ -160,33 +161,33 @@ unit-tested vs validated-on-device) faithfully.
 - chain: 0017(superseded) → 0018(applied)
 - course_grep: `Replacing the Blob|replace.{0,12}(closed )?blob|can this be (host )?Python|the floor`
 
-### cfs_rs485 — FACT (a course-structure decision + first increment; the 0019–0021 decode/build belief is UNCHANGED). The track is a separate Quarto book; Vol I ch.1 authored to the 7-part contract; whole-book HTML render RC=0 (latest applied: 0022)
+### cfs_rs485 — the motor/speed/encoder SEMANTICS are now FACT (first-party RE of the readable cfs0 RT-Thread slave firmware: dispatcher FUN_0801c080 + handlers FUN_0801b9de/ba2a/bad6/bdca, all triangulated against the host-side ParseData.get_cmd_num). Two items remain HYPOTHESIS, both 1-time HARDWARE confirmations (NOT protocol unknowns): the direction SIGN (which act feeds vs retracts) and the encoder counts->mm calibration. cfs.py updated + unit-tested; still UNVALIDATED on a live box. (latest applied: 0023)
 
-The 0019–0021 CFS decode/build belief is **unchanged**. What this migration records is a
-**course-structure decision and its first increment**: instead of weaving the CFS RE into the
-prtouch-centric chapters of the main book, the CFS gets its **own dedicated track** —
-a **separate sibling Quarto book**, `course-cfs/` ("Reverse Engineering a Filament Bus"), framed as
-a *second-target* course that re-applies the whole craft to a structurally different subsystem
-(multi-drop RS485 bus + host-composed control) to prove the skills transfer.
+**The CFS RS485 RE is complete.** The three numeric residuals that 0019 declared
+"live-capture-gated / not statically recoverable" were recoverable after all — not from the host
+blob (which hides them in gcode-string + goto-soup), but from the **`cfs0` GD32 slave firmware**,
+which *interprets* the bytes and is **readable** (RT-Thread, app base `0x08010000`). First-party
+RE of its RS485 dispatcher (`FUN_0801c080`, a `tbb` jump table at `0x0801c0b6`) and motor/encoder
+handlers yields the exact semantics:
 
-Shape (user's call, 2026-06-02): **compact 3-volume arc** (~17 chapters), built **one
-fully-realized chapter at a time** to the main book's 7-part depth contract:
-- **CFS I — Foundations & the Bus Protocol** (scope, the readable oracle, public surface, the
-  bus+slave map, frame+CRC, addressing/discovery, capstone spec)
-- **CFS II — The Compiled Box & Reading at Scale** (blob triage, the module-exec catalog, the
-  comm_* impls + motor goto-soup, the control-model-from-payload-widths decision, capstone)
-- **CFS III — Reimplementing + the Limits** (keep-the-floor strategy, building cfs.py, the feed
-  loop + safety gate, prove-or-flag test, the live-capture-gated residual + discovery experiment)
+- **Two DC motors on AT8236/MS3791 H-bridges** (`FUN_08019ffc` = direction-GPIO + PWM-duty):
+  motor 0 = material/feed, motor 1 = connection/coupling.
+- **act enum (0x06/0x07) = {0:stop, 1:run dir-0, 2:run dir-1}** (`FUN_0801b9de`/`FUN_0801ba2a`).
+- **`0x09` SET_MOTOR_SPEED = `[motor_sel, dir_sel, pwm]`**, pwm = **PWM duty 0–255** (`FUN_0801bad6`).
+- **`0x0E` MEASURING_WHEEL = `[sub]`** (0=reset, 1=read) → reply is a **4-byte big-endian** raw
+  count (`FUN_0801bdca`).
+- **`0x06` material motor = `[slot_bitmask, act]`**, slot = `1<<lane` decoded by `FUN_0801b98c`
+  (== host `ParseData.get_cmd_num`).
 
-**Authored so far: Vol I Chapter 1** ("First Contact with a Second Target") — teaches scoping a
-bus-attached subsystem into a five-layer first-contact map (glue / blob / transport / bus / slave)
-+ public surface + mechanism-from-the-error-vocabulary, entirely from the readable surface, with
-verbatim `ls`/`file`/`strings`/`box.cfg`/error-string output. The full plan + per-chapter status
-lives in `course-cfs/CURRICULUM.qmd`; subsequent chapters are tracked there (◻ planned / ▣
-authored), NOT via one migration each (would be migration spam).
+**Belief upgrade: the act/speed/encoder semantics move HYPOTHESIS → FACT.** Only two items remain,
+and both are *one-time hardware confirmations*, not protocol unknowns: (A) the **direction sign**
+(which act physically feeds vs retracts — H-bridge wiring, not in firmware) and (B) the **counts→mm
+calibration** (the slave returns raw counts). `cfs.py` was updated to the real protocol and wires
+both as config (`feed_act`, `encoder_counts_per_mm`); motor commands stay gated behind
+`motor_constants_verified` until (A)+(B) are set for a given box.
 
-- chain: 0019(superseded) → 0020(superseded) → 0021(superseded) → 0022(applied)
-- course_grep: `course-cfs|Filament Bus|second-target|first-contact map|five layers|glue.{0,6}blob.{0,6}transport`
+- chain: 0019(superseded) → 0020(superseded) → 0021(superseded) → 0022(superseded) → 0023(applied)
+- course_grep: `live-capture-gated|not statically recoverable|cfs0 slave|act enum|0=stop.{0,3}1=dir|measuring.?wheel|AT8236|MS3791|tbb|0x0801c0b6`
 
 ---
 
@@ -234,12 +235,15 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - course/RE-Masters-verify-scale-reimplement/13_replacing-the-blob.qmd — NEW capstone chapter (load-bearing): decompose-by-"can-this-be-Python" + the floor; read the MCU's own command dict as the protocol spec; the "signal already RE'd → consume as a standard endstop" lesson; reuse/subclass mainline interfaces; reverse the zip format then prove-or-flag; the honest compiles-vs-unit-tested-vs-validated ceiling
   - course/_quarto.yml — RE-Masters part: 13 chapters now
 
-### cfs_rs485 — as of migration 0022 (2026-06-02)
+### cfs_rs485 — as of migration 0023 (2026-06-03)
 - **docs:**
-  - (none new) — decode/build deliverables unchanged
+  - deliverables/cfs_rs485.md — §6 slave-decode table added; §8 items 1-3 RESOLVED, item 4 = the direction-sign residual; status line updated
+  - scratch/cfs0_slave_decode.md — NEW (the decode of record)
+  - scratch/cfs_rs485_protocol.md — "Remaining" residuals now resolved
+  - mainline_klipper/klippy/extras/cfs.py — protocol corrected (0x06 [slot,act], 0x09 [motor,dir,pwm], 0x0E [sub]->4B BE); residual framing updated
+  - mainline_klipper/config/cfs.cfg — feed_act/encoder_counts_per_mm + the per-box confirmation procedure
 - **course:**
-  - course-cfs/ — NEW separate sibling book "Reverse Engineering a Filament Bus" (compact 3-volume arc, ~17 ch planned in CURRICULUM.qmd; built one fully-realized chapter at a time). Vol I ch.1 authored.
-  - course/ (main book) — UNCHANGED; the CFS now has its own track instead of being woven into the prtouch chapters (the user's call, this migration)
+  - (pending) — course-cfs Vol III (the residual/limits) + the main-book ch.14 §6 "residual-by-kind" both reference the live-capture-gated residual; update them to "closed by the second binary (the slave)" when Vol III / the next course pass lands. course_grep below finds the stale framing.
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,

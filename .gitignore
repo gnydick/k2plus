@@ -124,3 +124,13 @@ evidence/2026-06-01_ghidra_box_motor/
 # course-cfs sibling Quarto book — ignore build artifacts (same as course/)
 course-cfs/_book/
 course-cfs/.quarto/
+
+# cfs0 slave RE (2026-06-03): keep the CITED handler decomps + the small logs;
+# the depth-2 decompile dumps (library fns) + the 1 MB opcode-scan log are
+# regenerable Ghidra output. Cited .c files are force-added (git add -f).
+evidence/2026-06-03_ghidra_cfs0_boxdispatch/
+evidence/2026-06-03_ghidra_cfs0_handlers/
+evidence/2026-06-03_ghidra_cfs0_protocol/
+evidence/2026-06-03_ghidra_cfs0_dispatch/
+evidence/2026-06-03_ghidra_cfs0_rs485_motor/
+evidence/2026-06-03_ghidra_cfs0_boxops.log

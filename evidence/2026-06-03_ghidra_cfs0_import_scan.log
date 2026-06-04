@@ -1,0 +1,208 @@
+openjdk version "21.0.8" 2025-07-15 LTS
+OpenJDK Runtime Environment Temurin-21.0.8+9 (build 21.0.8+9-LTS)
+OpenJDK 64-Bit Server VM Temurin-21.0.8+9 (build 21.0.8+9-LTS, mixed mode)
+INFO  Using log config file: jar:file:/C:/Users/Gabe%20E.%20Nydick/Downloads/ghidra_11.4.2_PUBLIC_20250826/ghidra_11.4.2_PUBLIC/Ghidra/Framework/Generic/lib/Generic.jar!/generic.log4j.xml (LoggingInitialization)  
+INFO  Using log file: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\application.log (LoggingInitialization)  
+INFO  Loading user preferences: C:\Users\Gabe E. Nydick\AppData\Roaming\ghidra\ghidra_11.4.2_PUBLIC\preferences (Preferences)  
+INFO  Searching for classes... (ClassSearcher)  
+INFO  Class search complete (664 ms) (ClassSearcher)  
+INFO  Initializing SSL Context (SSLContextInitializer)  
+INFO  Initializing Random Number Generator... (SecureRandomFactory)  
+INFO  Random Number Generator initialization complete: SHA1PRNG (SecureRandomFactory)  
+INFO  Trust manager disabled, cacerts have not been set (ApplicationTrustManagerFactory)  
+INFO  Headless startup complete (2855 ms) (AnalyzeHeadless)  
+INFO  Class searcher loaded 87 extension points (42 false positives) (ClassSearcher)  
+INFO  HEADLESS Script Paths:
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PDB\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FunctionID\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\DATA\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Base\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Debug\Debugger-rmi-trace\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\DecompilerDependent\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\MicrosoftCodeAnalyzer\ghidra_scripts
+    I:\eclipse-workspace\K2Plus\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BSim\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\8051\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\BytePatterns\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\Atmel\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\WildcardAssembler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\JVM\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\GnuDemangler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\VersionTracking\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\FileFormats\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Jython\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Processors\PIC\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SystemEmulation\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\Decompiler\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\PyGhidra\ghidra_scripts
+    C:\Users\Gabe E. Nydick\Downloads\ghidra_11.4.2_PUBLIC_20250826\ghidra_11.4.2_PUBLIC\Ghidra\Features\SwiftDemangler\ghidra_scripts (HeadlessAnalyzer)  
+INFO  HEADLESS: execution starts (HeadlessAnalyzer)  
+INFO  Creating project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs0\cfs0 (HeadlessAnalyzer)  
+INFO  Creating project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs0\cfs0 (DefaultProject)  
+INFO  REPORT: Processing input files:  (HeadlessAnalyzer)  
+INFO       project: I:\eclipse-workspace\K2Plus\ghidra_proj_cfs0\cfs0 (HeadlessAnalyzer)  
+INFO  IMPORTING: file:///I:/eclipse-workspace/K2Plus/rootfs/usr/share/klipper/fw/cfs/cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  Successfully applied "-loader-baseAddr" to "Base Address" (old: "null", new: "0x08010000") (AutoImporter)  
+INFO  Using Loader: Raw Binary (AutoImporter)  
+INFO  Using Language/Compiler: ARM:LE:32:Cortex:default (AutoImporter)  
+INFO  Using Library Search Path: [., C:\WINDOWS\SysWOW64, C:\Program Files\Eclipse Adoptium\jdk-21.0.8.9-hotspot\bin, C:\WINDOWS\Sun\Java\bin, C:\WINDOWS\system32, C:\WINDOWS, C:\Users\Gabe E. Nydick\bin, C:\Program Files\Git\mingw64\bin, C:\Program Files\Git\usr\local\bin, C:\Program Files\Git\usr\bin, D:\Program Files\Quarto\bin, C:\WINDOWS\System32\Wbem, C:\WINDOWS\System32\WindowsPowerShell\v1.0, C:\WINDOWS\System32\OpenSSH, C:\Program Files (x86)\NVIDIA Corporation\PhysX\Common, C:\Program Files\Git\cmd, C:\Program Files\dotnet, C:\Program Files\NVIDIA Corporation\NVIDIA App\NvDLISR, C:\Program Files\Microsoft SQL Server\150\Tools\Binn, D:\Program Files\CMake\bin, C:\Program Files\Microsoft SQL Server\170\Tools\Binn, D:\Program Files (x86)\Google\Cloud SDK\google-cloud-sdk\bin, D:\Program Files\cursor\resources\app\bin, C:\Program Files\nodejs, D:\Program Files\MiKTeX\miktex\bin\x64, I:\Program Files\MiKTeX\miktex\bin\x64, D:\Program Files\GitHub CLI, C:\Users\Gabe E. Nydick\AppData\Local\Microsoft\WindowsApps, C:\Users\Gabe E. Nydick\.local\bin, C:\Users\Gabe E. Nydick\AppData\Local\PowerToys\DSCModules, D:\Program Files\JetBrains\IntelliJ IDEA 2026.1.2\bin, C:\Users\Gabe E. Nydick\AppData\Local\cursor-agent, C:\Users\Gabe E. Nydick\AppData\Roaming\npm, C:\Program Files\Git\usr\bin\vendor_perl, C:\Program Files\Git\usr\bin\core_perl, C:\Users\Gabe E. Nydick\.claude\plugins\cache\understand-anything\understand-anything\2.7.5\bin] (AutoImporter)  
+INFO  IMPORTING: Loaded 0 additional files (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\SeedCortexMVectors.java (HeadlessAnalyzer)  
+INFO  SeedCortexMVectors.java> SeedCortexMVectors: seeded 70 handlers; reset @ 0801a640 (base 08010000) (GhidraScript)  
+INFO  ANALYZING all memory and code: file:///I:/eclipse-workspace/K2Plus/rootfs/usr/share/klipper/fw/cfs/cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+WARN  Decompiling 08036350, pcode error at 08035c08: Unable to resolve constructor at 08035c08 (DecompileCallback)  
+INFO  Packed database cache: C:\Users\Gabe E. Nydick\AppData\Local\ghidra\packed-db-cache (PackedDatabaseCache)  
+INFO  Applied data type archive: generic_clib (ApplyDataArchiveAnalyzer)  
+INFO  -----------------------------------------------------
+    ARM Constant Reference Analyzer            1.354 secs
+    ARM Symbol                                 0.001 secs
+    ASCII Strings                              0.261 secs
+    Apply Data Archives                        0.337 secs
+    Call Convention ID                         0.003 secs
+    Call-Fixup Installer                       0.010 secs
+    Create Address Tables                      0.018 secs
+    Create Address Tables - One Time           0.013 secs
+    Create Function                            0.148 secs
+    Data Reference                             0.004 secs
+    Decompiler Switch Analysis                10.467 secs
+    Demangler GNU                              0.001 secs
+    Disassemble                                0.468 secs
+    Disassemble Entry Points                   0.001 secs
+    Embedded Media                             0.011 secs
+    External Entry References                  0.000 secs
+    Function Start Pre Search                  0.009 secs
+    Function Start Search                      0.111 secs
+    Function Start Search After Code           0.087 secs
+    Function Start Search After Data           0.024 secs
+    Function Start Search delayed - One Time   0.027 secs
+    Non-Returning Functions - Discovered       0.094 secs
+    Reference                                  0.485 secs
+    Shared Return Calls                        0.032 secs
+    Stack                                      1.042 secs
+    Subroutine References                      0.075 secs
+    Subroutine References - One Time           0.001 secs
+-----------------------------------------------------
+     Total Time   15 secs
+-----------------------------------------------------
+ (AutoAnalysisManager)  
+INFO  REPORT: Analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/rootfs/usr/share/klipper/fw/cfs/cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  SCRIPT: I:\eclipse-workspace\K2Plus\ghidra_scripts\ScanImmediates.java (HeadlessAnalyzer)  
+INFO  ScanImmediates.java> ScanImmediates: targets = [247, 160, 161, 162, 163, 85, 254] (GhidraScript)  
+INFO  ScanImmediates.java>   0x080128c8  movs     imm=0xa0  fn=FUN_08012516@0x8012516 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017048  movs     imm=0xa0  fn=FUN_08017038@0x8017038 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801707e  movs     imm=0xa0  fn=FUN_0801706c@0x801706c (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017736  cmp      imm=0xf7  fn=FUN_08017730@0x8017730 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017756  cmp      imm=0xfe  fn=FUN_08017730@0x8017730 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801784e  movs     imm=0xf7  fn=FUN_08017848@0x8017848 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080178e8  cmp      imm=0xfe  fn=FUN_080178cc@0x80178cc (GhidraScript)  
+INFO  ScanImmediates.java>   0x080178ec  cmp      imm=0xfe  fn=FUN_080178cc@0x80178cc (GhidraScript)  
+INFO  ScanImmediates.java>   0x080178f0  cmp      imm=0xfe  fn=FUN_080178cc@0x80178cc (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017cd8  movs     imm=0xa0  fn=FUN_08017cc6@0x8017cc6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017cf8  movs     imm=0xa1  fn=FUN_08017cc6@0x8017cc6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017d8e  mov.w    imm=0xa0  fn=FUN_08017d82@0x8017d82 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08017e72  movs     imm=0xa0  fn=FUN_08017e2e@0x8017e2e (GhidraScript)  
+INFO  ScanImmediates.java>   0x080180d2  movs     imm=0xa0  fn=FUN_08017f48@0x8017f48 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080180ea  movs     imm=0xa1  fn=FUN_08017f48@0x8017f48 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08019550  movs     imm=0xa0  fn=FUN_08019512@0x8019512 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801b2c4  mvn      imm=0xfe  fn=FUN_0801b25c@0x801b25c (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801b91a  movs     imm=0xf7  fn=FUN_0801b8f6@0x801b8f6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801b96e  movs     imm=0xfe  fn=FUN_0801b966@0x801b966 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801bf6a  movs     imm=0x55  fn=FUN_0801bf4e@0x801bf4e (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801c440  movs     imm=0x55  fn=FUN_0801c080@0x801c080 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801c6c0  cmp      imm=0xf7  fn=FUN_0801c658@0x801c658 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0801c790  movs     imm=0xf7  fn=FUN_0801c658@0x801c658 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802345c  mvn      imm=0xfe  fn=FUN_08023452@0x8023452 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08023686  mvn      imm=0xfe  fn=FUN_08023644@0x8023644 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080236ba  adds     imm=0x55  fn=FUN_080236a6@0x80236a6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080236d2  adds     imm=0x55  fn=FUN_080236a6@0x80236a6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080236f6  mvn      imm=0xfe  fn=FUN_080236a6@0x80236a6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08023758  mvn      imm=0xfe  fn=FUN_08023708@0x8023708 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080237f2  adds     imm=0xa0  fn=FUN_080237e4@0x80237e4 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802380a  adds     imm=0xa0  fn=FUN_080237e4@0x80237e4 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08023b5a  mvn      imm=0xfe  fn=FUN_08023aba@0x8023aba (GhidraScript)  
+INFO  ScanImmediates.java>   0x08024156  mvn      imm=0xfe  fn=FUN_080240da@0x80240da (GhidraScript)  
+INFO  ScanImmediates.java>   0x08024f32  mvn      imm=0xfe  fn=FUN_08024ede@0x8024ede (GhidraScript)  
+INFO  ScanImmediates.java>   0x080255b8  mvn      imm=0xfe  fn=FUN_080255b2@0x80255b2 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08025acc  mvn      imm=0xfe  fn=FUN_08025aa6@0x8025aa6 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802630c  mvn      imm=0xfe  fn=FUN_08026300@0x8026300 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08027490  subs     imm=0xa1  fn=FUN_08027480@0x8027480 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080287ea  add.w    imm=0xa0  fn=FUN_080287d2@0x80287d2 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08029274  mvn      imm=0xfe  fn=FUN_08029236@0x8029236 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802a7f8  adds     imm=0x55  fn=FUN_0802a7ec@0x802a7ec (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802a810  adds     imm=0x55  fn=FUN_0802a7ec@0x802a7ec (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802aa32  mvn      imm=0xfe  fn=FUN_0802aa00@0x802aa00 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802b0d4  mvn      imm=0xfe  fn=FUN_0802b02a@0x802b02a (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802be88  mvn      imm=0xfe  fn=?@0x0 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802c21e  mvn      imm=0xfe  fn=FUN_0802c11c@0x802c11c (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802c496  mvn      imm=0xfe  fn=FUN_0802c43c@0x802c43c (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802c7bc  mvn      imm=0xfe  fn=FUN_0802c788@0x802c788 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802c862  mvn      imm=0xfe  fn=FUN_0802c85e@0x802c85e (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802e516  mvn      imm=0xfe  fn=FUN_0802e4e2@0x802e4e2 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802e8b2  mvn      imm=0xfe  fn=FUN_0802e860@0x802e860 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802efa8  mvn      imm=0xfe  fn=FUN_0802ef48@0x802ef48 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0802f3a6  mvn      imm=0xfe  fn=FUN_0802f386@0x802f386 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0803101c  bic      imm=0xa0  fn=FUN_08030ffa@0x8030ffa (GhidraScript)  
+INFO  ScanImmediates.java>   0x08031108  bic      imm=0xa0  fn=FUN_08030ffa@0x8030ffa (GhidraScript)  
+INFO  ScanImmediates.java>   0x080311f0  bic      imm=0xa0  fn=FUN_080311c2@0x80311c2 (GhidraScript)  
+INFO  ScanImmediates.java>   0x0803128c  bic      imm=0xa0  fn=FUN_08031226@0x8031226 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08032ba6  cmp      imm=0xf7  fn=FUN_08032b8a@0x8032b8a (GhidraScript)  
+INFO  ScanImmediates.java>   0x080330ca  adds     imm=0xa0  fn=FUN_08033072@0x8033072 (GhidraScript)  
+INFO  ScanImmediates.java>   0x080330de  adds     imm=0xa0  fn=FUN_080330d0@0x80330d0 (GhidraScript)  
+INFO  ScanImmediates.java>   0x08035414  sub.w    imm=0xfe  fn=FUN_080353fc@0x80353fc (GhidraScript)  
+INFO  ScanImmediates.java> ---- per-function distinct-target summary (dispatch floats to top) ---- (GhidraScript)  
+INFO  ScanImmediates.java>    2 targets  fn=FUN_080236a6@0x80236a6  { 0x55 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    2 targets  fn=FUN_08017f48@0x8017f48  { 0xa0 0xa1 } (GhidraScript)  
+INFO  ScanImmediates.java>    2 targets  fn=FUN_08017730@0x8017730  { 0xf7 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    2 targets  fn=FUN_08017cc6@0x8017cc6  { 0xa0 0xa1 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802f386@0x802f386  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08012516@0x8012516  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080255b2@0x80255b2  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08029236@0x8029236  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08025aa6@0x8025aa6  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080311c2@0x80311c2  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08023644@0x8023644  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802c85e@0x802c85e  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08017848@0x8017848  { 0xf7 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080237e4@0x80237e4  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08017d82@0x8017d82  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801b966@0x801b966  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08023aba@0x8023aba  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08032b8a@0x8032b8a  { 0xf7 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801b8f6@0x801b8f6  { 0xf7 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802c788@0x802c788  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802e4e2@0x802e4e2  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08019512@0x8019512  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08023452@0x8023452  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08031226@0x8031226  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802aa00@0x802aa00  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=?@0x0  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08024ede@0x8024ede  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08026300@0x8026300  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08023708@0x8023708  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802a7ec@0x802a7ec  { 0x55 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08033072@0x8033072  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802b02a@0x802b02a  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080287d2@0x80287d2  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801c658@0x801c658  { 0xf7 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802c11c@0x802c11c  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802c43c@0x802c43c  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08027480@0x8027480  { 0xa1 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801b25c@0x801b25c  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802e860@0x802e860  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801c080@0x801c080  { 0x55 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080353fc@0x80353fc  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08030ffa@0x8030ffa  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08017038@0x8017038  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080330d0@0x80330d0  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801bf4e@0x801bf4e  { 0x55 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080178cc@0x80178cc  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0802ef48@0x802ef48  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_08017e2e@0x8017e2e  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_080240da@0x80240da  { 0xfe } (GhidraScript)  
+INFO  ScanImmediates.java>    1 targets  fn=FUN_0801706c@0x801706c  { 0xa0 } (GhidraScript)  
+INFO  ScanImmediates.java> ScanImmediates: done (61 hits across 50 fns) (GhidraScript)  
+INFO  ANALYZING changes made by post scripts: file:///I:/eclipse-workspace/K2Plus/rootfs/usr/share/klipper/fw/cfs/cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  REPORT: Post-analysis succeeded for file: file:///I:/eclipse-workspace/K2Plus/rootfs/usr/share/klipper/fw/cfs/cfs0_050_G30-cfs0_000_142.bin (HeadlessAnalyzer)  
+INFO  REPORT: Save succeeded for: /cfs0_050_G30-cfs0_000_142.bin (cfs0:/cfs0_050_G30-cfs0_000_142.bin) (HeadlessAnalyzer)  
+INFO  REPORT: Import succeeded (HeadlessAnalyzer)  

@@ -154,6 +154,41 @@ def test_motor_cmds_set():
         check("%s is NOT gated (read-only)" % op, cfs.CMD[op] not in cfs._MOTOR_CMDS)
 
 
+def test_slot_bitmask_and_act():
+    print("slot bitmask + act enum (firmware-decoded, scratch/cfs0_slave_decode.md):")
+    check("lane 0 -> 0x01", cfs.slot_bitmask(0) == 0x01)
+    check("lane 1 -> 0x02", cfs.slot_bitmask(1) == 0x02)
+    check("lane 2 -> 0x04", cfs.slot_bitmask(2) == 0x04)
+    check("lane 3 -> 0x08", cfs.slot_bitmask(3) == 0x08)
+    check("ACT_STOP == 0", cfs.ACT_STOP == 0)
+    check("ACT_DIR0 == 1", cfs.ACT_DIR0 == 1)
+    check("ACT_DIR1 == 2", cfs.ACT_DIR1 == 2)
+
+
+def test_decoded_frame_formats():
+    print("decoded TX frame formats (0x06 / 0x09 / 0x0E) via the bus layer:")
+    def tx(cmd, data):
+        fs = FakeSerial(resp_data=[0])
+        bus = cfs.CFSBus(FakePrinter(fs), "serial485")
+        bus.transfer(0x01, cmd, data=data, timeout=0.05)
+        return fs.last_payload
+    # 0x06 material motor: [slot_bitmask(lane=2)=0x04, act=ACT_DIR0=1]
+    p = tx(cfs.CMD['CTRL_MATERIAL_MOTOR_ACTION'], [cfs.slot_bitmask(2), cfs.ACT_DIR0])
+    check("0x06 -> [addr,len5,0,0x06,0x04,0x01]",
+          p == bytes([0x01, 0x05, 0x00, 0x06, 0x04, 0x01]))
+    # 0x09 set speed: [motor=0, dir=1, pwm=150]
+    p = tx(cfs.CMD['SET_MOTOR_SPEED'], [cfs.MOTOR_MATERIAL, 1, 150])
+    check("0x09 -> [addr,len6,0,0x09,0x00,0x01,0x96]",
+          p == bytes([0x01, 0x06, 0x00, 0x09, 0x00, 0x01, 0x96]))
+    # 0x0E measuring wheel read: [1]
+    p = tx(cfs.CMD['MEASURING_WHEEL'], [1])
+    check("0x0E read -> [addr,len4,0,0x0E,0x01]",
+          p == bytes([0x01, 0x04, 0x00, 0x0E, 0x01]))
+    # encoder 4-byte big-endian decode (cfs0 FUN_0801bdca)
+    check("4-byte BE 0x00 00 04 D2 -> 1234",
+          cfs.decode_uint([0x00, 0x00, 0x04, 0xD2], 'big') == 1234)
+
+
 if __name__ == "__main__":
     test_crc8()
     test_decode_uint()
@@ -162,6 +197,8 @@ if __name__ == "__main__":
     test_timeout_returns_none()
     test_feed_target_math()
     test_motor_cmds_set()
+    test_slot_bitmask_and_act()
+    test_decoded_frame_formats()
     print()
     if _fail:
         print("FAILED: %d" % len(_fail))
