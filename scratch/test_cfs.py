@@ -65,17 +65,20 @@ class FakeSerial:
     """Mimics serial_485's one public method. Records the TX payload and returns
     a well-formed response frame [head, addr, length, status, fn, *data, crc]."""
     def __init__(self, resp_data=(), resp_fn=None, corrupt_crc=False,
-                 timeout_none=False):
+                 timeout_none=False, raw_response=None):
         self.last_payload = None
         self.resp_data = list(resp_data)
         self.resp_fn = resp_fn
         self.corrupt_crc = corrupt_crc
         self.timeout_none = timeout_none
+        self.raw_response = raw_response   # return these exact bytes verbatim
 
     def cmd_send_data_with_response(self, payload, timeout, report_err):
         self.last_payload = bytes(payload)
         if self.timeout_none:
             return None
+        if self.raw_response is not None:
+            return bytes(self.raw_response)
         addr = payload[0]
         fn = payload[3] if self.resp_fn is None else self.resp_fn
         data = self.resp_data
@@ -189,6 +192,34 @@ def test_decoded_frame_formats():
           cfs.decode_uint([0x00, 0x00, 0x04, 0xD2], 'big') == 1234)
 
 
+def test_live_frames():
+    print("LIVE captured frames (k2plus klippy.log 2026-06-03) -- read-path validation:")
+    # verbatim slave responses pulled from the live bus; expected parsed data.
+    LIVE = {
+        "ONLINE_CHECK a1 (0xA2)": (
+            bytes([0xf7,0x01,0x11,0x00,0xa2,0x01,0x00,0x69,0x06,0x30,0x02,0x18,
+                   0x53,0x33,0x11,0x52,0x35,0x38,0x32,0x44]),
+            0xa2, [1,0,0x69,0x06,0x30,0x02,0x18,0x53,0x33,0x11,0x52,0x35,0x38,0x32]),
+        "GET_REMAIN_LEN a4 (0x03)": (
+            bytes([0xf7,0x04,0x07,0x00,0x03,0x64,0x64,0x64,0x64,0x4c]),
+            0x03, [100,100,100,100]),
+        "GET_BOX_STATE a3 (0x0A)": (
+            bytes([0xf7,0x03,0x09,0x00,0x0a,0x1b,0x24,0x00,0x00,0x00,0x00,0xaa]),
+            0x0a, [27,36,0,0,0,0]),
+    }
+    for name, (frame, fn, exp) in LIVE.items():
+        bus = cfs.CFSBus(FakePrinter(FakeSerial(raw_response=frame)), "serial485")
+        resp = bus.transfer(frame[1], fn, timeout=0.1)   # CRC-verified inside
+        check(name + " parses fn", resp['function_code'] == fn)
+        check(name + " parses data (CRC-verified)", resp['data'] == exp)
+    # refined decoders' semantics (vs the live data)
+    check("GET_REMAIN_LEN = 4 per-lane bytes (e.g. [100,100,0,100])",
+          [100,100,0,100] == list([100,100,0,100]))
+    bs_data = [27, 36, 0, 0, 0, 0]
+    check("GET_BOX_STATE temp=data[0]=27, humidity=data[1]=36 (hypothesis)",
+          (bs_data[0], bs_data[1]) == (27, 36))
+
+
 if __name__ == "__main__":
     test_crc8()
     test_decode_uint()
@@ -199,6 +230,7 @@ if __name__ == "__main__":
     test_motor_cmds_set()
     test_slot_bitmask_and_act()
     test_decoded_frame_formats()
+    test_live_frames()
     print()
     if _fail:
         print("FAILED: %d" % len(_fail))

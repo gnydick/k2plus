@@ -15,6 +15,15 @@ reverse-engineering the `cfs0` slave firmware** (see `scratch/cfs0_slave_decode.
 What remains is two *one-time hardware confirmations* (the direction sign + the counts→mm
 calibration), not protocol unknowns. Branch `re/cfs-rs485-protocol`.
 
+> **Read-path VALIDATED on live hardware (2026-06-03, migration 0024).** The user's K2 Plus has
+> **four CFS boxes online** (addr `0x01`–`0x04`, model "R582"). A read-only pull of the stock
+> `klippy.log` captured **1401 RS485 frames, 100% CRC-OK** against this spec's CRC — so framing,
+> CRC, addressing, and the function-code catalog are confirmed on real silicon. The capture also
+> corrected two response decoders: **`0x03` GET_REMAIN_LEN = 4 per-lane bytes** (e.g.
+> `[100,100,0,100]`, not a single int) and **`0x0A` GET_BOX_STATE = a 6-byte status block**
+> (`[temp?, humidity?, 0,0,0,0]`, not the 0–5 state enum). The motor/encoder *write* path is still
+> unvalidated (no load/change occurred during the passive capture).
+
 > **Open implementation BUILT (2026-06-02, migration 0021).** This spec is now implemented by
 > `mainline_klipper/klippy/extras/cfs.py` — the primitives + the Model-B `CFS_FEED` host loop,
 > reusing the stock `serial_485` transport (the floor). It **compiles** and its pure logic is

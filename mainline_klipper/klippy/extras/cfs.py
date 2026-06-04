@@ -97,7 +97,10 @@ ACT_DIR1 = 2
 # Motor selector for SET_MOTOR_SPEED (FUN_0801bad6).
 MOTOR_MATERIAL = 0
 MOTOR_CONNECTION = 1
-# Box state enum (FUN_0801c7e4).
+# Operational-state enum from firmware FUN_0801c7e4 (the box state MACHINE). NOTE:
+# this is NOT what GET_BOX_STATE (0x0A) returns on the wire -- a live capture shows
+# 0x0A is a temp/humidity status block (see get_box_state). This enum likely maps to
+# GET_BOX_MODE (0x0C) or an internal field; kept for reference (confirm with a capture).
 BOX_STATES = {0: 'IDLE', 1: 'PRELOAD', 2: 'PRINT', 3: 'RELOAD', 4: 'ERROR', 5: 'TEST'}
 
 PACK_HEAD = 0xF7      # auto_addr_wrapper.PACK_HEAD
@@ -277,9 +280,11 @@ class CFS:
         self._xfer(addr, CMD['MEASURING_WHEEL'], [0])
         self._last[addr] = 0
 
-    def get_remain_len(self, addr, lane):
-        resp = self._xfer(addr, CMD['GET_REMAIN_LEN'], [slot_bitmask(lane)])
-        return decode_uint(resp['data'], self.encoder_byteorder)
+    def get_remain_len(self, addr, lane=0):
+        """0x03 -> 4 PER-LANE remaining-fill bytes [A,B,C,D], 0-100. Confirmed
+        from live frames (e.g. [100,100,0,100] = lane C empty), NOT a single int.
+        Returns the 4-byte list."""
+        return self._xfer(addr, CMD['GET_REMAIN_LEN'], [slot_bitmask(lane)])['data']
 
     def get_buffer_state(self, addr):
         return self._xfer(addr, CMD['GET_BUFFER_STATE'])['data']
@@ -291,9 +296,15 @@ class CFS:
         return self._xfer(addr, CMD['GET_RFID'], [slot_bitmask(lane)])['data']
 
     def get_box_state(self, addr):
+        """0x0A -> 6-byte status block. Live frames show [b0, b1, 0,0,0,0] with
+        b0 ~26-27 (stable) and b1 ~34-41 (drifting) -> HYPOTHESIS b0=temp degC,
+        b1=humidity %% (the CFS has a temp/humidity sensor). The operational-state
+        enum (0=IDLE..5=TEST, firmware FUN_0801c7e4) is a SEPARATE field/command,
+        NOT this response."""
         data = self._xfer(addr, CMD['GET_BOX_STATE'])['data']
-        st = data[0] if data else None
-        return (st, BOX_STATES.get(st, 'unknown'))
+        return {'raw': data,
+                'temp_c': data[0] if len(data) > 0 else None,        # HYPOTHESIS
+                'humidity_pct': data[1] if len(data) > 1 else None}  # HYPOTHESIS
 
     def get_hardware_status(self, addr):
         return self._xfer(addr, CMD['GET_HARDWARE_STATUS'])['data']
@@ -434,21 +445,22 @@ class CFS:
 
     def cmd_CFS_GET_REMAIN(self, gcmd):
         addr = self._addr(gcmd)
-        lane = self._lane(gcmd)
-        gcmd.respond_info("CFS 0x%02X remain[lane %d] = %d (raw)"
-                          % (addr, lane, self.get_remain_len(addr, lane)))
+        gcmd.respond_info("CFS 0x%02X remain per-lane [A,B,C,D] = %s"
+                          % (addr, self.get_remain_len(addr)))
 
     def cmd_CFS_STATUS(self, gcmd):
         addr = self._addr(gcmd)
-        st, name = self.get_box_state(addr)
+        bs = self.get_box_state(addr)
         lines = ["CFS box 0x%02X:" % addr,
-                 "  online:   %s" % ("yes" if self.ping(addr) else "NO"),
-                 "  state:    %s (%s)" % (st, name),
-                 "  buffer:   %s" % self.get_buffer_state(addr),
-                 "  fsensor:  %s" % self.get_filament_sensor_state(addr),
-                 "  hardware: %s" % self.get_hardware_status(addr),
-                 "  version:  %s" % self.get_version_sn(addr),
-                 "  encoder:  %d counts" % self.measuring_wheel(addr)]
+                 "  online:      %s" % ("yes" if self.ping(addr) else "NO"),
+                 "  temp/hum:    %s C / %s %% (hypothesis; raw %s)"
+                 % (bs['temp_c'], bs['humidity_pct'], bs['raw']),
+                 "  remain ABCD: %s" % self.get_remain_len(addr),
+                 "  buffer:      %s" % self.get_buffer_state(addr),
+                 "  fsensor:     %s" % self.get_filament_sensor_state(addr),
+                 "  hardware:    %s" % self.get_hardware_status(addr),
+                 "  version:     %s" % self.get_version_sn(addr),
+                 "  encoder:     %d counts" % self.measuring_wheel(addr)]
         gcmd.respond_info("\n".join(lines))
 
     def cmd_CFS_SET_SPEED(self, gcmd):

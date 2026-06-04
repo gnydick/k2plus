@@ -138,3 +138,6 @@ evidence/2026-06-03_ghidra_cfs0_callers.log
 evidence/2026-06-03_ghidra_cfs0_dispatch.log
 evidence/2026-06-03_ghidra_cfs0_protocol.log
 evidence/2026-06-03_ghidra_cfs0_strxref.log
+
+# live-printer recon pulls (read-only): device uniids + bus traffic, local-only
+scratch/_k2_*.txt

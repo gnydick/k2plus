@@ -6,7 +6,7 @@ date: 2026-06-03
 branch: re/cfs-rs485-protocol
 supersedes: 0022
 confidence: the motor/speed/encoder SEMANTICS are now FACT (first-party RE of the readable cfs0 RT-Thread slave firmware: dispatcher FUN_0801c080 + handlers FUN_0801b9de/ba2a/bad6/bdca, all triangulated against the host-side ParseData.get_cmd_num). Two items remain HYPOTHESIS, both 1-time HARDWARE confirmations (NOT protocol unknowns): the direction SIGN (which act feeds vs retracts) and the encoder counts->mm calibration. cfs.py updated + unit-tested; still UNVALIDATED on a live box.
-status: applied
+status: superseded
 evidence:
   - scratch/cfs0_slave_decode.md — the full slave decode (image facts, frame path, the handler table)
   - evidence/2026-06-03_ghidra_cfs0_boxdispatch/FUN_0801c080@*.c — the RS485 box dispatcher (tbb table @0x0801c0b6)

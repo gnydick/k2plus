@@ -11,7 +11,7 @@ Operating context (user, conventions, access, rules) is in `CONTEXT.md`. Togethe
 on a new computer they re-establish full context with no machine-local memory. This directory
 is in git and travels; Claude's `.claude/.../memory/` does not.
 
-Last updated: 2026-06-03 (max migration date). Migrations: 23.
+Last updated: 2026-06-03 (max migration date). Migrations: 24.
 
 ---
 
@@ -41,7 +41,8 @@ Last updated: 2026-06-03 (max migration date). Migrations: 23.
 | 0020 | cfs_rs485 | Course propagation — RE-Masters ch.14 "A Bus and a Readable Oracle" teaches the CFS RS485 port arc | superseded | FACT (consistency action; the 0019 decode belief is UNCHANGED — frame/CRC/addressing/catalog/payload + control-model B are FACT, the act/speed/counts numeric residual is live-capture-gated HYPOTHESIS) | re/cfs-rs485-protocol | 2026-06-02 |
 | 0021 | cfs_rs485 | Open cfs.py control layer BUILT — primitives + feed-by-distance host loop; compiles + unit-tested; motor constants safety-gated, pending a live box | superseded | the module + its pure logic = FACT (compiles; frame/CRC/parse/encoder-decode/feed-target unit-tested vs the readable oracle in scratch/test_cfs.py); the wire behaviour against a REAL box = UNVALIDATED (no CFS hardware / no bus capture); the three numeric constants (motor act/speed, encoder counts→mm) = HYPOTHESIS still (live-capture-gated, unchanged from 0019) — now config-overridable + safety-gated so they cannot silently drive a motor | re/cfs-rs485-protocol | 2026-06-02 |
 | 0022 | cfs_rs485 | Dedicated CFS course track started — separate sibling book course-cfs/ (compact 3-volume arc); Vol I ch.1 authored, scaffold builds | superseded | FACT (a course-structure decision + first increment; the 0019–0021 decode/build belief is UNCHANGED). The track is a separate Quarto book; Vol I ch.1 authored to the 7-part contract; whole-book HTML render RC=0 | re/cfs-rs485-protocol | 2026-06-02 |
-| 0023 | cfs_rs485 | RE COMPLETE — cfs0 slave firmware decode closes the 3 numeric residuals; cfs.py updated to the real protocol | **applied** | the motor/speed/encoder SEMANTICS are now FACT (first-party RE of the readable cfs0 RT-Thread slave firmware: dispatcher FUN_0801c080 + handlers FUN_0801b9de/ba2a/bad6/bdca, all triangulated against the host-side ParseData.get_cmd_num). Two items remain HYPOTHESIS, both 1-time HARDWARE confirmations (NOT protocol unknowns): the direction SIGN (which act feeds vs retracts) and the encoder counts->mm calibration. cfs.py updated + unit-tested; still UNVALIDATED on a live box. | re/cfs-rs485-protocol | 2026-06-03 |
+| 0023 | cfs_rs485 | RE COMPLETE — cfs0 slave firmware decode closes the 3 numeric residuals; cfs.py updated to the real protocol | superseded | the motor/speed/encoder SEMANTICS are now FACT (first-party RE of the readable cfs0 RT-Thread slave firmware: dispatcher FUN_0801c080 + handlers FUN_0801b9de/ba2a/bad6/bdca, all triangulated against the host-side ParseData.get_cmd_num). Two items remain HYPOTHESIS, both 1-time HARDWARE confirmations (NOT protocol unknowns): the direction SIGN (which act feeds vs retracts) and the encoder counts->mm calibration. cfs.py updated + unit-tested; still UNVALIDATED on a live box. | re/cfs-rs485-protocol | 2026-06-03 |
+| 0024 | cfs_rs485 | Read-path VALIDATED on live hardware (4 boxes online, 1401 frames CRC-OK); response decoders refined from real frames | **applied** | read-path = VALIDATED ON LIVE HARDWARE (frame/CRC/addressing/fn-catalog: 1401 captured frames, 100% CRC-OK against cfs.crc8); the GET_REMAIN_LEN (4 per-lane bytes) + GET_BOX_STATE (6-byte env block) response layouts = FACT (corrected from live frames); temp/humidity field IDENTITY within the box-state block = HYPOTHESIS; the motor/encoder WRITE path + the 2 calibration items (direction sign, counts->mm) remain UNVALIDATED (no load/change in the passive capture) | re/cfs-rs485-protocol | 2026-06-03 |
 
 ---
 
@@ -161,33 +162,28 @@ unit-tested vs validated-on-device) faithfully.
 - chain: 0017(superseded) → 0018(applied)
 - course_grep: `Replacing the Blob|replace.{0,12}(closed )?blob|can this be (host )?Python|the floor`
 
-### cfs_rs485 — the motor/speed/encoder SEMANTICS are now FACT (first-party RE of the readable cfs0 RT-Thread slave firmware: dispatcher FUN_0801c080 + handlers FUN_0801b9de/ba2a/bad6/bdca, all triangulated against the host-side ParseData.get_cmd_num). Two items remain HYPOTHESIS, both 1-time HARDWARE confirmations (NOT protocol unknowns): the direction SIGN (which act feeds vs retracts) and the encoder counts->mm calibration. cfs.py updated + unit-tested; still UNVALIDATED on a live box. (latest applied: 0023)
+### cfs_rs485 — read-path = VALIDATED ON LIVE HARDWARE (frame/CRC/addressing/fn-catalog: 1401 captured frames, 100% CRC-OK against cfs.crc8); the GET_REMAIN_LEN (4 per-lane bytes) + GET_BOX_STATE (6-byte env block) response layouts = FACT (corrected from live frames); temp/humidity field IDENTITY within the box-state block = HYPOTHESIS; the motor/encoder WRITE path + the 2 calibration items (direction sign, counts->mm) remain UNVALIDATED (no load/change in the passive capture) (latest applied: 0024)
 
-**The CFS RS485 RE is complete.** The three numeric residuals that 0019 declared
-"live-capture-gated / not statically recoverable" were recoverable after all — not from the host
-blob (which hides them in gcode-string + goto-soup), but from the **`cfs0` GD32 slave firmware**,
-which *interprets* the bytes and is **readable** (RT-Thread, app base `0x08010000`). First-party
-RE of its RS485 dispatcher (`FUN_0801c080`, a `tbb` jump table at `0x0801c0b6`) and motor/encoder
-handlers yields the exact semantics:
+**The read path is validated on live hardware, and two response decoders are corrected from real
+frames.** The user's K2 Plus has **four CFS boxes attached and online** (addresses `0x01`–`0x04`,
+model "R582"). A read-only pull of the stock `klippy.log` (no gcode sent) captured **1401 RS485
+frames, 100% CRC-OK** against `cfs.crc8` — so the framing, CRC, addressing, and function-code
+catalog (0019-0023) are now **confirmed on real silicon**, not just self-consistent.
 
-- **Two DC motors on AT8236/MS3791 H-bridges** (`FUN_08019ffc` = direction-GPIO + PWM-duty):
-  motor 0 = material/feed, motor 1 = connection/coupling.
-- **act enum (0x06/0x07) = {0:stop, 1:run dir-0, 2:run dir-1}** (`FUN_0801b9de`/`FUN_0801ba2a`).
-- **`0x09` SET_MOTOR_SPEED = `[motor_sel, dir_sel, pwm]`**, pwm = **PWM duty 0–255** (`FUN_0801bad6`).
-- **`0x0E` MEASURING_WHEEL = `[sub]`** (0=reset, 1=read) → reply is a **4-byte big-endian** raw
-  count (`FUN_0801bdca`).
-- **`0x06` material motor = `[slot_bitmask, act]`**, slot = `1<<lane` decoded by `FUN_0801b98c`
-  (== host `ParseData.get_cmd_num`).
+The captured responses corrected two decoders that the firmware decode alone had left ambiguous:
+- **`0x03` GET_REMAIN_LEN** returns **4 PER-LANE bytes** `[A,B,C,D]` (0-100), e.g. `[100,100,0,100]`
+  (lane C empty) — **not** a single big-endian int as 0023's `cfs.py` assumed. Fixed.
+- **`0x0A` GET_BOX_STATE** returns a **6-byte status block** `[b0, b1, 0,0,0,0]` with b0 stable
+  (~26-27) and b1 drifting (~34-41) → **HYPOTHESIS b0 = temperature degC, b1 = humidity %%** (the
+  CFS has a temp/humidity sensor). It is **NOT** the operational 0-5 state enum (`FUN_0801c7e4`) —
+  that enum belongs to a different field/command (likely `GET_BOX_MODE` 0x0C). Fixed + flagged.
+- **`0xA2` ONLINE_CHECK** confirmed as `[dev_type=1, mode=0, *uniid(12)]` (matches `FcAckData`).
 
-**Belief upgrade: the act/speed/encoder semantics move HYPOTHESIS → FACT.** Only two items remain,
-and both are *one-time hardware confirmations*, not protocol unknowns: (A) the **direction sign**
-(which act physically feeds vs retracts — H-bridge wiring, not in firmware) and (B) the **counts→mm
-calibration** (the slave returns raw counts). `cfs.py` was updated to the real protocol and wires
-both as config (`feed_act`, `encoder_counts_per_mm`); motor commands stay gated behind
-`motor_constants_verified` until (A)+(B) are set for a given box.
+`cfs.py` updated; `test_cfs.py` gains the three verbatim captured frames as read-path fixtures
+(CRC + parse), all passing.
 
-- chain: 0019(superseded) → 0020(superseded) → 0021(superseded) → 0022(superseded) → 0023(applied)
-- course_grep: `live-capture-gated|not statically recoverable|cfs0 slave|act enum|0=stop.{0,3}1=dir|measuring.?wheel|AT8236|MS3791|tbb|0x0801c0b6`
+- chain: 0019(superseded) → 0020(superseded) → 0021(superseded) → 0022(superseded) → 0023(superseded) → 0024(applied)
+- course_grep: `live.{0,15}(hardware|frames|capture|validat)|1401 frames|per-lane|temp/humidity|4 boxes|R582|read-path`
 
 ---
 
@@ -235,15 +231,13 @@ A topic is *consistent* when every load-bearing statement matches the HEAD migra
   - course/RE-Masters-verify-scale-reimplement/13_replacing-the-blob.qmd — NEW capstone chapter (load-bearing): decompose-by-"can-this-be-Python" + the floor; read the MCU's own command dict as the protocol spec; the "signal already RE'd → consume as a standard endstop" lesson; reuse/subclass mainline interfaces; reverse the zip format then prove-or-flag; the honest compiles-vs-unit-tested-vs-validated ceiling
   - course/_quarto.yml — RE-Masters part: 13 chapters now
 
-### cfs_rs485 — as of migration 0023 (2026-06-03)
+### cfs_rs485 — as of migration 0024 (2026-06-03)
 - **docs:**
-  - deliverables/cfs_rs485.md — §6 slave-decode table added; §8 items 1-3 RESOLVED, item 4 = the direction-sign residual; status line updated
-  - scratch/cfs0_slave_decode.md — NEW (the decode of record)
-  - scratch/cfs_rs485_protocol.md — "Remaining" residuals now resolved
-  - mainline_klipper/klippy/extras/cfs.py — protocol corrected (0x06 [slot,act], 0x09 [motor,dir,pwm], 0x0E [sub]->4B BE); residual framing updated
-  - mainline_klipper/config/cfs.cfg — feed_act/encoder_counts_per_mm + the per-box confirmation procedure
+  - mainline_klipper/klippy/extras/cfs.py — get_remain_len (4 per-lane bytes, not big-endian int), get_box_state (6-byte status block: temp/humidity hypothesis, NOT the 0-5 state enum), BOX_STATES comment, the 2 gcode handlers
+  - scratch/test_cfs.py — live-frame read-path fixtures
+  - deliverables/cfs_rs485.md — status note: read-path validated on live hardware; response layouts refined
 - **course:**
-  - (pending) — course-cfs Vol III (the residual/limits) + the main-book ch.14 §6 "residual-by-kind" both reference the live-capture-gated residual; update them to "closed by the second binary (the slave)" when Vol III / the next course pass lands. course_grep below finds the stale framing.
+  - (pending) — same as 0023: course-cfs Vol III + main-book ch.14 should note "decode closed by the slave binary AND read-path confirmed on the live 4-box rig"; sync on the next course pass.
 
 ### topics without a migration yet — authoritative source is the deliverable
 Subsystems already RESOLVED/ported before this ledger existed (`apax`/`CUT_CONT`,
