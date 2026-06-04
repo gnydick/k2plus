@@ -134,3 +134,7 @@ evidence/2026-06-03_ghidra_cfs0_protocol/
 evidence/2026-06-03_ghidra_cfs0_dispatch/
 evidence/2026-06-03_ghidra_cfs0_rs485_motor/
 evidence/2026-06-03_ghidra_cfs0_boxops.log
+evidence/2026-06-03_ghidra_cfs0_callers.log
+evidence/2026-06-03_ghidra_cfs0_dispatch.log
+evidence/2026-06-03_ghidra_cfs0_protocol.log
+evidence/2026-06-03_ghidra_cfs0_strxref.log
