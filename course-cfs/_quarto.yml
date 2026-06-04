@@ -20,6 +20,9 @@ book:
     - part: "CFS I — Foundations & the Bus Protocol"
       chapters:
         - CFS-101-foundations-and-bus/01_first-contact-second-target.qmd
+        - CFS-101-foundations-and-bus/02_readable-layer-as-wire-oracle.qmd
+        - CFS-101-foundations-and-bus/03_the-public-surface.qmd
+        - CFS-101-foundations-and-bus/04_bus-and-slave-mcu.qmd
 
 # NOTE: the main book's semantic-thread highlighter (course/_filters/threads.lua) is
 # prtouch-specific and intentionally NOT wired in yet — add a CFS threads.yaml + the

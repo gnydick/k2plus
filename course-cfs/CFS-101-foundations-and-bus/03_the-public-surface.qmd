@@ -1,0 +1,228 @@
+# CFS I · Chapter 3 — The Public Surface: Commands and Config as a Free Spec
+
+> **Objective.** After this chapter you can turn a raw list of a subsystem's public
+> commands into a **structured behavioural model** — grouping verbs into functional
+> families, reading the config as a parameter spec, and lifting the vendor's own macros as
+> a worked sequence — so that before any decompilation you know *what the subsystem does*,
+> in what order, and which knobs control it.
+
+---
+
+## 1. Concept — the surface is a specification the vendor wrote for you
+
+A blob's **public surface** is everything a user or a slicer can invoke: its registered
+commands and its config keys. Unlike the internals, this surface is *meant* to be used, so
+it is named, and often documented, in plain text. Three readable artifacts make it up:
+
+1. **The command list** — the registered verbs (here `BOX_*` gcode). Names encode intent.
+2. **The config schema** — the parameters the feature reads, with types, defaults, and
+   (for a vendor like Creality) inline comments.
+3. **The shipped macros / presets** — sequences the vendor wrote out of its own commands,
+   which reveal the *intended order of operations* for free.
+
+The skill is not just to *list* these but to **structure** them: cluster the commands into
+families, map the config keys to the physical mechanism, and read the macros as the
+canonical choreography. Done well, this yields a behavioural spec you can later check the
+decompilation against — and it tells you which commands are worth reversing first.
+
+---
+
+## 2. Worked example — the CFS public surface
+
+### 2.1 Enumerate and count
+
+The box registers its gcode as string literals; list and count them
+(`rootfs/usr/share/klipper/klippy/extras/box_wrapper.cpython-39.so`):
+
+```text
+$ strings box_wrapper.cpython-39.so | grep -oE 'BOX_[A-Z0-9_]+' | sort -u | wc -l
+78
+```
+
+Seventy-eight is too many to reason about as a flat list. So **group by verb**.
+
+### 2.2 Cluster into families
+
+Grepping the list for verb roots sorts most of the surface into four families:
+
+```text
+$ strings box_wrapper.cpython-39.so | grep -oE 'BOX_[A-Z0-9_]+' | sort -u \
+    | grep -E 'CUT|EXTRUDE|RETRUDE|MATERIAL|FLUSH'
+BOX_CHECK_MATERIAL_REFILL
+BOX_CUT            BOX_CUT_MATERIAL      BOX_CUT_STATE      BOX_CUT_HALL_TEST
+BOX_EXTRUDE        BOX_EXTRUDE_MATERIAL  BOX_EXTRUDE_PROCESS
+BOX_EXTRUDER_EXTRUDE   BOX_EXTRUSION_ALL_MATERIALS
+BOX_FLUSH          BOX_GENERATE_FLUSH_ARRAY
+...
+```
+
+Organised, the 78 fall into four behavioural buckets:
+
+| Family | Representative commands | What it tells you |
+|---|---|---|
+| **Load / change flow** | `CUT_MATERIAL`, `RETRUDE_MATERIAL[_WITH_TNN]`, `EXTRUDE_MATERIAL`, `EXTRUDER_EXTRUDE`, `MATERIAL_FLUSH`, `MATERIAL_CHANGE_FLUSH`, `MOVE_TO_CUT`, `GO_TO_EXTRUDE_POS` | the tool-change is **cut → retract → feed/extrude → purge/flush** |
+| **State / telemetry** | `GET_RFID`, `GET_REMAIN_LEN`, `GET_BUFFER_STATE`, `GET_BOX_STATE`, `GET_BOX_MODE`, `GET_FILAMENT_SENSOR_STATE`, `GET_HARDWARE_STATUS`, `GET_VERSION_SN`, `CUT_STATE` | the box exposes **sensors + identity** for query |
+| **Setup / diagnostic** | `CREATE_CONNECT`, `COMMUNICATION_TEST`, `SET_PRE_LOADING`, `FIRST_POWER_ON_PRELOAD`, `CUT_HALL_TEST`/`_ZERO`, `CTRL_CONNECTION_MOTOR_ACTION`, `BLOW` | **bring-up + calibration** primitives |
+| **Lifecycle / enable** | `ENABLE_CFS_PRINT`, `ENABLE_AUTO_REFILL`, `ENABLE/DISABLE_HEART_PROCESS`, `ERROR_CLEAR`, `ERROR_RESUME_PROCESS`, `END[_PRINT]` | session control + a keep-alive "heart" process |
+
+That table is a behavioural model of the box, derived purely from a sorted `grep`. Note in
+passing the slot-naming convention the commands use — `TNN` like `T1A` — an address digit
+plus a side letter; you will meet it again as the per-lane selector.
+
+### 2.3 Read the config as the parameter spec
+
+The `[box]` section of `box.cfg` is the parameter half of the surface, and Creality
+annotates it (`rootfs/usr/share/klipper/config/F008/box.cfg`):
+
+```ini
+[box]
+bus:serial485
+filament_sensor:filament_sensor
+pre_cut_pos_x: 10        #预撞刀的位置 (pre-cut "ram the cutter" position)
+cut_pos_x: -5            #
+Tn_retrude: -6           #切料后，使耗材退出挤出齿轮的长度 (retract len so filament clears the gears after cut)
+Tn_retrude_velocity: 600 #回抽速度 (retract speed)
+Tn_extrude_temp: 220     #挤出温度 (extrude temperature)
+Tn_extrude: 140          #预加热 (preheat)
+Tn_extrude_velocity: 360 #挤出速度 (extrude speed)
+buffer_empty_len: 30     #缓冲器回抽预留长度 (buffer empty-reserve length)
+clean_left_pos_x: 137    #铁氟龙擦嘴的左位置 (teflon nozzle-wipe LEFT position)
+clean_right_pos_x: 170   #...擦嘴的右位置 (wipe RIGHT position)
+extrude_pos_x: 135       #切换料吐料的位置 (purge position on material change)
+has_extrude_pos: 1       #区分K1_MAX和f008 (distinguishes K1_MAX vs F008)
+safe_pos_y: 350
+```
+
+Each key is a labelled knob on the mechanism: cutter positions and a cut velocity, a
+retract length + speed, an extrude temperature + preheat + speed, a buffer reserve, two
+nozzle-wipe positions, a purge position. One key earns special attention —
+`has_extrude_pos` "distinguishes K1_MAX vs F008": config keys whose *comment* names a
+product variant are how you confirm **which profile is your machine** (F008 = K2 Plus) and
+spot behaviour that forks by model. (There are sibling `box.cfg` files —
+`config/F008_CR0CN240319C13/`, `K1_MAX_*/`, … — and diffing them is how you'd map those
+forks; Chapter 7 returns to it.)
+
+### 2.4 Lift the vendor's macros as the canonical sequence
+
+The richest gift in the config is that Creality writes out the tool-change **as macros
+built from its own commands** — the intended choreography, in order, for free:
+
+```ini
+[gcode_macro BOX_LOAD_MATERIAL_WITH_MATERIAL]
+gcode:
+  M104
+  BOX_CHECK_MATERIAL
+  BOX_CUT_MATERIAL
+  BOX_RETRUDE_MATERIAL
+  BOX_EXTRUDE_MATERIAL
+  BOX_EXTRUDER_EXTRUDE
+  BOX_MATERIAL_FLUSH
+
+[gcode_macro BOX_QUIT_MATERIAL]
+gcode:
+  BOX_CHECK_MATERIAL
+  BOX_CUT_MATERIAL
+  BOX_RETRUDE_MATERIAL_WITH_TNN
+```
+
+Read top to bottom: heat (`M104`), verify material present, **cut**, **retract** clear of
+the gears, **extrude** the new filament, push it through the **extruder**, then **flush**.
+That is the exact sequence Volume III's open macros will have to reproduce — and here it is
+spelled out by the vendor, before a single function has been decompiled. The unload path
+(`BOX_QUIT_MATERIAL`) is the same minus the feed: check, cut, retract-with-slot. The
+commented example block even documents the parameters: `BOX_MATERIAL_FLUSH LEN=100
+VELOCITY=360 TEMP=220`, `BOX_EXTRUDE_MATERIAL TNN=T1A`.
+
+---
+
+## 3. Diagram — the surface as a behavioural model
+
+```{mermaid}
+flowchart LR
+  subgraph FAM["78 BOX_* commands, clustered"]
+    L["LOAD/CHANGE<br/>cut · retrude · extrude · flush"]
+    S["STATE<br/>rfid · remain · buffer · sensor · version"]
+    D["SETUP/DIAG<br/>connect · comm_test · preload · hall_test"]
+    E["LIFECYCLE<br/>enable_cfs · auto_refill · heart · end"]
+  end
+  subgraph CFG["box.cfg [box] — the parameter spec"]
+    P["cut/clean/extrude positions · velocities<br/>Tn_extrude_temp · buffer_empty_len · has_extrude_pos"]
+  end
+  SEQ["vendor macro = the canonical sequence:<br/>M104 -> CHECK -> CUT -> RETRUDE -> EXTRUDE -> EXTRUDER_EXTRUDE -> FLUSH"]
+
+  L --> SEQ
+  P -. "supplies positions/speeds/temps to" .-> SEQ
+
+  style FAM fill:#882255,color:#fff
+  style CFG fill:#117733,color:#fff
+  style SEQ fill:#332288,color:#fff
+```
+
+The families say *what exists*, the config says *with what parameters*, and the macro says
+*in what order* — three readable artifacts composing into a behavioural spec.
+
+---
+
+## 4. Recreate-anywhere recipe
+
+To turn a public surface into a behavioural model:
+
+1. **Enumerate and count** the registered commands (`strings | grep` the prefix; or the
+   registration table). A count over ~20 means *structure before you read*.
+2. **Cluster by verb root** into functional families (action vs. query vs. setup vs.
+   lifecycle). The clusters are your behavioural buckets.
+3. **Read the config as a typed spec.** Map each key to a physical knob; treat inline
+   comments as documentation; flag keys whose comment names a *variant* (they mark
+   model-forking behaviour and confirm your profile).
+4. **Lift the shipped macros/presets** as the canonical sequence — the vendor composed its
+   own primitives in the intended order; that is the choreography you must later reproduce.
+5. **Record the naming conventions** (slot/lane selectors, address tokens) you'll need to
+   decode parameters later.
+6. **Keep this as the oracle for your RE.** When you later decompile a command, check that
+   its behaviour matches the family/sequence you predicted here; a mismatch is a finding.
+
+**What changes off-target.** The "surface" might be a CLI's subcommands + `--help`, a
+device's USB control requests, a D-Bus interface's methods + an introspection XML, or an
+API's endpoint list + an OpenAPI schema. The move — enumerate, cluster, read the config/
+schema as spec, lift the presets as the canonical sequence — is invariant.
+
+---
+
+## 5. Pitfalls
+
+- **Treating the surface as a flat list.** *Symptom:* 78 unstructured command names and no
+  model. *Fix:* cluster by verb into families (§2.2).
+- **Ignoring inline config comments.** *Symptom:* guessing what `buffer_empty_len` means
+  when the vendor wrote it next to the key. *Fix:* read the comments; they're a free spec
+  (§2.3).
+- **Missing variant-forking keys.** *Symptom:* assuming one behaviour when `has_extrude_pos`
+  comments "distinguishes K1_MAX vs F008." *Fix:* flag variant-named keys; diff the sibling
+  config profiles (§2.3).
+- **Overlooking the shipped macros.** *Symptom:* planning to reverse the tool-change order
+  out of the blob when a `[gcode_macro]` spells it out. *Fix:* lift the presets first
+  (§2.4).
+
+---
+
+## 6. Exercise
+
+Use only files in this repo; cite paths/line numbers.
+
+1. **Cluster the full surface.** Dump all 78 `BOX_*` commands and assign each to one of the
+   four families (or a fifth you justify). Which commands are ambiguous, and what would you
+   read to disambiguate them?
+2. **Read the config as a spec.** For five `[box]` keys, write the one-line meaning (use the
+   inline comments) and the physical knob each controls. Which key tells you which *machine
+   profile* you're on, and what is its value for the K2 Plus?
+3. **Reconstruct the choreography.** From `BOX_LOAD_MATERIAL_WITH_MATERIAL` and
+   `BOX_QUIT_MATERIAL`, write the load and unload sequences in your own words. What is the
+   single step present in load but absent in unload, and why?
+4. **Predict, to check later.** Pick `BOX_CUT_MATERIAL`. From its family and the config
+   positions, predict in two sentences what it must do. (Volume II will let you confirm or
+   refute that prediction against the decompile — that is the point of building the model
+   now.)
+
+> **Checkpoint:** you can convert a raw command list + config into a structured behavioural
+> model — families, parameters, and the canonical sequence — entirely from readable text,
+> and keep it as the spec your later decompilation must agree with. Chapter 4 finishes the
+> first-contact map by pinning the bus topology and the slave MCU on the other end of it.

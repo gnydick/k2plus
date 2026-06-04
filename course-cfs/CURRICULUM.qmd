@@ -38,9 +38,9 @@ Status: ◻ planned · ▣ authored.
 
 ### CFS I — Foundations & the Bus Protocol
 - ▣ 1. First contact with a second target — scoping the CFS subsystem
-- ◻ 2. The readable layer as the wire oracle — `auto_addr_wrapper.py`
-- ◻ 3. The public surface — the `BOX_*` gcode + `box.cfg`
-- ◻ 4. A multi-drop bus and a slave MCU — `cfs0` GD32, `ttyS6` vs `ttyS5`
+- ▣ 2. The readable layer as the wire oracle — `auto_addr_wrapper.py`
+- ▣ 3. The public surface — the `BOX_*` gcode + `box.cfg`
+- ▣ 4. A multi-drop bus and a slave MCU — `cfs0` GD32, `ttyS6` vs `ttyS5`
 - ◻ 5. The RS485 frame + the CRC-8 (poly 0x07), recovered and verified
 - ◻ 6. Addressing & discovery — device types, ranges, the handshake
 - ◻ 7. Capstone — the bus transport + addressing spec

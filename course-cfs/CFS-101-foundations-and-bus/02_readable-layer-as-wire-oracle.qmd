@@ -1,0 +1,261 @@
+# CFS I · Chapter 2 — The Readable Layer as the Wire Oracle
+
+> **Objective.** After this chapter you reflexively ask, before reversing a wire format
+> out of a closed binary: *does a readable module on this device already speak the same
+> transport?* You can recognize such a **sibling oracle**, prove it shares the wire with
+> the blob, and rank it correctly — it is a higher-authority spec than any decompile,
+> because it is source the device actually runs.
+
+---
+
+## 1. Concept — look sideways before you look down
+
+Chapter 1 mapped five layers and pinned the RS485 *frame* as something we still have to
+recover. The instinct is to recover it *downward* — decompile `box_wrapper.so` until the
+byte layout falls out. That works, eventually, and it is what Volume II does for the
+parts that have no alternative. But it is rarely the *first* move, because of a pattern
+that recurs across real firmware:
+
+> **A vendor reuses one transport across several features, and ships at least one user of
+> that transport as readable source.** That readable user is a complete, line-numbered
+> specification of the wire format — for free, at higher authority than a decompile.
+
+The authority point is the crux. Sources of "how the protocol works" form a ladder:
+
+```
+device's own readable source that drives the wire   ← highest (it RUNS)
+a self-describing interface (command dict, .proto, USB descriptor)
+the vendor's decompiled binary
+your inference from a packet capture
+a forum post
+```
+
+A decompile can be misread; a `%c`-vs-`%d` confusion changes a field width. **Source the
+device executes cannot be wrong about its own wire format** — if it were, the feature
+wouldn't work. So when a readable sibling exists, it sits at the top of the ladder, and
+you read it first. The skill of this chapter is *recognizing* one and *proving* it speaks
+the same wire as the blob you actually care about.
+
+---
+
+## 2. Worked example — `auto_addr_wrapper.py` is the CFS wire oracle
+
+### 2.1 Recognizing the sibling
+
+Back in the box's directory, alongside the glue and the two blobs, sat a file Chapter 1
+flagged green:
+
+```text
+$ ls -la auto_addr_wrapper.py box_wrapper.cpython-39.so serial_485_wrapper.cpython-39.so
+-rw-r--r-- 1 ... 31678   auto_addr_wrapper.py
+-rw-r--r-- 1 ... 1930624 box_wrapper.cpython-39.so
+-rw-r--r-- 1 ... 143704  serial_485_wrapper.cpython-39.so
+```
+
+A 31 KB **`.py`** — readable Python — whose name is *auto-addressing*. Addressing is a
+bus concern (Chapter 1 §2.2), so this module necessarily builds and parses **bus frames**.
+That is the tell: a readable module whose job forces it to speak the transport you need.
+Three checks confirm it is a true oracle, not a red herring.
+
+### 2.2 Check 1 — it holds the wire constants as named source
+
+Open the top of the file (`rootfs/usr/share/klipper/klippy/extras/auto_addr_wrapper.py`):
+
+```python
+# 包头  (packet head)
+PACK_HEAD = 0xF7
+# 广播地址  (broadcast addresses)
+BROADCAST_ADDR = 0xFF
+BROADCAST_ADDR_MB = 0xFE
+# 自动地址获取相关命令  (auto-addressing commands)
+CMD_GET_SLAVE_INFO = 0xA1
+CMD_SET_SLAVE_ADDR = 0xA0
+CMD_ONLINE_CHECK   = 0xA2
+CMD_GET_ADDR_TABLE = 0xA3
+CMD_LOADER_TO_APP  = 0x0B
+# CRC8校验计算参数  (CRC8 parameter)
+POLY = 0x07
+# package status
+STATUS_OK = 0x00
+```
+
+Every magic number we would otherwise have to *recover from the blob* — the frame's head
+byte, the CRC polynomial, the status code, the command opcodes — is here as a **named
+constant with the engineer's own (Chinese) comment**. This is the spec, annotated by its
+author.
+
+### 2.3 Check 2 — it models the frame as a structure
+
+The frame is not implied; it is a dataclass:
+
+```python
+# 包格式  (packet format)
+@dataclass
+class DataPackage:
+    head: int
+    slave_addr: int
+    length: int
+    status: int
+    function_code: int
+    data: List[Union[int, float]]
+    crc: int
+```
+
+There is your frame, field for field, in declaration order: `head, slave_addr, length,
+status, function_code, data, crc`. Chapter 5 turns this into the exact byte layout and
+verifies the CRC; for now, note that the *shape* arrived for free. And `data_pack` shows
+how a frame is assembled, including the two derived fields:
+
+```python
+def data_pack(self, slave_addr, cmd, data):
+    _len = len(data)
+    package = DataPackage(PACK_HEAD, slave_addr, _len + 3, STATUS_OK, cmd, data, 0x00)
+    package.crc = self.cal_pack_crc(package)
+    return package
+```
+
+`length = len(data) + 3` and `crc` is computed by `cal_pack_crc` — two rules we did *not*
+have to guess. (What exactly the CRC covers is Chapter 5; the point here is that the rule
+is spelled out, not inferred.)
+
+### 2.4 Check 3 — it sends through the *same* transport the blob uses
+
+This is the decisive check, the one that proves the sibling shares the wire with our real
+target rather than merely resembling it. Look at how the oracle transmits:
+
+```python
+self._serial = self.printer.lookup_object("serial_485 " + "serial485")
+...
+def send_package(self, package):
+    data_send = bytes([package.slave_addr]) +  \
+                bytes([package.length]) + \
+                bytes([package.status]) + \
+                bytes([package.function_code]) + \
+                bytes(int(c) for c in package.data)
+    timeout = cmd_timeout[package.function_code]
+    ret = self._serial.cmd_send_data_with_response(data_send, timeout, False)
+    ...
+    self.data_handler(ret)
+```
+
+It looks up `serial_485 serial485` — **the exact transport object** `box.cfg` wires to
+the box (Chapter 1 §2.2) — and hands it `data_send`. Two facts of permanent value drop
+out of these seven lines:
+
+1. The bytes given to the transport are `[slave_addr, length, status, function_code,
+   *data]` — note: **no head, no crc.** So the transport blob itself prepends `PACK_HEAD`
+   and appends the CRC on the wire. That tells you precisely where the floor's
+   responsibility begins, which is exactly what Volume III needs to reuse it.
+2. The response comes back through `data_handler`, which unpacks it as
+   `[head, slave_addr, length, status, function_code, *data, crc]` — the full frame,
+   head-and-crc included. So requests omit head/crc and responses carry them; the
+   asymmetry is documented, not discovered the hard way.
+
+Because the box blob drives the *same* `serial_485 serial485` object (its `[box]` config
+says `bus:serial485`), `auto_addr` and `box_wrapper` put **identically-framed bytes on the
+identical wire.** The only difference between them is the `function_code` values and the
+payloads — addressing opcodes (`0xA0`–`0xA3`) for the oracle, box operations for the blob.
+The oracle is therefore a faithful spec for the box's framing, addressing, and CRC; only
+the box-specific *command catalog* (Volume II) must come from the blob.
+
+---
+
+## 3. Diagram — why the sibling is a valid oracle
+
+```{mermaid}
+flowchart TB
+  subgraph READ["READABLE — the oracle (auto_addr_wrapper.py)"]
+    A["data_pack() / send_package()<br/>builds [addr,len,status,fn,*data]"]
+    K["constants: PACK_HEAD 0xF7 · POLY 0x07 · STATUS_OK · CMD_0xA0..A3"]
+  end
+  subgraph BLOB["CLOSED — the real target (box_wrapper.so)"]
+    BX["BoxAction.send_data()<br/>builds [addr,len,status,fn,*data]"]
+  end
+  T["serial_485 serial485 (the ONE transport object)<br/>prepends 0xF7 + appends CRC on the wire"]
+  BUS["RS485 bus"]
+
+  A --> T
+  BX --> T
+  T --> BUS
+  K -. "same head/crc/status the blob must use" .-> BX
+
+  style READ fill:#117733,color:#fff
+  style BLOB fill:#882255,color:#fff
+  style T fill:#0b1f2a,color:#fff
+```
+
+Both modules feed the same transport with the same frame shape; the readable one
+*documents* what the closed one must also be doing. That shared-transport arrow is the
+proof — without it, a similar-looking module would only be a *hypothesis* about the wire.
+
+---
+
+## 4. Recreate-anywhere recipe
+
+To find and validate a readable wire oracle:
+
+1. **Inventory the feature's directory / package** for *readable* source (`.py`, `.js`,
+   `.lua`, a vendor SDK sample, a CLI tool) — not just the obvious blob.
+2. **Filter by transport necessity.** A readable module that *must* speak your wire to do
+   its job (addressing, discovery, a debug/diag tool, a test harness) is a candidate
+   oracle. Its name often gives it away.
+3. **Confirm it holds the wire constants** as named source (head/sync bytes, opcodes,
+   CRC/checksum parameters, status codes). Comments are a bonus and frequently present.
+4. **Confirm it shares the transport with your real target** — the decisive check. Find
+   where it actually transmits; verify it uses the *same* device/socket/transport object
+   the blob uses. Same transport ⇒ same wire ⇒ valid oracle. *Similar-looking but a
+   different transport* ⇒ only a hypothesis.
+5. **Scope what the oracle does and doesn't cover.** It specifies the shared layers
+   (framing, checksum, addressing). Target-specific payloads/opcodes still come from the
+   blob — note the boundary so you reverse only what's actually missing.
+6. **Cite the oracle, not your inference.** In the deliverable, attribute framing/CRC to
+   the readable file + line, not to a decompile you didn't need to do.
+
+**What changes off-target.** The oracle might be a kernel driver (read the header + the
+`ioctl` definitions, not the userspace blob), a reference client in a vendor SDK, a
+Wireshark dissector someone wrote, or a `.proto`/IDL file. The move — a readable artifact
+that drives or describes the *same* transport outranks the binary — is invariant.
+
+---
+
+## 5. Pitfalls
+
+- **Reversing a wire format the vendor ships in source.** *Symptom:* days in the
+  decompiler reconstructing a frame `auto_addr_wrapper.py` defines in a dataclass. *Fix:*
+  inventory readable siblings first (§2.1).
+- **Trusting a look-alike that uses a different transport.** *Symptom:* assuming a module
+  that builds similar-looking frames documents your wire, when it talks to a *different*
+  port/peer. *Fix:* the shared-transport check (§2.4) is mandatory, not optional.
+- **Over-trusting the oracle's coverage.** *Symptom:* expecting the addressing module to
+  also define the box's operation opcodes. *Fix:* scope it — shared layers yes,
+  target-specific payloads no (§2.5).
+- **Citing a decompile you didn't need.** *Symptom:* a deliverable that attributes the CRC
+  to the blob when it came from readable source. *Fix:* cite the highest-authority source
+  you actually used (§4.6).
+
+---
+
+## 6. Exercise
+
+Use only files in this repo; cite line numbers.
+
+1. **Run the three checks.** Open `auto_addr_wrapper.py` and point to the line(s) that
+   satisfy each: (1) holds the wire constants, (2) models the frame, (3) sends through the
+   same `serial_485 serial485` object the box uses. Which check would *fail* for a module
+   that merely resembled a bus driver?
+2. **Place the oracle on the authority ladder.** Argue in two sentences why
+   `auto_addr_wrapper.py` outranks a decompile of `box_wrapper.so` for the *framing*, and
+   name the one thing it does **not** outrank the blob for (hint: Volume II's subject).
+3. **Read the request/response asymmetry.** From `send_package` and `data_handler`, state
+   which frame fields the *host* omits on a request and which the transport adds on the
+   wire. Why does knowing this now make Volume III's job (reusing the transport) easier?
+4. **Generalize.** Pick any device you have (a printer, a drone, a USB gadget). Name a
+   *readable* artifact that might be its wire oracle, and the one check you'd run to
+   confirm it speaks the same transport as the closed component you'd want to replace.
+
+> **Checkpoint:** you can spot a readable sibling that shares a closed component's
+> transport, prove it with the same-transport check, and treat it as the top-of-ladder
+> spec for the shared layers — recovering framing, CRC parameters, and addressing opcodes
+> without decompiling. Chapters 5–6 cash this in: the exact frame and CRC, then the
+> addressing handshake, both lifted from this oracle. First, Chapters 3–4 finish the
+> first-contact map — the public surface, and the bus-and-slave topology.

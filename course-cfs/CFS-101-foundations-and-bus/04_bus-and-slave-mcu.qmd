@@ -1,0 +1,215 @@
+# CFS I · Chapter 4 — A Multi-Drop Bus and a Slave MCU
+
+> **Objective.** After this chapter you can characterize the *far side* of a bus from
+> readable artifacts alone: prove the topology is multi-drop, identify the slave MCU(s) and
+> their firmware (boot + app), separate the **run-time** channel from the **flash** channel,
+> and recognize which facts you can establish from disk versus which need the silicon. You
+> will pin layers 4 (bus) and 5 (slave) of the first-contact map.
+
+---
+
+## 1. Concept — a bus has another side, and you must characterize it
+
+A point-to-point link has one peer; a **bus** has potentially many, and the behaviour you
+are reversing is *split* across the host and those peers. If you map only the host, you
+will hit a wall later — a constant, a state, a timing rule that simply isn't on the host
+because it lives in a slave MCU you never acknowledged. So characterizing the far side is
+not optional; it is how you avoid mis-scoping the job.
+
+You usually cannot inspect the slave directly (it's soldered to the box, across a wire).
+But a surprising amount is knowable from the **host's own files**, because the host ships
+and flashes the slave's firmware. From disk you can establish: the topology (how many
+peers, how addressed), the slave's firmware images and their **versioning**, the **flash
+mechanism and channel**, and — crucially — that the flash channel is *distinct* from the
+run-time channel. What you generally *cannot* get from disk is the exact silicon part; that
+needs the binary's vector table or a teardown, and you should say so rather than guess.
+
+---
+
+## 2. Worked example — the cfs0 slave and its two channels
+
+### 2.1 The run-time channel (already mapped)
+
+Chapter 1 read it from `box.cfg`: the box talks to the bus over
+
+```ini
+[serial_485 serial485]
+serial: /dev/ttyS6
+baud: 460800
+```
+
+`/dev/ttyS6` at `460800` baud, and the `[auto_addr]` section proved the topology is
+multi-drop (addresses are *assigned*, so there is more than one possible peer). Hold those
+two facts; a second channel is about to contrast with them.
+
+### 2.2 The flash channel — a different port and a different baud
+
+The host doesn't just *talk* to the slave; it *flashes* it at boot. Find that path in the
+init script (`rootfs/etc/init.d/mcu_update`):
+
+```text
+$ grep -nE 'rs485_serial|PROG_485|BAUD_230400' rootfs/etc/init.d/mcu_update
+9:   PROG_485=/usr/bin/mcu_util_485
+285:  rs485_serial=/dev/ttyS5
+367:  write_log "update fw for all rs485 slave devices"
+368:  output=$($PROG_485 -i $rs485_serial -d $FW_ROOT_DIR/$fw_dir -b $BAUD_230400 -c)
+```
+
+Read the flash command literally: `mcu_util_485 -i /dev/ttyS5 -d <fw_dir> -b 230400 -c`.
+Two contrasts with §2.1 jump out, and both are traps if missed:
+
+- **Different port:** flashing is on `/dev/ttyS5`; running is on `/dev/ttyS6`. Two UARTs.
+- **Different baud:** flashing is `230400`; running is `460800`. (The script even has the
+  `460800` flash variant commented out, so this is a deliberate choice, not an accident.)
+
+So "the RS485 port" is really *two* ports with *two* bauds — one to program the slave, one
+to command it. A capture or a reimplementation that assumes a single channel/baud will
+silently target the wrong one.
+
+### 2.3 The slave's firmware — boot + app, and *two* slaves
+
+The firmware the flasher pushes is on disk; list it and read the manifest:
+
+```text
+$ ls rootfs/usr/share/klipper/fw/cfs/
+cfs0_050_G30-cfs0_000_142.bin
+cfs0_050_G32-cfs0_000_142.bin
+version.json
+
+$ cat rootfs/usr/share/klipper/fw/cfs/version.json
+{
+  "CFSs":[
+    { "boot_ver":"cfs0_050_G30", "app_ver":"cfs0_000_142" },
+    { "boot_ver":"cfs0_050_G32", "app_ver":"cfs0_000_142" }
+  ]
+}
+```
+
+Three facts, each load-bearing:
+
+1. **The slave is `cfs0`** — a named MCU, an RS485 *slave* (it is flashed *by* the host
+   over the bus, so it is downstream). Layer 5 has an identity.
+2. **It runs a bootloader + an application.** Each image pairs a `boot_ver`
+   (`cfs0_050_G30/G32`) with an `app_ver` (`cfs0_000_142`). That boot/app split is not
+   trivia — it connects straight back to the protocol: Chapter 2's addressing command set
+   included `CMD_LOADER_TO_APP = 0x0B`, and the addressing acks carry a `mode` field
+   (`0 = app, 1 = loader`). So the host can find a slave sitting in its **bootloader** and
+   command it to jump to the **application**. The firmware layout and the protocol agree —
+   each confirms the other.
+3. **There are two manifest entries** (`G30` and `G32` boot variants). Combined with the
+   addressing range (Chapter 6: MB addresses `0x01`–`0x04`, up to four boxes), this is your
+   confirmation that the bus genuinely expects *multiple* slaves, not one.
+
+### 2.4 What disk can't tell you — and saying so
+
+From the host's files we have established: the slave's name, that it's an RS485 slave, its
+boot+app firmware and versions, its flash tool/port/baud, and the multi-slave topology.
+What we have **not** established is the exact silicon. The K2 Plus's other MCUs (main,
+nozzle) are GD32F303 parts, and `cfs0` is flashed as a raw MCU image the same way, so it is
+almost certainly a GD32-family part — but "almost certainly, by family" is a **HYPOTHESIS**,
+not a fact read from disk. Pinning it precisely needs the `cfs0_*.bin` vector table (a
+Volume-II/teardown task) or the board silkscreen. Recording it as a hypothesis, with the
+artifact that would confirm it, is the honest move — and it flags that the slave binary is a
+*separate* RE target if a constant ever turns out to live there (foreshadowing Volume III's
+residual).
+
+---
+
+## 3. Diagram — the two channels and the far side
+
+```{mermaid}
+flowchart TB
+  subgraph HOST["K2 Plus host"]
+    BX["box_wrapper.so + serial_485 (run)"]
+    MU["mcu_util_485 (flash, from init.d/mcu_update)"]
+  end
+  RUN["/dev/ttyS6 @ 460800  — RUN: addressed BOX commands"]
+  FLASH["/dev/ttyS5 @ 230400  — FLASH: -c, push fw/cfs/*.bin"]
+  subgraph SLAVE["cfs0 — RS485 slave MCU (GD32 family, HYPOTHESIS)"]
+    BOOT["bootloader  (boot_ver cfs0_050_G30/G32)"]
+    APP["application (app_ver cfs0_000_142)"]
+    BOOT -- "CMD_LOADER_TO_APP 0x0B" --> APP
+  end
+
+  BX --> RUN --> APP
+  MU --> FLASH --> BOOT
+
+  style BX fill:#882255,color:#fff
+  style SLAVE fill:#0b1f2a,color:#fff
+  style MU fill:#0b1f2a,color:#fff
+```
+
+Run and flash are *different ports at different bauds* into *different modes* of the same
+slave — the boot/app split mirrored by the `0x0B` loader-to-app command. Drawing both
+channels is what keeps a later capture or reimplementation from aiming at the wrong one.
+
+---
+
+## 4. Recreate-anywhere recipe
+
+To characterize the far side of a bus from the host's files:
+
+1. **Establish the topology.** Is the link addressed/enumerated (multi-drop) or fixed
+   (point-to-point)? An addressing/discovery config section or an enumeration step means
+   *multiple peers* — plan for them.
+2. **Find the run-time channel** (device path + baud/speed) in the feature's config.
+3. **Find the flash/update path** in boot/init scripts or an updater. Read the literal
+   command: the tool, the **port**, the **baud**, the flags. Compare it to the run-time
+   channel — *do not assume they're the same*; vendors routinely flash on a different
+   port/speed.
+4. **Locate the slave firmware + its manifest.** Note boot vs. application images and their
+   versions; a boot/app split usually has a *protocol* counterpart (a "jump to app"
+   command, a mode flag) — cross-check the two.
+5. **Count the peers.** Multiple firmware entries or an address *range* confirms the bus
+   expects several slaves.
+6. **State what disk can't give you.** The exact MCU part usually needs the binary's reset
+   vector or a teardown. Record it as a hypothesis with the confirming artifact named —
+   don't assert silicon you didn't read.
+
+**What changes off-target.** The "slave" might be a Wi-Fi co-processor (firmware blob +
+an AT/HCI channel), a baseband, an FPGA bitstream, or a USB device's own MCU. The flash
+path might be DFU, a vendor updater, or a `fastboot`/SWUpdate image. The move — read the
+update path for the channel, read the firmware manifest for boot/app + versions, count the
+peers, and separate run from flash — is invariant.
+
+---
+
+## 5. Pitfalls
+
+- **Mapping only the host.** *Symptom:* a "complete" RE that can't explain a constant —
+  because it lives in the slave you never named. *Fix:* characterize layer 5 from the
+  firmware/flash artifacts (§2.3–2.4).
+- **Assuming one channel.** *Symptom:* a capture or port on `ttyS6`/`460800` that can't
+  flash, or on `ttyS5`/`230400` that can't command. *Fix:* run ≠ flash; read both literal
+  commands (§2.1–2.2).
+- **Ignoring the boot/app split.** *Symptom:* confusion when a slave answers in "loader
+  mode." *Fix:* the boot/app firmware pairs with a loader-to-app protocol command and a
+  mode flag — connect them (§2.3).
+- **Asserting the silicon you didn't read.** *Symptom:* "it's a GD32F303" stated as fact
+  from disk. *Fix:* mark it HYPOTHESIS and name the vector-table/teardown that would confirm
+  it (§2.4).
+
+---
+
+## 6. Exercise
+
+Use only files in this repo; cite paths/line numbers.
+
+1. **Tabulate the two channels.** From `box.cfg` and `etc/init.d/mcu_update`, fill a table:
+   purpose, device path, baud, the program that drives it. What single line proves the flash
+   baud was a *deliberate* choice (not a leftover)?
+2. **Read the manifest.** From `fw/cfs/version.json`, state the boot and app versions and
+   how many slave entries exist. Which protocol command (Chapter 2) does the boot/app split
+   correspond to, and what addressing-ack field reports a slave's current mode?
+3. **Bound the silicon claim.** Write the strongest *honest* statement you can make about
+   the `cfs0` MCU part from disk alone, and name the exact artifact you'd open next to turn
+   the hypothesis into a fact.
+4. **Predict a failure.** Suppose a teammate writes a bus sniffer on `/dev/ttyS6` at
+   `230400`. List the two things they got wrong and what they'd observe (no data? garbled
+   data?) for each.
+
+> **Checkpoint:** you can characterize a bus's far side from the host's own files — topology,
+> slave identity, boot/app firmware and versions, the separate flash channel — and you state
+> the silicon as a bounded hypothesis rather than a guess. The first-contact map is now
+> complete. Chapters 5–7 convert it into the exact protocol: the frame and CRC (5), the
+> addressing handshake (6), and a single implementable spec (7).
