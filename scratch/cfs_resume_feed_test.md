@@ -1,59 +1,95 @@
-# CFS — resume anchor: deploy `cfs.py` + try feeding (write-path validation)
+# CFS — resume anchor: deploy `cfs.py` + feed test (write-path validation)
 
-**Status 2026-06-03 (end of session).** The CFS RS485 RE is **complete** and the **read path is
-validated on live hardware**; the **next operation is to deploy `cfs.py` to the live printer and
-attempt a controlled feed** (the first write-path test). Stopped for the night before deploying.
+**Status 2026-06-04 (checkpoint).** CFS RS485 RE is **complete**; the **read path is validated on
+live hardware** (1401 frames). This session added the gcode-macro + live-HELP reference (committed
+`77888ed`) and **fully pre-flighted the write-path deploy but did NOT execute it** — the
+live-printer write was correctly blocked pending explicit per-step approval.
+**The printer is still 100% stock / untouched**: no backups made, no `cfs.py` deployed, stock
+`[box]` running. Everything done this session was read-only (catfetch pulls + read-only Klipper
+API queries). Nothing to revert.
 
-## Where we are (done)
-- Protocol fully decoded (host blob + **cfs0 slave firmware**): frame/CRC/addressing/catalog +
-  motor/speed/encoder semantics. See `deliverables/cfs_rs485.md`, `scratch/cfs0_slave_decode.md`,
-  migrations 0019-0024.
-- `mainline_klipper/klippy/extras/cfs.py` implements the open control layer (primitives +
-  `CFS_FEED` Model-B loop), compiles, unit-tested (`scratch/test_cfs.py`).
-- **Read-path VALIDATED on the live rig**: 1401 captured frames, 100% CRC-OK; two decoders fixed
-  from real data (GET_REMAIN_LEN = 4 per-lane bytes; GET_BOX_STATE = temp/humidity block).
-- **4 CFS boxes attached + online** (addr 0x01-0x04, model "R582").
+## Done (this session, committed `77888ed`)
+- `deliverables/k2plus_gcode_macros.md` — all **94 `[gcode_macro]` + 1 delayed** grouped with
+  per-macro purpose; Appendix A attributes the compiled commands each calls (box/motor_control/
+  filament_rack/prtouch_v3 wrappers + `custom_macro.py`); Appendix B renamed builtins; Appendix C
+  the **live `gcode/help` cross-reference**.
+- **Finding:** `box_wrapper` registers its whole **~80-command CFS surface with `desc=None`** →
+  hidden from `HELP` (233 described cmds live, 0 of them box). The **macros are the real public
+  API**; corroborates the ad-hoc-`BOX_*` crash caveat + the `cfs.py` rationale. 88 described cmds
+  are "direct-only" (no macro calls them).
+- `course-cfs` ch.3 §2.5 (static-vs-live enumeration = the finding) + recipe/pitfall/exercise/
+  curriculum; renders clean. Evidence: `evidence/2026-06-04_k2_live_gcode_help.txt`, `..._crossref.txt`.
 
-## ⚠️ Crash caveat (learned this session — DO NOT repeat)
-Running **stock box gcode ad-hoc from the console crashes Klipper.** `BOX_INFO_REFRESH ADDR=1`
-(no NUM) -> `BOX_SET_PRE_LOADING` -> `TypeError: &=: 'NoneType' and 'int'` in the stock blob ->
-`invoke_shutdown` -> wedged MCU (needs a **power cycle**, a Firmware Restart won't clear it). The
-blob's commands assume the blob's own orchestration context. **Do not run stock `BOX_*` commands
-for testing.** Use the param-validated `cfs.py` instead (once deployed). Printer was power-cycled
-and is fine.
+## Tools built (tracked; base64-exec over paramiko — busybox has no sftp/base64)
+- `scratch/catfetch.py` — READ pull (existing).
+- `scratch/catpush.py` — WRITE push, sha256-verified  ← **NEW**
+- `scratch/klipper_api.py` — Klipper API `/tmp/klippy_uds`: `info` / `query "objs"` / `gcode "SCRIPT"`
+  (captures `respond_info`) / `restart` (FIRMWARE_RESTART)  ← **NEW**
+- `scratch/klipper_help.py` — `gcode/help` dump (existing, committed).
+- All run the device's `/usr/share/klippy-env/bin/python`.
 
-## NEXT: deploy + feed test (needs user at the printer + write authorization)
-1. **Verify deploy mechanics** (read-only first): is `/usr/share/klipper/klippy/extras/` writable
-   (squashfs+overlay)? If not, find the writable path / overlay approach. Active config dir
-   `/mnt/UDISK/printer_data/config/` IS writable.
-2. **Deploy:** write `cfs.py` to klippy/extras; add a `[cfs]` test config (keep `[serial_485
-   serial485]` + `[auto_addr]`); **temporarily disable the stock `[box]`** (comment `[include
-   box.cfg]` or the `[box]` section) so they don't fight the bus. **Back up the config + note the
-   one-line revert.** Restart Klipper.
-3. **Read-validate through cfs.py (no motor):** `CFS_PING`, `CFS_STATUS` -> confirms the deploy +
-   transport + reads work end-to-end.
-4. **Connect handshake if needed:** `CFS_SEND ADDR=1 CMD=0x01` (CREATE_CONNECT) — disabling stock
-   box means we may need to establish the connect ourselves (open question).
-5. **Discover the direction sign (don't trust the guess):** a tiny watched pulse —
-   `CFS_SEND ADDR=1 CMD=0x09 DATA=0,0,50 I_UNDERSTAND=1` (material motor, dir0, low pwm),
-   `CFS_RESET_ENCODER ADDR=1`, `CFS_SEND ADDR=1 CMD=0x06 DATA=0x01,1 I_UNDERSTAND=1` (lane A, act1),
-   watch encoder + **filament direction**, `CFS_SEND ADDR=1 CMD=0x06 DATA=0x01,0 I_UNDERSTAND=1`
-   (STOP). -> set `feed_act` (1 if act1 feeds OUT, else 2).
-6. **Small feed:** set `encoder_counts_per_mm` (rough), `motor_constants_verified: 1`, then
-   `CFS_FEED ADDR=1 LANE=0 DIST=20`. Loop auto-stops on stall/timeout and always stops the motor.
+## Pre-flight RESULTS — all green (read-only)
+- **Deploy-path writability RESOLVED:** root is **overlayfs** (`/dev/root` squashfs `ro` lower +
+  `/dev/mmcblk0p10` ext4 `rw` upper on `/overlay`) → `/usr/share/klipper/klippy/extras/` **IS
+  writable**, no remount. `/mnt/UDISK` ext4 rw. (`scratch/_k2_mounts.txt`)
+- **Printer IDLE** today: `print_stats.state=standby`, `idle_timeout=Ready`, server `state=ready`.
+- `cfs.py` compiles (`py_compile`). **4 boxes online** (`0x01`–`0x04`, R582).
+- `box.cfg` = `[serial_485 serial485]` (`/dev/ttyS5` @230400) · `[auto_addr]` · `[filament_rack]` ·
+  `[box]` · `[load_ai]` + `BOX_*` macros + `M8200`. (live copy `scratch/_k2_boxcfg.txt`, gitignored)
+
+## NEXT = execute the deploy (BLOCKED on write approval) → then feed test
+**⚠ PERMISSION GATE:** live-printer writes need **explicit per-step approval**, or a Bash allow-rule
+for `scratch/catpush.py` + `scratch/catfetch.py` + `scratch/klipper_api.py` (the auto-mode
+classifier denied the unapproved write — correct per CLAUDE.md). Settle this with the user first.
+
+Staged sequence — **all reversible, NO motor** (env: `K2_HOST=192.168.0.130 K2_USER=root SSHPASS=creality_2024`):
+
+1. **Backup** (device): box.cfg is NOT auto-backed-up by SAVE_CONFIG, so this is essential.
+   `py -3 scratch/catfetch.py _ scratch/_k2_bak.txt "cp $C/printer.cfg $C/printer.cfg.cfsbak-DATE; cp $C/box.cfg $C/box.cfg.cfsbak-DATE; ls -l $C/*.cfsbak-DATE"`  (`C=/mnt/UDISK/printer_data/config`)
+2. **Deploy cfs.py** (inert until `[cfs]` exists):
+   `py -3 scratch/catpush.py mainline_klipper/klippy/extras/cfs.py /usr/share/klipper/klippy/extras/cfs.py`
+3. **Create + push `cfs_test.cfg`** (content below; `motor_constants_verified` left **False** → motor/feed BLOCKED).
+4. **Edit + push** `printer.cfg` (add `[include cfs_test.cfg]` after `[include box.cfg]`) and
+   `box.cfg` (comment **only** the `[box]`…`version: 1` section; keep serial_485/auto_addr/
+   filament_rack/load_ai/macros). Edit the LOCAL copies, push whole files.
+5. **Restart:** `py -3 scratch/klipper_api.py restart` (idle-checked). Poll readiness:
+   `py -3 scratch/klipper_api.py query "webhooks"` → expect `state: ready`; confirm `[cfs]` loaded,
+   no `[box]` (and no config error in `klippy.log`).
+6. **Read-validate** (read-only effect):
+   `py -3 scratch/klipper_api.py gcode "CFS_PING ADDR=1"` and `... gcode "CFS_STATUS ADDR=1"`.
+   → confirms transport + reads work end-to-end with stock `[box]` off. **STOP here.**
+
+`cfs_test.cfg`:
+```ini
+[cfs]
+bus: serial485
+default_addr: 1
+# motor_constants_verified absent -> defaults False: ALL motor/feed commands stay
+# BLOCKED until direction-sign + encoder_counts_per_mm are confirmed on a real box.
+```
+
+**One-shot REVERT:** `cp $C/printer.cfg.cfsbak-DATE $C/printer.cfg; cp $C/box.cfg.cfsbak-DATE $C/box.cfg; rm $C/cfs_test.cfg;` then `klipper_api.py restart`. (`cfs.py` may stay — inert without `[cfs]`.)
+
+**Consequence of disabling `[box]`:** stock `BOX_*` gone → a *normal print* fails (START_PRINT/PAUSE
+call them) until revert. Fine for the feed test.
+
+## Then the MOTOR steps — need the USER AT THE PRINTER, ready to power-cut
+5'. **Direction discovery** (tiny watched pulse): `CFS_RESET_ENCODER ADDR=1`;
+    `CFS_SET_SPEED ADDR=1 MOTOR=0 DIR=0 PWM=50`; `CFS_SEND ADDR=1 CMD=0x06 DATA=0x01,1 I_UNDERSTAND=1`
+    (lane A, act1); **watch the encoder + the physical filament direction**;
+    `CFS_SEND ADDR=1 CMD=0x06 DATA=0x01,0 I_UNDERSTAND=1` (STOP). → set `feed_act` = 1 if act1 feeds
+    OUT, else 2.
+6'. Set `encoder_counts_per_mm` (rough) + `motor_constants_verified: 1`, then
+    `CFS_FEED ADDR=1 LANE=0 DIST=20`. Loop auto-stops on stall/timeout and always stops the motor.
+    **Pick a box+lane whose filament tip is in the buffer/hub, NOT against the cold extruder.**
 
 ## Open questions for the feed test
-- extras-path writability / deploy mechanism; bus coexistence (disable stock `[box]`);
-  CREATE_CONNECT/auth prerequisite for motor commands; the direction sign (act1 = feed or retract);
-  pick a box+lane with filament that can safely nudge ~20 mm (tip in buffer/hub, NOT against the
-  cold extruder).
+- **CREATE_CONNECT / auth** prerequisite for motor commands once stock `[box]` is off (open — the
+  stock blob may do an init handshake we must reproduce: `CFS_SEND ADDR=1 CMD=0x01`).
+- Direction sign (act1 = feed or retract) + `encoder_counts_per_mm` = the 2 one-time HW confirms.
 
-## Access (for resume)
-- Printer: `k2plus` (192.168.0.130), root / **`creality_2024`** (dropbear). Read-only pulls via
-  `py -3 scratch/catfetch.py _ <local> '<remote read cmd>'` (env `K2_HOST/K2_USER/SSHPASS`).
-- Config `/mnt/UDISK/printer_data/config/printer.cfg` (includes `box.cfg`); log
-  `/mnt/UDISK/printer_data/logs/klippy.log`. Live box frames log as `Serial_485: got {...}`.
-- Git push: ssh-agent (bighoss keys); remote `git@github.com:gnydick/k2plus.git`, branch
-  `re/cfs-rs485-protocol`.
-- Local recon pulls are gitignored (`scratch/_k2_*`).
-</content>
+## Access
+- Printer `k2plus` / `192.168.0.130`, root / `creality_2024` (dropbear). Env `K2_HOST/K2_USER/SSHPASS`.
+- Config `/mnt/UDISK/printer_data/config/{printer.cfg,box.cfg}`; log `…/logs/klippy.log`.
+- Git: branch `re/cfs-rs485-protocol`; remote `git@github.com:gnydick/k2plus.git` (ssh-agent, bighoss keys).
+- Local recon pulls are gitignored (`scratch/_k2_*`); recon TOOLS are tracked (`catfetch/catpush/klipper_api/klipper_help`).
