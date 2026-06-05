@@ -1,0 +1,233 @@
+ACCELEROMETER_DEBUG_READ	Query register (for debugging)
+ACCELEROMETER_DEBUG_WRITE	Set register (for debugging)
+ACCELEROMETER_MEASURE	Start/stop accelerometer
+ACCELEROMETER_QUERY	Query accelerometer for the current values
+ACCURATE_G28	G-Code macro
+ACTIVATE_EXTRUDER	Change the active extruder
+AUTOTUNE_SHAPERS	G-Code macro
+AUTO_APAX	The dynamic pa detection starts(RUN_TYPE=0:Stop, =1:Only run e before print, =2:Run xyze before print, =3:Run in printing)
+A_G28_TEST	G-Code macro
+A_TRIPRESS_STEP1	G-Code macro
+A_TRIPRESS_STEP2	G-Code macro
+BEDPID	G-Code macro
+BED_MANUAL_CAL	G-Code macro
+BED_MANUAL_CAL_END	G-Code macro
+BED_MANUAL_CAL_START	G-Code macro
+BED_MESH_CALIBRATE	Perform Mesh Bed Leveling by prtouch.
+BED_MESH_CALIBRATE_START_PRINT	G-Code macro
+BED_MESH_CAL_LOOP	Test bed mesh calibration
+BED_MESH_CLEAR	Clear the Mesh so no z-adjustment is made
+BED_MESH_MAP	Serialize mesh and output to terminal
+BED_MESH_OFFSET	Add X/Y offsets to the mesh lookup
+BED_MESH_OUTPUT	Retrieve interpolated grid of probed z-points
+BED_MESH_PROFILE	Bed Mesh Persistent Storage management by prtouch.
+BED_MESH_RESTORE	Restore the bak Mesh to Mesh
+BED_MESH_SAVE	Save the Mesh to bak
+BED_MESH_SET_DISABLE	 set  MESH disable
+BED_MESH_SET_ENABLE	set  MESH enable 
+BELT_MDL_CALI	calibrate stroke and pressure.
+BELT_MDL_INFO	obtain detailed parameters for the given module
+BELT_MDL_MOVE	set the position of the module slider.
+BELT_MDL_SET	set the module tension value.
+BELT_MDL_TEST	BELT_MDL_TEST.
+BELT_TENSION	G-Code macro
+BOX_INFO_REFRESH	G-Code macro
+BOX_LOAD_MATERIAL	G-Code macro
+BOX_LOAD_MATERIAL_CUT_MATERIAL	G-Code macro
+BOX_LOAD_MATERIAL_END	G-Code macro
+BOX_LOAD_MATERIAL_EXTRUDE_MATERIAL	G-Code macro
+BOX_LOAD_MATERIAL_HEATING	G-Code macro
+BOX_LOAD_MATERIAL_MATERIAL_FLUSH	G-Code macro
+BOX_LOAD_MATERIAL_RETRUDE_MATERIAL	G-Code macro
+BOX_QUIT_MATERIAL	G-Code macro
+BOX_QUIT_MATERIAL_CUT_MATERIAL	G-Code macro
+BOX_QUIT_MATERIAL_END	G-Code macro
+BOX_QUIT_MATERIAL_HEATING	G-Code macro
+BOX_QUIT_MATERIAL_RETRUDE_MATERIAL	G-Code macro
+CALIBRATE_CUT_POS	G-Code macro
+CANCEL_CHAMBER_FAN_SWITCH	G-Code macro
+CANCEL_PRINT	Cancel the actual running print
+CANCEL_PRINT_BASE	Renamed builtin of 'CANCEL_PRINT'
+CLEAR_PAUSE	Clears the current paused state without resuming the print
+CXSAVE_CONFIG	Overwrite config file by cx 
+CX_CLEAN_CALIBRATION_FLAGS	Clean calibration flags
+CX_NOZZLE_CLEAR	nozzle clear with temperature
+CX_PRINT_DRAW_ONE_LINE	Draw one line before printing
+CX_PRINT_LEVELING_CALIBRATION	Start Print function,three parameter:EXTRUDER_TEMP(180-300),BED_TEMP(0-100),CALIBRATION(0 or 1)
+CX_ROUGH_G28	rough G28
+EEPROM_DEBUG_READ	Read data bytes from eeprom
+EEPROM_DEBUG_WRITE_BYTE	Write byte data to eeprom
+EEPROM_DEBUG_WRITE_FLOAT	Write float (4 byte) data to eeprom
+EEPROM_DEBUG_WRITE_INT	Write int (4 byte) data to eeprom
+EEPROM_READ	Read data bytes from eeprom
+EEPROM_WRITE_BYTE	Write byte data to eeprom
+EEPROM_WRITE_FLOAT	Write float (4 byte) data to eeprom
+EEPROM_WRITE_INT	Write int (4 byte) data to eeprom
+ENABLE_PRESSURE_ADVANCE	Enable or disable cmd_SET_PRESSURE_ADVANCE (VALUE=1 to enable, VALUE=0 to disable)
+END_PRINT	G-Code macro
+END_PRINT_POINT	G-Code macro
+END_PRINT_POINT_WITHOUT_LIFTING	G-Code macro
+END_PRINT_Z_SAFE	G-Code macro
+END_TIMER	G-Code macro
+EXCLUDE_OBJECT	Cancel moves inside a specified objects
+EXCLUDE_OBJECT_DEFINE	Provides a summary of an object
+EXCLUDE_OBJECT_END	Marks the end the current object
+EXCLUDE_OBJECT_START	Marks the beginning the current object as labeled
+EXTRUDE_TEST	G-Code macro
+FIRMWARE_RESTART	Restart firmware, host, and reload config
+FIRST_FLOOR_PAUSE	Pause the first floor print
+FIRST_FLOOR_PAUSE_POSITION	G-Code macro
+FIRST_FLOOR_RESUME	Resume the first floor print
+FORCE_MOVE	Manually move a stepper; invalidates kinematics
+G29	G-Code macro
+GET_POSITION	Return information on the current location of the toolhead
+HELP	Report the list of available extended G-Code commands
+IF_NEED_HOME	G-Code macro
+INPUTSHAPER	G-Code macro
+LEAVE_FLUSH_AREA	G-Code macro
+LOAD_MATERIAL	G-Code macro
+LOAD_MATERIAL_CLOSE_FAN2	G-Code macro
+LOAD_MATERIAL_END	G-Code macro
+LOAD_MATERIAL_HEATING	G-Code macro
+LOAD_MATERIAL_MATERIAL_FLUSH	G-Code macro
+LOAD_MATERIAL_RESTORE_FAN2	G-Code macro
+M106	G-Code macro
+M107	G-Code macro
+M141	G-Code macro
+M191	G-Code macro
+M204	G-Code macro
+M204.1	Renamed builtin of 'M204'
+M205	G-Code macro
+M8200	G-Code macro
+M900	G-Code macro
+MAINTENANCE_ITEM	G-Code macro
+MAINTENANCE_ITEM_PARAM	G-Code macro
+MANUAL_PROBE	Start manual probe helper script
+MEASURE_AXES_NOISE	Measures noise of all enabled accelerometer chips
+MOTOR_AUTO_CHECK_PROTECTION	MOTOR_AUTO_CHECK_PROTECTION NUM=1 DATA=11 查询错误码和警告码
+MOTOR_BOOT	MOTOR_BOOT NUM=1 使系统进入boot模式
+MOTOR_CANCEL_PRINT	G-Code macro
+MOTOR_CHECK_CUT_POS	MOTOR_CHECK_CUT_POS 通过x电机 tall引脚电流定位切刀位置
+MOTOR_CHECK_PROTECTION_AFTER_HOME	MOTOR_CHECK_PROTECTION_AFTER_HOME DATA=11 归位后检测4个电机错误码
+MOTOR_CLEAR_ERR_WARN_CODE	MOTOR_CLEAR_ERR_WARN_CODE NUM=0 DATA=5 DATA是清除错误码和警告码的参数
+MOTOR_CONTROL	MOTOR_CONTROL NUM=1 DATA=4 电机控制使能相关指令
+MOTOR_ELEC_OFFSET_CALIBRATE	MOTOR_ELEC_OFFSET_CALIBRATE NUM=1 电零位一键校准
+MOTOR_ELEC_OFFSET_CALIBRATE_ALL	MOTOR_ELEC_OFFSET_CALIBRATE_ALL  4个电机电零位一键校准
+MOTOR_ENCODER_CALIBRATE_OFFICIAL	MOTOR_ENCODER_CALIBRATE_OFFICIAL NUM=1 编码器磁场一键校准
+MOTOR_EXTRUDER_RETRY_PROCESS	cmd_MOTOR_EXTRUDER_RETRY_PROCESS_help  E轴电机报错自动重试处理
+MOTOR_FLASH_PARAM	MOTOR_FLASH_PARAM NUM=1 DATA=1 设置系统flash参数变量的读写
+MOTOR_GET	MOTOR_GET NUM=1 DATA=1 打印系统所支持变量
+MOTOR_READ_ADDR	MOTOR_READ_ADDR NUM=1 读取电机地址
+MOTOR_READ_ALL_PIN_IO	MOTOR_READ_ALL_PIN_IO 获取4个电机dir和step引脚IO状态
+MOTOR_READ_PIN_IO	MOTOR_READ_PIN_IO PIN=PB15 读取单个PIN脚IO状态
+MOTOR_REBOOT	MOTOR_REBOOT NUM=1 固件程序重新启动
+MOTOR_SET_ADDR	MOTOR_SET_ADDR NUM=1 设置电机地址
+MOTOR_STALL_MODE	MOTOR_STALL_MODE DATA=2 改变stall管脚模式 1限位堵转信号 2紧急保护输出
+MOTOR_SYS_PARAM	MOTOR_SYS_PARAM NUM=1 DATA=1 ID=14 PARAMS=1.4 PARAMS_TYPE=float 设置操作系统参数变量的读写
+MOTOR_VERSION	MOTOR_VERSION NUM=1 DATA=0 查询固件版本号
+NEXT_HOMEZ_NACCU	next Z-axis reset, using accuracy detection mode..
+NOZZLE_CLEAR	Clear the nozzle on bed.
+NOZZLE_PID	G-Code macro
+NOZZLE_PID_HIGH	G-Code macro
+PAUSE	Pause the actual running print
+PAUSE_BASE	Renamed builtin of 'PAUSE'
+PAUSE_EXTERNAL	G-Code macro
+PID_CALIBRATE	Run PID calibration test
+PRES_CHECK	Dynamic detection of strain gauge.
+PRINTER_PARAM	G-Code macro
+PRINT_CALIBRATION	G-Code macro
+PRINT_PREPARED	G-Code macro
+PRINT_PREPARE_CLEAR	G-Code macro
+PRINT_TEMP_SET	G-Code macro
+PROBE	Probe Z-height at current XY position
+PROBE_ACCURACY	Probe Z-height accuracy at current XY position
+PROBE_CALIBRATE	Calibrate the probe's z_offset
+PRODUCT_PARAM	G-Code macro
+PRTOUCH_PLATFORM_DET	Use Prtouch to probe the platform panel
+QMODE	G-Code macro
+QMODE_EXIT	G-Code macro
+QUERY_ADC	Report the last value of an analog pin
+QUERY_ENDSTOPS	Report on the status of each endstop
+QUERY_FAN_CHECK	Check CXSW Special Fan Status
+QUERY_FILAMENT_SENSOR	Query the status of the Filament Sensor
+QUERY_PROBE	Return the status of the z-probe
+QUERY_PTC_FAN_CHECK	Check CXSW Special PTC Fan Status
+QUIT_MATERIAL	G-Code macro
+QUIT_MATERIAL_CUT_MATERIAL	G-Code macro
+QUIT_MATERIAL_END	G-Code macro
+QUIT_MATERIAL_HEATING	G-Code macro
+QUIT_MATERIAL_RETRUDE_MATERIAL	G-Code macro
+READ_PRES	Read the pres data.
+REMOVE_CONFIG_SECTION	Remove config section from config file
+RESET_HOME_AXES_XY	reset_home_axes
+RESTART	Reload config file and restart host software
+RESTORE_GCODE_STATE	Restore a previously saved G-Code state
+RESTORE_LIMITS	RESTORE_LIMITS
+RESUME	Resume the actual running print
+RESUME_BASE	Renamed builtin of 'RESUME'
+RESUME_EXTERNAL	G-Code macro
+RESUME_EXTERNAL_PROCESS	G-Code macro
+SAFE_MOVE_Z	Safe measurement and can be stopped at any time.
+SAVE_CONFIG	Overwrite config file and restart
+SAVE_GCODE_STATE	Save G-Code coordinate state
+SDCARD_PRINT_FILE	Loads a SD file and starts the print.  May include files in subdirectories.
+SDCARD_RESET_FILE	Clears a loaded SD File. Stops the print if necessary
+SET_CHAMBER_FAN	G-Code macro
+SET_DISPLAY_TEXT	Set or clear the display message
+SET_EXTRUDER_ROTATION_DISTANCE	Set extruder rotation distance
+SET_EXTRUDER_STEP_DISTANCE	Set extruder step distance
+SET_FILAMENT_SENSOR	Sets the filament sensor on/off
+SET_GCODE_OFFSET	Set a virtual offset to g-code positions
+SET_GCODE_VARIABLE	Set the value of a G-Code macro variable
+SET_HEATER_TEMPERATURE	Sets a heater temperature
+SET_IDLE_TIMEOUT	Set the idle timeout in seconds
+SET_INPUT_SHAPER	Set cartesian parameters for input shaper
+SET_KINEMATIC_POSITION	Force a low-level kinematic position
+SET_LIMITS	SET NEW LIMITS MAXY 400
+SET_PIN	G-Code macro
+SET_PIN_BASE	Renamed builtin of 'SET_PIN'
+SET_POSITION	SET_POSITION information on the current location of the toolhead
+SET_PRESSURE_ADVANCE	Set pressure advance parameters
+SET_PRINT_STATS_INFO	Pass slicer info like layer act and total to klipper
+SET_QMODE_FLAG	set qmode flag
+SET_STEPPER_ENABLE	Enable/disable individual stepper by name
+SET_TEMPERATURE_FAN_SWITCH	set temperature fan is open or close
+SET_TEMPERATURE_FAN_TARGET	Sets a temperature fan target and fan speed limits
+SET_TEMP_NOT_LINEAR	set temp not linear
+SET_VELOCITY_LIMIT	Set printer velocity limits
+SHAPER_CALIBRATE	Simular to TEST_RESONANCES but suggest input shaper config
+SHOW_GCODE_FLUSH	Load SD file and display multi-color gcode material change flushing parameters.
+START_PRINT	G-Code macro
+START_TIMER	G-Code macro
+STATUS	Report the printer status
+STEPPER_BUZZ	Oscillate a given stepper to help id it
+SYNC_EXTRUDER_MOTION	Set extruder stepper motion queue
+SYNC_STEPPER_TO_EXTRUDER	Set extruder stepper
+TEMPERATURE_WAIT	Wait for a temperature on a sensor
+TEST_APAX	Test the apax and save data!
+TEST_BED_MESH_CAL	Test bed mesh calibration
+TEST_HOME	G-Code macro
+TEST_PRES	Test the pres for trigger.
+TEST_PRES_AMPLITUDE	Product mode test of pressure sensor amplitude,when open the E motor fan and the heating fan.
+TEST_REPROBE	Test after toolhead move xy,g28 z reprobe accuracy
+TEST_RESONANCES	Runs the resonance test for a specifed axis
+TEST_SWAP	Test The Swap Pin.
+TUNING_TOWER	Tool to adjust a parameter at each Z height
+TUNOFFINPUTSHAPER	G-Code macro
+TURN_OFF_HEATERS	Turn off all heaters
+UPDATE_DELAYED_GCODE	Update the duration of a delayed_gcode
+UPDATE_INPUT_SHAPER	cmd_UPDATE_INPUT_SHAPER parameters for input shaper
+WAIT_BED_STABLE_POS	G-Code macro
+WAIT_TEMP_END	G-Code macro
+WAIT_TEMP_START	G-Code macro
+WAVE_APAX	Real-time reading and drawing pressure waveform on the host computer.
+XYZ_READY	G-Code macro
+ZDOWN_SWITCH_SET	G-Code macro
+Z_AXIS_CALIBRATION	G-Code macro
+Z_OFFSET_APPLY_PROBE	Adjust the probe's z_offset
+Z_TILT_ADJUST	Adjust the Z tilt
+_HOME_X	G-Code macro
+_HOME_Y	G-Code macro
+_HOME_Z	G-Code macro
+_IF_HOME_Z	G-Code macro
+_IF_MOVE_XY	G-Code macro

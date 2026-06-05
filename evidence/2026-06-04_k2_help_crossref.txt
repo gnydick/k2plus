@@ -1,0 +1,104 @@
+MACROS in HELP:          89
+RENAMED builtins:        5  (CANCEL_PRINT_BASE, M204.1, PAUSE_BASE, RESUME_BASE, SET_PIN_BASE)
+DESCRIBED non-macro:     139
+  of which DIRECT-ONLY (no macro calls them): 88
+
+=== DIRECT-ONLY described commands (registered+described, no macro calls them) ===
+  ACCELEROMETER_DEBUG_READ           Query register (for debugging)
+  ACCELEROMETER_DEBUG_WRITE          Set register (for debugging)
+  ACCELEROMETER_MEASURE              Start/stop accelerometer
+  ACCELEROMETER_QUERY                Query accelerometer for the current values
+  ACTIVATE_EXTRUDER                  Change the active extruder
+  AUTO_APAX                          The dynamic pa detection starts(RUN_TYPE=0:Stop, =1:Only run e before print, =2:Run xyze before print, =3:Run in printing)
+  BED_MESH_CAL_LOOP                  Test bed mesh calibration
+  BED_MESH_MAP                       Serialize mesh and output to terminal
+  BED_MESH_OFFSET                    Add X/Y offsets to the mesh lookup
+  BED_MESH_OUTPUT                    Retrieve interpolated grid of probed z-points
+  BED_MESH_RESTORE                   Restore the bak Mesh to Mesh
+  BED_MESH_SAVE                      Save the Mesh to bak
+  BED_MESH_SET_DISABLE                set  MESH disable
+  BELT_MDL_CALI                      calibrate stroke and pressure.
+  BELT_MDL_MOVE                      set the position of the module slider.
+  BELT_MDL_TEST                      BELT_MDL_TEST.
+  CLEAR_PAUSE                        Clears the current paused state without resuming the print
+  EEPROM_DEBUG_READ                  Read data bytes from eeprom
+  EEPROM_DEBUG_WRITE_BYTE            Write byte data to eeprom
+  EEPROM_DEBUG_WRITE_FLOAT           Write float (4 byte) data to eeprom
+  EEPROM_DEBUG_WRITE_INT             Write int (4 byte) data to eeprom
+  EEPROM_READ                        Read data bytes from eeprom
+  EEPROM_WRITE_BYTE                  Write byte data to eeprom
+  EEPROM_WRITE_FLOAT                 Write float (4 byte) data to eeprom
+  EEPROM_WRITE_INT                   Write int (4 byte) data to eeprom
+  EXCLUDE_OBJECT_DEFINE              Provides a summary of an object
+  EXCLUDE_OBJECT_END                 Marks the end the current object
+  EXCLUDE_OBJECT_START               Marks the beginning the current object as labeled
+  FIRMWARE_RESTART                   Restart firmware, host, and reload config
+  GET_POSITION                       Return information on the current location of the toolhead
+  HELP                               Report the list of available extended G-Code commands
+  MANUAL_PROBE                       Start manual probe helper script
+  MEASURE_AXES_NOISE                 Measures noise of all enabled accelerometer chips
+  MOTOR_AUTO_CHECK_PROTECTION        MOTOR_AUTO_CHECK_PROTECTION NUM=1 DATA=11 查询错误码和警告码
+  MOTOR_BOOT                         MOTOR_BOOT NUM=1 使系统进入boot模式
+  MOTOR_CLEAR_ERR_WARN_CODE          MOTOR_CLEAR_ERR_WARN_CODE NUM=0 DATA=5 DATA是清除错误码和警告码的参数
+  MOTOR_ELEC_OFFSET_CALIBRATE        MOTOR_ELEC_OFFSET_CALIBRATE NUM=1 电零位一键校准
+  MOTOR_ELEC_OFFSET_CALIBRATE_ALL    MOTOR_ELEC_OFFSET_CALIBRATE_ALL  4个电机电零位一键校准
+  MOTOR_ENCODER_CALIBRATE_OFFICIAL   MOTOR_ENCODER_CALIBRATE_OFFICIAL NUM=1 编码器磁场一键校准
+  MOTOR_EXTRUDER_RETRY_PROCESS       cmd_MOTOR_EXTRUDER_RETRY_PROCESS_help  E轴电机报错自动重试处理
+  MOTOR_FLASH_PARAM                  MOTOR_FLASH_PARAM NUM=1 DATA=1 设置系统flash参数变量的读写
+  MOTOR_GET                          MOTOR_GET NUM=1 DATA=1 打印系统所支持变量
+  MOTOR_READ_ADDR                    MOTOR_READ_ADDR NUM=1 读取电机地址
+  MOTOR_READ_ALL_PIN_IO              MOTOR_READ_ALL_PIN_IO 获取4个电机dir和step引脚IO状态
+  MOTOR_READ_PIN_IO                  MOTOR_READ_PIN_IO PIN=PB15 读取单个PIN脚IO状态
+  MOTOR_REBOOT                       MOTOR_REBOOT NUM=1 固件程序重新启动
+  MOTOR_SET_ADDR                     MOTOR_SET_ADDR NUM=1 设置电机地址
+  MOTOR_VERSION                      MOTOR_VERSION NUM=1 DATA=0 查询固件版本号
+  PROBE_CALIBRATE                    Calibrate the probe's z_offset
+  PRTOUCH_PLATFORM_DET               Use Prtouch to probe the platform panel
+  QUERY_ADC                          Report the last value of an analog pin
+  QUERY_ENDSTOPS                     Report on the status of each endstop
+  QUERY_FAN_CHECK                    Check CXSW Special Fan Status
+  QUERY_FILAMENT_SENSOR              Query the status of the Filament Sensor
+  QUERY_PROBE                        Return the status of the z-probe
+  QUERY_PTC_FAN_CHECK                Check CXSW Special PTC Fan Status
+  READ_PRES                          Read the pres data.
+  REMOVE_CONFIG_SECTION              Remove config section from config file
+  RESET_HOME_AXES_XY                 reset_home_axes
+  RESTART                            Reload config file and restart host software
+  SAFE_MOVE_Z                        Safe measurement and can be stopped at any time.
+  SDCARD_PRINT_FILE                  Loads a SD file and starts the print.  May include files in subdirectories.
+  SDCARD_RESET_FILE                  Clears a loaded SD File. Stops the print if necessary
+  SET_DISPLAY_TEXT                   Set or clear the display message
+  SET_EXTRUDER_ROTATION_DISTANCE     Set extruder rotation distance
+  SET_EXTRUDER_STEP_DISTANCE         Set extruder step distance
+  SET_IDLE_TIMEOUT                   Set the idle timeout in seconds
+  SET_KINEMATIC_POSITION             Force a low-level kinematic position
+  SET_POSITION                       SET_POSITION information on the current location of the toolhead
+  SET_PRINT_STATS_INFO               Pass slicer info like layer act and total to klipper
+  SET_STEPPER_ENABLE                 Enable/disable individual stepper by name
+  SET_TEMP_NOT_LINEAR                set temp not linear
+  SHOW_GCODE_FLUSH                   Load SD file and display multi-color gcode material change flushing parameters.
+  STATUS                             Report the printer status
+  STEPPER_BUZZ                       Oscillate a given stepper to help id it
+  SYNC_EXTRUDER_MOTION               Set extruder stepper motion queue
+  SYNC_STEPPER_TO_EXTRUDER           Set extruder stepper
+  TEMPERATURE_WAIT                   Wait for a temperature on a sensor
+  TEST_APAX                          Test the apax and save data!
+  TEST_BED_MESH_CAL                  Test bed mesh calibration
+  TEST_PRES                          Test the pres for trigger.
+  TEST_PRES_AMPLITUDE                Product mode test of pressure sensor amplitude,when open the E motor fan and the heating fan.
+  TEST_RESONANCES                    Runs the resonance test for a specifed axis
+  TEST_SWAP                          Test The Swap Pin.
+  TUNING_TOWER                       Tool to adjust a parameter at each Z height
+  UPDATE_INPUT_SHAPER                cmd_UPDATE_INPUT_SHAPER parameters for input shaper
+  WAVE_APAX                          Real-time reading and drawing pressure waveform on the host computer.
+  Z_OFFSET_APPLY_PROBE               Adjust the probe's z_offset
+
+=== HIDDEN from HELP but registered by a wrapper (desc=None; callable) ===
+  [box_wrapper] 80 hidden:
+    BOX_BLOW BOX_CHECK_MATERIAL_REFILL BOX_COMMUNICATION_TEST BOX_CREATE_CONNECT BOX_CTRL_CONNECTION_MOTOR_ACTION BOX_CUT_HALL_TEST BOX_CUT_HALL_ZERO BOX_CUT_MATERIAL BOX_CUT_STATE BOX_DISABLE_HEART_PROCESS BOX_ENABLE_AUTO_REFILL BOX_ENABLE_CFS_PRINT BOX_ENABLE_HEART_PROCESS BOX_END BOX_END_PRINT BOX_ERROR_CLEAR BOX_ERROR_RESUME_PROCESS BOX_EXTRUDER_EXTRUDE BOX_EXTRUDE_2_PROCESS BOX_EXTRUDE_MATERIAL BOX_EXTRUDE_PROCESS BOX_EXTRUSION_ALL_MATERIALS BOX_FIRST_POWER_ON_PRELOAD BOX_GENERATE_FLUSH_ARRAY BOX_GET_BOX_MODE BOX_GET_BOX_STATE BOX_GET_BUFFER_STATE BOX_GET_FILAMENT_SENSOR_STATE BOX_GET_FLUSH_LEN BOX_GET_FLUSH_VELOCITY_TEST BOX_GET_GCODE_USED_TNN BOX_GET_HARDWARE_STATUS BOX_GET_REMAIN_LEN BOX_GET_RFID BOX_GET_VERSION_SN BOX_GO_TO_EXTRUDE_POS BOX_MATERIAL_CHANGE_FLUSH BOX_MATERIAL_FLUSH BOX_MEASURING_WHEEL BOX_MODE_WAIT BOX_MODIFY_TN BOX_MODIFY_TN_DATA BOX_MODIFY_TN_INNER_DATA BOX_MOVE_TO_CUT BOX_MOVE_TO_SAFE_POS BOX_NOZZLE_CLEAN BOX_NUM_POS BOX_POWER_LOSS_RESTORE BOX_RESTORE_FAN BOX_RETRUDE_MATERIAL BOX_RETRUDE_MATERIAL_WITH_TNN BOX_RETRUDE_PROCESS BOX_SAVE_FAN BOX_SEND_DATA BOX_SET_BOX_MODE BOX_SET_CURRENT_BOX_IDLE_MODE BOX_SET_PRE_LOADING BOX_SET_TEMP BOX_SHOW_ERROR BOX_SHOW_FLUSH_LIST BOX_SHOW_TNN_INNER_DATA BOX_START_PRINT BOX_TEST_MAKE_ERROR BOX_TIGHTEN_UP_ENABLE BOX_TNN_RETRY_PROCESS BOX_TN_EXTRUDE BOX_UPDATE_SAME_MATERIAL_LIST CR_BOX_CUT CR_BOX_END_OPT CR_BOX_END_OPT_EXTRA CR_BOX_EXTRUDE CR_BOX_FLUSH CR_BOX_PRE_OPT CR_BOX_PRE_OPT_EXTRA CR_BOX_RETRUDE CR_BOX_WASTE MOTOR_LOAD_ERR SET_BOX_MODE SET_MOTOR_SPEED SET_PRE_LOADING
+  [motor_control_wrapper] 13 hidden:
+    BOX_GO_TO_EXTRUDE_POS BOX_NOZZLE_CLEAN MOTOR_DATAS MOTOR_IDS MOTOR_MAP MOTOR_M_UUID MOTOR_NAME_TO_NUM MOTOR_NUM MOTOR_NUMS MOTOR_NUM_TO_IO_ADDR MOTOR_NUM_TO_NAME MOTOR_PARAM_TYPE MOTOR_VERIFY_SYS_PARAM
+  [filament_rack_wrapper] 7 hidden:
+    FILAMENT_RACK_FLUSH FILAMENT_RACK_MODIFY FILAMENT_RACK_PRE_FLUSH FILAMENT_RACK_RESTORE_FAN FILAMENT_RACK_SAVE_FAN FILAMENT_RACK_SET_TEMP SET_COOL_TEMP
+  [prtouch_v3_wrapper] 5 hidden:
+    BED_MESH_VALS BOX_GO_TO_EXTRUDE_POS BOX_MOVE_TO_SAFE_POS BOX_NOZZLE_CLEAN MOTOR_ENABLE

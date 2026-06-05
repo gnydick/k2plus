@@ -139,5 +139,7 @@ evidence/2026-06-03_ghidra_cfs0_dispatch.log
 evidence/2026-06-03_ghidra_cfs0_protocol.log
 evidence/2026-06-03_ghidra_cfs0_strxref.log
 
-# live-printer recon pulls (read-only): device uniids + bus traffic, local-only
-scratch/_k2_*.txt
+# live-printer recon pulls (read-only): device uniids, bus traffic, live config/log
+# copies — all regenerable via scratch/catfetch.py + scratch/klipper_help.py, local-only.
+# (Tracked recon TOOLS use non-_k2_ names, e.g. catfetch.py / klipper_help.py.)
+scratch/_k2_*

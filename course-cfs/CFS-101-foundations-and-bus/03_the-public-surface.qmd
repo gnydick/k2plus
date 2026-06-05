@@ -133,13 +133,59 @@ spelled out by the vendor, before a single function has been decompiled. The unl
 commented example block even documents the parameters: `BOX_MATERIAL_FLUSH LEN=100
 VELOCITY=360 TEMP=220`, `BOX_EXTRUDE_MATERIAL TNN=T1A`.
 
+### 2.5 Cross-check against the *live* surface — the disagreement is the finding
+
+Static enumeration (§2.1) reads the **registration table** baked into the `.so`. There is a
+second, independent enumeration: ask the **running** firmware what it actually registered.
+Klipper exposes its command map over its API socket — the `gcode/help` method on
+`/tmp/klippy_uds` (a pure query; the side-effecting sibling is `gcode/script`). On the live
+K2 Plus that returns **233** commands.
+
+The two enumerations **disagree**, and the disagreement is the lesson:
+
+```text
+# static — the registration table in the blob:
+$ strings box_wrapper.cpython-39.so | grep -cE '^(BOX_|CR_BOX_)[A-Z0-9_]+'
+~80
+# dynamic — what the running firmware describes in HELP:
+$ grep -c '^BOX_' live_gcode_help.txt
+0
+```
+
+**Not one** of the box's ~80 commands appears in `HELP`. The cause is a property of Klipper's
+dispatcher worth knowing on every target: `HELP` lists only commands registered *with* a
+description string. `box_wrapper` registers its whole surface with `desc=None` — every command
+is **callable but undescribed**, hence invisible to `HELP` (and to any UI that builds its menus
+from `HELP`). `motor_control_wrapper` and `prtouch_v3_wrapper`, by contrast, *do* pass
+descriptions, so they show up. That vendor split is itself information: the box primitives are
+**internal orchestration**, not a user-facing API.
+
+Three consequences you carry forward:
+
+1. **The macros are the real public surface.** Because the primitives are hidden, what a user or
+   the slicer actually drives is the `[gcode_macro]` layer (§2.4). The hidden ~80 are the blob's
+   *private* vocabulary — precisely the set an open re-implementation must re-expose **explicitly**
+   (with validated parameters), not silently inherit. Volume III's `cfs.py` does exactly this.
+2. **Hidden ≠ safe to poke.** A hidden primitive assumes the blob's own state machine; calling one
+   cold can wedge the host. On this machine an ad-hoc `BOX_SET_PRE_LOADING` (reached via
+   `BOX_INFO_REFRESH`) faulted the blob into `invoke_shutdown` and needed a power-cycle — and
+   `HELP` won't even tell you the command exists, let alone that it is load-bearing.
+3. **Always enumerate twice.** Static (registration table) and dynamic (`HELP`/introspection) are
+   *both* partial: static includes what a build compiled in; dynamic omits what was registered
+   without a description. The **delta is signal** — here, ~100 commands of hidden surface — not
+   noise to reconcile away.
+
+> Receipts: `evidence/2026-06-04_k2_live_gcode_help.txt` (the 233-command live map);
+> `deliverables/k2plus_gcode_macros.md` Appendix C (full cross-reference + the hidden-surface
+> tables); reproduce with `scratch/klipper_help.py`.
+
 ---
 
 ## 3. Diagram — the surface as a behavioural model
 
 ```{mermaid}
 flowchart LR
-  subgraph FAM["78 BOX_* commands, clustered"]
+  subgraph FAM["~80 BOX_*/CR_BOX_* commands, clustered<br/>all desc=None, hidden from HELP"]
     L["LOAD/CHANGE<br/>cut · retrude · extrude · flush"]
     S["STATE<br/>rfid · remain · buffer · sensor · version"]
     D["SETUP/DIAG<br/>connect · comm_test · preload · hall_test"]
@@ -168,7 +214,9 @@ The families say *what exists*, the config says *with what parameters*, and the 
 To turn a public surface into a behavioural model:
 
 1. **Enumerate and count** the registered commands (`strings | grep` the prefix; or the
-   registration table). A count over ~20 means *structure before you read*.
+   registration table). A count over ~20 means *structure before you read*. Then enumerate a
+   **second** way — the live `HELP`/introspection map — and treat the delta as a finding:
+   commands registered `desc=None` are callable but absent from `HELP` (§2.5).
 2. **Cluster by verb root** into functional families (action vs. query vs. setup vs.
    lifecycle). The clusters are your behavioural buckets.
 3. **Read the config as a typed spec.** Map each key to a physical knob; treat inline
@@ -201,6 +249,10 @@ schema as spec, lift the presets as the canonical sequence — is invariant.
 - **Overlooking the shipped macros.** *Symptom:* planning to reverse the tool-change order
   out of the blob when a `[gcode_macro]` spells it out. *Fix:* lift the presets first
   (§2.4).
+- **Trusting `HELP` (or a UI menu) as the complete surface.** *Symptom:* you enumerate the
+  running firmware's `HELP`, see zero `BOX_*`, and conclude the box has no command API. *Fix:*
+  enumerate statically too — `desc=None` commands are callable but hidden from `HELP`; the
+  delta between the two enumerations is the real control surface (§2.5).
 
 ---
 
@@ -221,6 +273,9 @@ Use only files in this repo; cite paths/line numbers.
    positions, predict in two sentences what it must do. (Volume II will let you confirm or
    refute that prediction against the decompile — that is the point of building the model
    now.)
+5. **Enumerate twice.** In `evidence/2026-06-04_k2_live_gcode_help.txt`, count how many `BOX_*`
+   commands appear in the live `HELP`; compare to the `strings` count in §2.1. Explain the gap in
+   one sentence, and name which two wrappers *do* appear in `HELP` and why (§2.5).
 
 > **Checkpoint:** you can convert a raw command list + config into a structured behavioural
 > model — families, parameters, and the canonical sequence — entirely from readable text,
