@@ -310,3 +310,65 @@ updated solely by the throttled cloud path. ⇒ Durable fix is unchanged and now
 write material_database.json + userMaterial.json locally (replace-by-id) and trigger reload,
 bypassing file2-cdn; or pace/cache the cloud downloads. Next: the reload trigger + the exact
 userMaterial.json schema (note: it had no top-level `brand` keys via grep — confirm its shape).
+
+---
+
+## 9. FULL cloud-sync mechanism + fix design (read-only research, 2026-06-05)
+
+Evidence window: app-server.log 18:51:33–35 (thread 28033); files pulled to gitignored
+scratch/_k2_fix_research.txt + scratch/_k2_profile_probe.txt (contain account id 8126056116
++ box SNs → LOCAL ONLY, not committed).
+
+### Data shapes (CONFIRMED from live files)
+- `userMaterial.json` = a **manifest array**, NOT material data:
+  `[{ "zipUrl": "https://file2-cdn.creality.com/model/slice-profile/user/<userId>/<hash>",
+      "version": "<unix>", "path": "/mnt/UDISK/.../usrMaterial/<userId>/<hash>" }, …]` (16 entries).
+- Each `path` = a downloaded **user-material override** (~457 B, CRLF):
+  `{ "base_id":"<officialId>", "from":"User", "inherits":"<base profile name>",
+     "compatible_printers":[…], "filament_settings_id":[…], <overridden kv keys> }`.
+  → user presets are OrcaSlicer inheritance deltas over a base material (not full profiles).
+- `material_database.json` = consolidated library the UI/box read:
+  `{code,msg,reqId,result:{list:[{engineVersion,printerIntName:"F008",nozzleDiameter,kvParam{…94…},base{…}}]}}`.
+
+### The sync flow (CONFIRMED)
+1. Trigger fires reqMaterials (thread 28033). (Exact trigger = a cloud/app "refresh" cmd;
+   not captured — the cfsUpdateTime MQTT attrs are print telemetry, NOT the trigger.)
+2. OFFICIAL: `GET api.crealitycloud.com/api/cxy/v2/slice/profile/official/material/printerParameter`
+   → returns the full official list when its `version` changed (here count:0 = unchanged).
+   **Batched — one call — never the 429 source.**
+3. Read local manifest (`userMaterial.hpp:33 oldMap`, size 16).
+4. USER: `GET …/api/cxy/v2/slice/profile/user/listJwt` → cloud manifest (count 17 = +1 vs local).
+5. **Loop all N**: compare `oldVer` vs cloud `version`. Equal → skip. New/changed → `GET <zipUrl>`
+   (`userMaterial.hpp:108 download material suc`). ← **the per-zip back-to-back GET loop with NO
+   backoff = the 429** when many are new (libcrealitycloud.so has 0 retry logic). Here only 1 new
+   (`6a237798…`) → 1 download. `deleteNoExsitMats` (`:59 no exsit size:0`).
+6. Rewrite `userMaterial.json` (now 17); `reqMaterials.h` consolidates official+user (resolving
+   `inherits`) → rewrites `material_database.json` (mtime moved to 18:51:35).
+
+### The decisive lever
+A `zipUrl` is fetched ONLY when `oldVer != version`. If the file already exists at `path` AND
+the manifest `version` matches what listJwt reports → **download skipped → no 429.**
+Official sync is batched and unaffected. So the bug is narrowly the user-preset per-zip loop.
+
+### Fix options
+- **(B, recommended) Direct local write + auto-sync OFF.** With cloud refresh disabled (no
+  reqMaterials run), write the consolidated `material_database.json` directly (add base+kvParam
+  entries for the wanted vendors/materials) + keep `userMaterial.json` consistent; trigger a
+  reload. Nothing re-fetches, nothing overwrites. "Update just the vendors" = edit the list.
+  Open Q = reload trigger: do app/web-server cache material_database.json in memory (=> need a
+  refresh signal or daemon restart), or re-read on `reqMaterialBoxsInfoProc`? RESOLVE NEXT.
+- **(A) Pre-seed the cache (cloud-assisted).** Place the 457 B override at `path` + a manifest
+  entry whose `version` == cloud's → the refresh skips the download (no 429) and consolidates.
+  Caveat: consolidation appears driven by the listJwt result + deleteNoExsitMats, so a purely
+  local material not in listJwt may be pruned — needs confirming.
+- **(C) Local mirror.** hosts/DNS-redirect file2-cdn + api.crealitycloud to a local server that
+  serves listJwt + the zips unthrottled. Most faithful to the real path; most work.
+- **(D) Pace the cloud.** Can't change Creality's server limit; client has no backoff to tune
+  without patching libcrealitycloud.so. Weakest.
+
+### Still-open (read-only) before implementing
+1. Reload trigger after material_database.json is written (cache vs on-demand read).
+2. Whether consolidation will keep a manifest entry that is NOT in listJwt (decides A vs B).
+3. material_modify_info.json / box mapping is per-print slot state (Polymaker/Generic), separate
+   from the library — not part of the fix.
+NOTE: actually WRITING any of this to the printer is approval-gated (CLAUDE.md).
