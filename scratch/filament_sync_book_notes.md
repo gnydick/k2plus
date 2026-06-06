@@ -190,3 +190,48 @@ inherit from **non-Creality / self bases**, so they're dropped → no brand row 
 Evidence: `scratch/_k2_dig/{app-server_merge,display-server_dropdown,noncloud_write_path}.md`,
 decomp under `evidence/2026-06-05_filament_sync/appserver_merge_decomp/` + `scratch/_k2_dig/decomp/`,
 forensic log capture in this session (Feb-01 setBase Sunlu Easy PA; Apr–May "nofind" SUNLU PETG).
+
+## EXPERIMENTAL VALIDATION — the "Foo PLA" controlled test (2026-06-05, 21:53)
+
+A live, end-to-end test that validated the trigger, the no-429 finding, and the gate — all at once.
+
+**Setup.** `Foo PLA` is a user preset built the *correct* way (vs SUNLU): `filament_vendor:["Foobar"]`,
+`inherits:"Hyper PLA @Creality K2 Plus 0.6 nozzle"`, `base_id:"GFSA04"` (a Creality base id). Cloud
+id `6a239917`. Created 21:24; not yet on the printer (the lone gap in the 17-vs-18 reconciliation).
+
+**Trigger CONFIRMED.** User restarted the printer's network (Ethernet). The MQTT/cloud session
+re-established and **`reqMaterials` fired** (count 5→6, thread 21734, 21:53:18) — WITHOUT a fresh
+`onConnect` line (count stayed 1), so a network-restart-induced re-subscribe/RPC is sufficient to
+trigger it, not only a full reconnect. → We can now trigger syncs on demand via a network bounce.
+
+**No 429 (again).** `GET listJwt` → count:18 → `download material suc … /6a239917` succeeded; manifest
+17→18; profile file present. One download, clean — consistent with "printer never 429s".
+
+**Foo PLA was DROPPED at the inherits gate — and we caught the exact reason:**
+`reqMaterials.h:197 user inherits nofind in system materials:Hyper PLA @Creality K2 Plus 0.6 nozzle`.
+material_database.json was rewritten (mtime 21:53) but stayed at **103 entries**; `Foobar`=0, `"Foo PLA"`=0.
+
+**Root cause = a slicer↔catalog NOZZLE/NAME mismatch (KEY new finding):**
+- The printer's OFFICIAL catalog is **0.4-centric**: 72 names contain "0.4 nozzle" vs 2 "0.6 nozzle"
+  (and the two 0.6 ones are *merged-user* materials, not official). Official Hyper PLA appears as
+  `"Hyper PLA"` (bare) and `"Hyper PLA @Creality K2 Plus 0.4 DB nozzle"` — there is **no official
+  `Hyper PLA @Creality K2 Plus 0.6 nozzle`**.
+- The gate resolves a user preset's `inherits` STRING against official-material names. Foo PLA
+  inherits the **0.6** name (because it was derived from the slicer's 0.6 system preset), which the
+  printer's official catalog doesn't have → "nofind" → dropped.
+- Contrast: the 7 user presets that DO merge inherit **0.4 official** names that exist in the catalog
+  (e.g. `Panchroma PLA CoPE @… 0.6` merged because it inherits `Panchroma PLA Matte @… 0.4 nozzle`,
+  which is official). So nozzle of the *preset* need not match; the `inherits` string must name an
+  *existing official* material — and for the user's 0.6 PLA/PA bases, none exists.
+
+**Consequence for the fixes:**
+- **Option 1 (slicer-side "inherit from a Creality base") is UNRELIABLE for this 0.6 setup** — the
+  printer's official catalog has no 0.6 PLA/PA base to inherit, and the slicer-derived `inherits`
+  carries the 0.6 name the printer can't resolve. (It only works if the preset inherits a name that
+  literally exists as an official catalog material — mostly 0.4/bare names.)
+- **Option 2 (local-write a `base.brand` row into material_database.json) is the robust fix** — it
+  sidesteps the gate and the naming mismatch entirely. The trigger experiment also means we can force
+  a re-consolidation to test stickiness afterward.
+
+Evidence this session: app-server.log lines 14300–14633 (21:53 sync), catalog nozzle histogram
+(72×"0.4 nozzle" / 2×"0.6 nozzle"), Hyper PLA catalog names.
