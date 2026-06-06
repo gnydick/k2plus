@@ -305,6 +305,29 @@ new app-server.log lines in the window = memCheck heartbeats only (no print-end 
 activity). The ONLY file that changed was remain_material_data.json (21:01) = per-slot filament
 remaining-length tracking, no vendor/library data. ⇒ print-END does not update the library either.
 
+### 8b-3. CLARIFICATION (user, 2026-06-05): auto-sync was ON during the print tests
+The wedge print (8b/8b-2) ran with "auto sync user presets" ON. So even with auto-sync ENABLED,
+send + print-start + print-end produced ZERO material-sync activity in app-server.log (only
+memCheck heartbeats) and no 429. ⇒ the preset sync is a SEPARATE event, NOT triggered by send
+or print. (Also: the wedge referenced Foobar on slot 0, an unknown-to-printer preset, yet the
+print did not fetch it — confirming the print path is fully decoupled from library sync.)
+The sync that 429s must be fired by a distinct action (slicer/app "sync presets to printer",
+device-connect, or a cloud push) — to be captured live next.
+
+### 8b-4. Live toggle test — 429 NOT reproducible from the printer (2026-06-05)
+User toggled "auto sync user presets" OFF→ON→OFF and closed the slicer. Across all of it +
+several minutes after: app-server.log grew only with memCheck heartbeats, web-server.log only
+with box-state telemetry; ZERO MaterialList/listJwt/cloudCurl/download/429 lines; userMaterial.json
+stayed at 17 entries / 0 Foobar; material_database.json 0 Foobar; mtimes still 18:51; 17 profile
+files on disk. ⇒ No slicer action (toggle/close) triggers a printer-side pull. We never reproduced
+a printer-side 429 (the only observed pull, 18:51, had 1 new item and succeeded).
+CONCLUSION (HYPOTHESIS, strongest fit): the 429 is on the **slicer→cloud upload** leg (Creality
+Print pushing user presets to the account, throttled at api/file2-cdn), which is INVISIBLE to the
+printer. The printer-side per-zip pull loop is a *potential* second 429 source but remains UNPROVEN
+(never exercised with many new items). To confirm origin: next time, watch the SLICER host (its
+logs / network to api.crealitycloud.*) while adding several presets — not the printer.
+Either way the local-write fix bypasses both legs.
+
 ### 8c. CONCLUSION — all three paths characterized
 | action | cloud? | 429? | updates material LIBRARY? |
 |---|---|---|---|
