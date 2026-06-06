@@ -296,7 +296,14 @@ slot 0 = active extruder). After print start:
 - print-start handler = `printinfo.cpp` (logs file name/photo/times only). `material_modify_info.json`
   updated with EXISTING brands only (Polymaker×13, Generic×3) = it maps the job's slots to the
   RFID-known loaded spools; it does NOT register the gcode's vendor strings.
-⇒ DISPROVEN. Neither send nor print updates the material library.
+⇒ DISPROVEN. Neither send nor print-START updates the material library.
+
+### 8b-2. End-of-print also tested + disproven (2026-06-05)
+Let the same Foobar wedge print run to completion (~21:08). After finish: Foobar=0 in ALL
+library/state files; material_database.json + userMaterial.json mtimes UNCHANGED (18:51);
+new app-server.log lines in the window = memCheck heartbeats only (no print-end material/cloud
+activity). The ONLY file that changed was remain_material_data.json (21:01) = per-slot filament
+remaining-length tracking, no vendor/library data. ⇒ print-END does not update the library either.
 
 ### 8c. CONCLUSION — all three paths characterized
 | action | cloud? | 429? | updates material LIBRARY? |
