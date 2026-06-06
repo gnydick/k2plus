@@ -106,3 +106,40 @@ scratch/mermaid_test/t_files/
 
 # Ghidra headless project (machine-local binary; re-import the .so to recreate)
 /ghidra/
+
+# CFS box_wrapper RE: keep the CITED decomps + the name maps; the full per-function
+# decomp dump (incl. CPython-API stubs + the 874 KB send_data impl) and the raw strings
+# dump are regenerable (re-run scripts/extract_*.py + DecompileFuncAddr). Keep status clean.
+evidence/2026-06-01_ghidra_box_protocol/*
+!evidence/2026-06-01_ghidra_box_protocol/FUN_0018e49c@0018e49c.c
+scratch/_box_wrapper_strings.txt
+# cmd-table probe decomps — regenerable (DecompileFuncAddr); findings captured in
+# scratch/cfs_rs485_protocol.md with the function addresses.
+evidence/2026-06-01_ghidra_box_cmdtable/
+evidence/2026-06-01_ghidra_box_modinit/
+evidence/2026-06-01_ghidra_box_modexec/
+evidence/2026-06-01_ghidra_box_modexec2/
+evidence/2026-06-01_ghidra_box_motor/
+
+# course-cfs sibling Quarto book — ignore build artifacts (same as course/)
+course-cfs/_book/
+course-cfs/.quarto/
+
+# cfs0 slave RE (2026-06-03): keep the CITED handler decomps + the small logs;
+# the depth-2 decompile dumps (library fns) + the 1 MB opcode-scan log are
+# regenerable Ghidra output. Cited .c files are force-added (git add -f).
+evidence/2026-06-03_ghidra_cfs0_boxdispatch/
+evidence/2026-06-03_ghidra_cfs0_handlers/
+evidence/2026-06-03_ghidra_cfs0_protocol/
+evidence/2026-06-03_ghidra_cfs0_dispatch/
+evidence/2026-06-03_ghidra_cfs0_rs485_motor/
+evidence/2026-06-03_ghidra_cfs0_boxops.log
+evidence/2026-06-03_ghidra_cfs0_callers.log
+evidence/2026-06-03_ghidra_cfs0_dispatch.log
+evidence/2026-06-03_ghidra_cfs0_protocol.log
+evidence/2026-06-03_ghidra_cfs0_strxref.log
+
+# live-printer recon pulls (read-only): device uniids, bus traffic, live config/log
+# copies — all regenerable via scratch/catfetch.py + scratch/klipper_help.py, local-only.
+# (Tracked recon TOOLS use non-_k2_ names, e.g. catfetch.py / klipper_help.py.)
+scratch/_k2_*
