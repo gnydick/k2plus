@@ -235,3 +235,42 @@ material_database.json was rewritten (mtime 21:53) but stayed at **103 entries**
 
 Evidence this session: app-server.log lines 14300–14633 (21:53 sync), catalog nozzle histogram
 (72×"0.4 nozzle" / 2×"0.6 nozzle"), Hyper PLA catalog names.
+
+## ✅ FIX VALIDATED END-TO-END — custom vendor surfaced on the printer (2026-06-06 03:46)
+
+The slicer-side fix was proven live with the "Foo PLA / Foobar" tracer.
+
+**What the user did (the recipe):**
+1. Re-derived `Foo PLA` from the **`Hyper PLA @Creality K2 Plus 0.4 nozzle`** base (so
+   `inherits` = the 0.4 name the printer's catalog recognizes — NOT the 0.6 base, which fails).
+   Kept `filament_vendor:["Foobar"]`. (`Add Related Printer` alone was insufficient — it only
+   extends `compatible_printers`; it does NOT change `inherits`.)
+2. Auto-sync ON → slicer uploaded it (`doCheckNeedSyncFilamentToCXCloud preUpdateProfile_create ret=0`).
+3. Forced a real cloud reconnect (full network restart — a short blip/bounce does NOT work; the
+   MQTT keepalive ~60 s rides through brief outages, so the socket must actually tear down).
+
+**Result (app-server.log, thread 1490, 03:46:02):**
+```
+reqMaterials.h:341 MaterialList version            (reqMaterials 6→7)
+reqMaterials.h:91  setBase key:filament_settings_id, val:Foo PLA @Creality K2 Plus 0.4 nozzle   ← ACCEPTED
+reqMaterials.h:91  setBase key:filament_vendor,      val:Foobar
+```
+material_database.json: 103→**104** entries; **Foobar=1**, Foo PLA=1.
+
+**CORRECTION to the static analysis:** `setBase` DOES map `filament_vendor` → `base.brand`
+(`setBase key:filament_vendor, val:Foobar`). Agent 1's "no vendor→brand mapping" was wrong — it's
+keyed off `filament_settings_id`/`filament_vendor` cases. So a resolved user preset's vendor DOES
+become a dropdown brand. (The 7 previously-merged presets folded under official brands only because
+they inherit their vendor from official bases — no explicit custom `filament_vendor`.)
+
+### THE COMPLETE, VALIDATED FIX (deliverable §9 answer) — no printer modding
+To put a custom vendor on the K2 Plus on-screen dropdown:
+1. Slicer filament preset must carry an explicit **`filament_vendor`**.
+2. It must **inherit a Creality base whose name exists in the printer's official catalog** — the
+   catalog keys materials at the **0.4** nozzle, so inherit `… @Creality K2 Plus 0.4 nozzle`
+   (e.g. `Hyper PLA @… 0.4 nozzle`), NOT the 0.6 variant (no official 0.6 base exists).
+3. Auto-sync ON (uploads to cloud). 4. Force a real cloud reconnect (network toggle / app-server
+   restart) → printer pulls → gate resolves → `filament_vendor`→`base.brand` → dropdown shows it
+   (UI regenerates `material_option.json` from `material_database.json` on screen open).
+Applies identically to SUNLU (re-derive from a 0.4 Creality base instead of its self/3rd-party base).
+The printer-side local-write remains the fallback when no suitable catalog base exists.
