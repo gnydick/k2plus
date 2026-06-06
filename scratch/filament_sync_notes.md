@@ -182,3 +182,52 @@ No mainline Klipper analog (Klipper has no material DB). Closest upstream refere
    merge logic + whether vendor de-dup happens anywhere.
 4. Recover protobuf field layouts for `material_prefer` / `modify_material_info`.
 5. Write deliverable + the TARGETS stop-conditions; extend the course book.
+
+---
+
+## 7. THE ACTUAL BUG — 429 throttle on cloud material sync (2026-06-05)
+
+User symptom (2026-06-05): "one or two filaments will sync, then **error 429**" — a
+throttling mechanism. Evidence: `evidence/2026-06-05_filament_sync/cloud_material_sync.md`.
+
+**Material sync goes through Creality CLOUD, not the LAN/box path.** Cloud client =
+`rootfs/usr/lib/libcrealitycloud.so` (app-server links it via `crealitycloud_get_materials`
+/ `crealitycloud_get_user_materials`).
+- Hosts: `https://api.crealitycloud.com` / `.cn` (+ dev/pre).
+- Endpoints: `GET /api/cxy/v2/slice/profile/official/material/printerParameter` (Creality
+  catalog) and `GET /api/cxy/v2/slice/profile/user/listJwt` (user's material list, JWT).
+- Profile **files** upload to Alibaba OSS (`libalibabacloud-oss-cpp-sdk.so`, 32 material refs);
+  metadata registers via the crealitycloud API.
+- Local ingest: `userMaterial::parseUserMaterials` → writes `userMaterial.json`;
+  `deleteNoExsitMats` removes entries absent from the new list ⇒ **replace-by-id**. So the
+  local file path + reconcile rule are KNOWN (helps the bypass fix).
+
+**Where the 429 comes from (HYPOTHESIS, ranked):**
+- The PULL is a single batched list call (`user/listJwt`) → not the per-item bottleneck.
+- The per-filament 429 is on the **upload/send** side: one cloud write (API register +
+  OSS put) per filament. Creality's cloud rate-limits these → 429 after 1–2.
+- **No retry/backoff anywhere**: `429|throttl|retry|backoff` = 0 in libcrealitycloud.so;
+  the ~21 hits in the daemons are generic "retry" in unrelated paths. So a throttled
+  request hard-fails instead of pacing — exactly the symptom.
+- CAVEAT: the only "Too Many Requests" string in the rootfs is in `libhv.so`'s HTTP status
+  table. The printer's own libhv web-server *could* emit 429 to a LAN client; not yet ruled
+  out. The live capture decides cloud-vs-local.
+
+**Conclusion:** the limiter is almost certainly **server-side at api.crealitycloud.\***;
+the client lacks backoff. We cannot change Creality's server. Fix must be client-side.
+
+### Fix options (what's needed to "just fix it")
+1. **Pace + retry-on-429** (respect Retry-After) between per-filament uploads. Needs either
+   slicer-side pacing or a local throttling shim/proxy in front of the cloud calls.
+2. **Batch** the uploads if the API has a bulk write (data model is list-shaped → likely).
+3. **Bypass the cloud**: write `userMaterial.json` / `material_database.json` directly
+   (format known; reconcile = replace-by-id) + trigger the printer to reload. Robust;
+   converges with the Spoolman idea. Open Q = the reload trigger (does box_wrapper/UI cache?).
+4. **Local mirror**: redirect `api.crealitycloud.*` (hosts/DNS on printer) to an unthrottled
+   local endpoint serving the same JSON. Aggressive but fully decouples from the cloud limit.
+
+### DECISIVE next step
+Capture the live 429 in context (read-only SSH authorized): which endpoint + direction
+(upload vs fetch), and whether the response carries `Retry-After` / resets over a window.
+That picks pacing(1) vs batch(2) vs bypass(3). Look in app-server / cloud-client logs and
+klippy.log during a real slicer sync; or packet-watch :443 to api.crealitycloud.*.
