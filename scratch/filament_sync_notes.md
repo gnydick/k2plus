@@ -283,3 +283,30 @@ file2-cdn/api.crealitycloud to a local mirror.
 
 NOTE: live pulls (userMaterial.json etc. contain account id + box SNs) stay LOCAL-only in
 gitignored scratch/_k2_* — do not commit raw.
+
+### 8b. Print-start does NOT update the library (hypothesis tested + disproven, 2026-06-05)
+Hypothesis (user): running a print extracts filament metadata from the gcode and updates the
+DB. Test: the sliced files carry OrcaSlicer metadata incl. `; filament_vendor = Foobar;…`
+(Foobar = a unique custom vendor tracer the user set). Printed `1.4mm wedge…PLA…gcode`
+(confirmed `grep -c Foobar`=1; vendor list `Foobar;Creality;Creality;Polymaker;…`, Foobar on
+slot 0 = active extruder). After print start:
+- `Foobar` = 0 in ALL of userMaterial.json / material_database.json / material_modify_info.json
+  / material_box_info.json / tn_data.json.
+- material_database.json + userMaterial.json mtimes UNCHANGED (no write).
+- print-start handler = `printinfo.cpp` (logs file name/photo/times only). `material_modify_info.json`
+  updated with EXISTING brands only (Polymaker×13, Generic×3) = it maps the job's slots to the
+  RFID-known loaded spools; it does NOT register the gcode's vendor strings.
+⇒ DISPROVEN. Neither send nor print updates the material library.
+
+### 8c. CONCLUSION — all three paths characterized
+| action | cloud? | 429? | updates material LIBRARY? |
+|---|---|---|---|
+| cloud preset auto-sync | yes (per-preset zip from file2-cdn) | YES (no backoff) | YES — the ONLY updater |
+| "send to printer" | no | no | no (print params + box-state query) |
+| run a print | no | no | no (maps slots to already-loaded RFID spools) |
+
+There is NO send-time or print-time backdoor to register a new vendor/material. The library is
+updated solely by the throttled cloud path. ⇒ Durable fix is unchanged and now unambiguous:
+write material_database.json + userMaterial.json locally (replace-by-id) and trigger reload,
+bypassing file2-cdn; or pace/cache the cloud downloads. Next: the reload trigger + the exact
+userMaterial.json schema (note: it had no top-level `brand` keys via grep — confirm its shape).
