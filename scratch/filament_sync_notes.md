@@ -231,3 +231,55 @@ Capture the live 429 in context (read-only SSH authorized): which endpoint + dir
 (upload vs fetch), and whether the response carries `Retry-After` / resets over a window.
 That picks pacing(1) vs batch(2) vs bypass(3). Look in app-server / cloud-client logs and
 klippy.log during a real slicer sync; or packet-watch :443 to api.crealitycloud.*.
+
+---
+
+## 8. LIVE evidence — sync mechanism confirmed on hardware (2026-06-05, k2plus 192.168.0.130)
+
+Read-only SSH (creds in gitignored scratch/_k2_pass). Live data on **/mnt/UDISK**
+(not /usr/data). Daemon logs: `/mnt/UDISK/creality/userdata/log/{app,web,master}-server.log`.
+Material library: `/mnt/UDISK/creality/userdata/box/{material_database.json (500 KB),
+usrMaterial/userMaterial.json (4 KB), material_modify_info.json, material_box_*.json}`.
+
+### The cloud sync path (app-server.log, 18:51 successful run)
+The printer pulls the user material **list** (each item: printerIntName, version, a
+`zipUrl: https://file2-cdn.creality.com/model/slice-profile/user/<userId>/<hash>`), compares
+`oldVer` vs `version`, and **downloads each changed preset's zip individually**
+(`userMaterial.hpp:81/82/89` per item → `:154 result size:N` → `:49 matList … file:…/
+userMaterial.json`; `deleteNoExsitMats` = replace-by-id). N changed presets = N CDN fetches.
+This per-zip loop, with **no backoff** (libcrealitycloud.so has 0 retry/429 handling), is the
+429 source. → THE BULK CLOUD AUTO-SYNC IS THE ONLY PATH THAT UPDATES THE LIBRARY, AND IT
+IS THE ONE THAT 429s.
+
+### Controlled experiment — "auto-sync user presets" OFF, then "just send"
+Baseline locked (app-server.log 13436, web-server.log 3379, DB 500740 B, userMaterial 4107 B).
+After send:
+- app-server.log +12 lines, **zero** material/cloud lines → **no cloud call, no 429.**
+- web-server.log +384 lines = box-state reporting only: `materialInfo.h:289/290` (temp/
+  humidity per box), `DataParser.cpp:34 procResp "boxsInfo"`, `materialInfo.h:705/579
+  "now get multicolor info"`, `ServerMessage.cpp:211 Manager Sync Print Save Para` ×8,
+  `multiColor.cpp:320 reqMaterialBoxsInfoProc`.
+- **material_database.json + userMaterial.json mtimes UNCHANGED.**
+⇒ "Send to printer" transfers PRINT PARAMS + queries loaded-slot state. It does **NOT**
+ingest material definitions and does **NOT** update the vendor library. Printing works
+(gcode carries temps); the library/vendor update does not happen. Cleanly separates the two.
+
+### CORRECTION to §3/§4 ("vendor is data-only, 0 code refs")
+That was a binary-scope artifact: `strings` on the three daemon ELFs missed "vendor"/"brand"
+because the material-JSON serializer lives in a **linked .so**, not statically in the ELF.
+The LIVE web-server output proves vendor/brand ARE first-class in the runtime model — each
+slot material carries `vendor`/`brand`, `type`, `name`, `rfid`, `minTemp/maxTemp`, `pressure`,
+`color` (e.g. "Polymaker"/"Generic"). So vendor IS represented in code; what's still true is
+there is no vendor-*scoped* sync op — updates ride the per-preset cloud path.
+
+### Fix direction (sharpened)
+The durable fix = **populate the local library files directly** (`userMaterial.json` +
+`material_database.json`; formats known, reconcile = replace-by-id) and trigger a reload,
+bypassing file2-cdn entirely → no per-zip 429, and vendor edits become trivial. Open Q
+(next): the **reload trigger** — does the printer re-read these files on demand, or only
+after the cloud sync writes them + signals (e.g. the `cfsUpdateTime` MQTT attr / a
+reqMaterialBoxsInfoProc)? Alternatives: pace/cache the cloud downloads; or DNS-redirect
+file2-cdn/api.crealitycloud to a local mirror.
+
+NOTE: live pulls (userMaterial.json etc. contain account id + box SNs) stay LOCAL-only in
+gitignored scratch/_k2_* — do not commit raw.
