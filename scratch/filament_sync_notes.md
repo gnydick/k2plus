@@ -1,0 +1,184 @@
+# filament-sync — host/daemon map (working notes)
+
+Subsystem: **slicer ↔ printer filament/material-definition sync** on the K2 Plus (F008).
+Goal (user, 2026-06-05): fix the sync so the slicer can push filament definitions and
+"update just what filament vendors there are in the printer."
+
+Status: RECON + readable/string-level host map. Compiled internals (daemons, box_wrapper)
+not yet decompiled. Evidence under `evidence/2026-06-05_filament_sync/`.
+
+> NOTE on layout: on this branch the unsquashed rootfs is at `rootfs/...`, NOT
+> `rootfs/extracted/...` as CLAUDE.md step 4 says. (CLAUDE.md is stale here.)
+
+---
+
+## 0. One-line architecture (evidenced)
+
+```
+Creality Print / OrcaSlicer  ──wss (libhv WebSocket, ModeCode RPC)──▶  web-server
+                                                                          │ protobuf-c IPC
+                                                                          ▼
+   material JSON files  ◀──reads/writes──  app-server / master-server  (DataManager/multiColor)
+   /creality/userdata/box/*.json                                          │
+   /etc/sysConfig/defData/material/*.json (defaults, read-only)           │ Klipper gcode
+                                                                          ▼
+                                       box.py → box_wrapper.cpython-39.so (Cython)
+                                                  reads material DB by id for temp/speed/type
+                                                                          │ RS485 (serial485)
+                                                                          ▼
+                                                              CFS0 MCU (box hardware)
+```
+
+The RS485/box-hardware leg (box_wrapper ↔ CFS0) is the **existing CFS RE target**
+(`re/cfs-rs485-protocol` branch). filament-sync is the **upstream definition/DB leg**:
+slicer → daemons → material DB → box_wrapper's *lookups*. Don't re-RE the RS485 wire.
+
+---
+
+## 1. The data model — material database (CONFIRMED, readable JSON)
+
+Evidence: `evidence/2026-06-05_filament_sync/material_db_schema.log`
+(generator `scratch/filament_sync_schema_probe.py`).
+
+Files: `rootfs/etc/sysConfig/defData/material/{material_database.json, F008_…, F012_…,
+F021_…, F025_…, GS-04_…, Z2_…}`. These are the **shipped defaults**. The runtime/user
+copy lives at `/creality/userdata/box/material_database.json` (NOT in the rootfs image;
+created on the printer — pull via SSH to inspect live).
+
+Envelope (an RPC *response* shape): `{ "code":0, "msg":"ok", "reqId":…, "result": { "list": [ … ] } }`
+
+Each list entry (all 5 keys present in every entry):
+- `printerIntName`  — `"F008"` for the K2 Plus DB (56 entries generic / 66 entries F008).
+- `engineVersion`   — slicer engine ver (e.g. "3.0.0").
+- `nozzleDiameter`  — e.g. ["0.4"].
+- `base`            — the **printer-UI summary** of the material (18 keys).
+- `kvParam`         — the **full OrcaSlicer/Bambu filament profile** (94 keys).
+
+`base` keys: `id, brand, name, meterialType(sic), colors, density, diameter,
+costPerMeter, weightPerMeter, rank, minTemp, maxTemp, isSoluble, isSupport,
+shrinkageRate, softeningTemp, dryingTemp, dryingTime`.
+Sample: `{"id":"01001","brand":"Creality","name":"Hyper PLA","meterialType":"PLA",
+"colors":["#ffffff"],"minTemp":190,"maxTemp":240,…}`
+
+`kvParam` = 94 keys, verbatim OrcaSlicer filament-profile keys: `filament_vendor,
+filament_type, filament_diameter, nozzle_temperature[_range_high/low/initial_layer],
+filament_max_volumetric_speed, filament_density, filament_cost, pressure_advance,
+inherits, compatible_printers, filament_start_gcode, …`. (The slicer profile is carried
+through almost verbatim — this is the OrcaSlicer fork's filament JSON.)
+
+### THE VENDOR LIST (crux of the user's goal)
+
+There is **no separate vendor registry**. "Filament vendors in the printer" = the distinct
+set of `base.brand` values (identical to `kvParam.filament_vendor`) over the material list:
+
+| DB | distinct vendors (count) |
+|----|---|
+| `material_database.json` (generic) | Generic×31, Creality×24, eSUN×1 |
+| `F008_material_database.json` (K2 Plus) | Generic×31, Creality×30, Polymaker×3, eSUN×2 |
+
+→ To add/remove a vendor you must add/remove material **entries** carrying that brand.
+There is no vendor-scoped API. (See §4 for why this is the bug.)
+
+---
+
+## 2. Host Klipper modules (CONFIRMED)
+
+- `rootfs/usr/share/klipper/klippy/extras/box.py` — **4-line shim**:
+  `from .box_wrapper import MultiColorMeterialBoxWrapper`. All logic is in the Cython
+  `box_wrapper.cpython-39.so` (1.9 MB, stripped ARM ELF — strings+Ghidra only).
+- `filament_rack.py` — same, shim over `filament_rack_wrapper.cpython-39.so` (non-CFS models).
+- Config: `rootfs/usr/share/klipper/config/F008/box.cfg` — `[serial_485 serial485]`
+  (`/dev/ttyS6` @460800), `[box] bus:serial485`, mechanical positions, `version:1`, and
+  the `BOX_*` macros (`BOX_LOAD_MATERIAL_WITH_MATERIAL`, `BOX_INFO_REFRESH` →
+  `BOX_SET_PRE_LOADING`/`BOX_GET_RFID`/`BOX_GET_REMAIN_LEN`).
+
+box_wrapper's material-DB consumers (evidence: `box_wrapper_material_strings.txt`):
+`BoxAction.get_material_target_temp`, `get_material_target_max_temp`,
+`get_material_max_extrusion_speed`, `get_material_type`, `is_material_available`,
+`material_volume_to_length`, `update_same_material_list`. → box_wrapper *reads* the DB by
+material id to drive per-slot temp/speed; it does **not** ingest slicer definitions.
+Full BOX_ gcode surface: `evidence/…/box_wrapper_gcode_cmds.txt` (≈70 commands).
+
+---
+
+## 3. The daemons (CONFIRMED via strings; internals = Ghidra TODO)
+
+`rootfs/usr/bin/{app-server (579K), master-server (1.9M), web-server (1.1M)}`, started by
+`/etc/init.d/app` (per recon). All three statically share the same material vocabulary
+(common DataManager lib). Source-path strings: `DataManager/multiColor/materialInfo.h`,
+`Server/WebSocket.cpp`.
+
+**Transport**: libhv (`hv::WebSocketChannel`, `hv::HttpContext`). web-server runs an HTTP +
+WebSocket(wss) server ("start wss websocket port"); RPC selector field = `ModeCode`;
+response envelope = `{code,msg,reqId,result}` (matches the DB JSON).
+Evidence: `evidence/…/web-server_material_strings.txt`, inline grep 2026-06-05.
+
+**IPC between daemons**: protobuf-c. Material messages (CONFIRMED, assertion strings
+`message->base.descriptor == &…__descriptor`, file `app-server_material_protobuf.txt`):
+`material_prefer`, `material_prefer_list`, `material_box`, `material_box_config`,
+`material_box_list`, `material_info`, `modify_material_info`, `refresh_rfid_material`,
+`load_quit_material`.
+
+**Material operations seen as strings** (web-server): `SyncMaterial start`,
+`ModifyMaterialInfo`, `RefreshRfidMaterial`, `LoadQuitMaterial`, `clearMaterialBox`,
+`loadMaterial`, `loadMultiColorMaterial`, `materialDetect`, `materialDelect`(sic),
+`currentMaterialId`, `materialType`, `materialColors`, `materialState`.
+→ The sync entry is **SyncMaterial**; per-item edit is **ModifyMaterialInfo**.
+
+**Runtime DB files** (`/creality/userdata/box/`, referenced by all 3 daemons):
+`material_database.json`, `usrMaterial.json` (user/custom materials), `material_modify_info.json`,
+`material_box_config.json`, `material_box_info.json`, `material_option.json`,
+`remain_material_data.json`, `local_mcolor_match`, `udisk_mcolor_match`.
+
+**vendor/brand**: 0 occurrences in any of the 3 daemons (`grep -ci vendor|brand` = 0).
+Strong negative result → vendor is a data-only concept, not a code entity.
+
+---
+
+## 4. Why "update just the vendors" is broken (HYPOTHESIS — needs Ghidra/runtime to confirm)
+
+Working hypothesis built from §1+§3:
+- The only sync primitives are whole-DB (`SyncMaterial`) and per-material
+  (`ModifyMaterialInfo`). There is no vendor-scoped op (vendor isn't an entity).
+- A vendor is "present" iff ≥1 material entry has that `base.brand`. So the UI vendor
+  picker is `distinct(brand)` over the DB.
+- Therefore the slicer cannot "send just the vendor list"; to change vendors it must push
+  material entries. If `SyncMaterial` **replaces** the DB (vs merges), pushing a partial
+  set would drop the others; if it **merges by id**, stale vendors can never be removed.
+  Which of replace/merge it does is the key unknown → decompile the web-server
+  `SyncMaterial` handler + app-server's `material_database.json` writer.
+
+UNKNOWNS (carry into TARGETS):
+1. SyncMaterial semantics: replace vs merge vs upsert-by-id; does it touch defData or only
+   userdata; does it dedupe by `id` or by `(brand,name)`.
+2. ModeCode → handler mapping (the actual integer/string codes the slicer sends).
+3. protobuf field layouts of material_prefer / modify_material_info (field names+tags).
+4. Which daemon process actually owns the file write (all 3 link the strings).
+5. Live `/creality/userdata/box/*.json` contents vs shipped defaults (SSH read).
+6. How box_wrapper resolves a slot's material id → DB lookup (key path).
+7. Cloud path: `crealitycloud_get_materials` / `…user_materials` (recon-claimed; verify).
+
+---
+
+## 5. Mainline / upstream reference (for the diff)
+
+No mainline Klipper analog (Klipper has no material DB). Closest upstream references:
+- **OrcaSlicer filament-profile JSON** — the `kvParam` keys are literally OrcaSlicer's;
+  the printer stores slicer profiles verbatim. (Authoritative schema source.)
+- **Moonraker** `database` + `spoolman` components — the open-source pattern for
+  filament/spool metadata; useful as the replacement target, not as a 1:1 match.
+- Creality's protobuf+libhv WebSocket daemon stack has no open-source equivalent; it's the
+  proprietary delta.
+
+---
+
+## 6. Next actions (ordered)
+
+1. SSH-pull (read-only, authorized) live `/creality/userdata/box/*.json` to see real
+   user-synced state vs defaults. → `scratch/catfetch.py`.
+2. Ghidra (web-server): decompile the WebSocket `ModeCode` dispatch; isolate the
+   `SyncMaterial` + `ModifyMaterialInfo` handlers. Recover replace-vs-merge semantics.
+3. Ghidra (app-server): the `material_database.json` read/write path; confirm owner +
+   merge logic + whether vendor de-dup happens anywhere.
+4. Recover protobuf field layouts for `material_prefer` / `modify_material_info`.
+5. Write deliverable + the TARGETS stop-conditions; extend the course book.

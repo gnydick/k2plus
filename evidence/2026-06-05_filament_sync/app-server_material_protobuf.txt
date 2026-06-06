@@ -1,0 +1,9 @@
+message->base.descriptor == &load_quit_material__descriptor
+message->base.descriptor == &material_box__descriptor
+message->base.descriptor == &material_box_config__descriptor
+message->base.descriptor == &material_box_list__descriptor
+message->base.descriptor == &material_info__descriptor
+message->base.descriptor == &material_prefer__descriptor
+message->base.descriptor == &material_prefer_list__descriptor
+message->base.descriptor == &modify_material_info__descriptor
+message->base.descriptor == &refresh_rfid_material__descriptor

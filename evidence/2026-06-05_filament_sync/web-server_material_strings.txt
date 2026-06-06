@@ -1,0 +1,110 @@
+DataManager/multiColor/materialInfo.h:140
+DataManager/multiColor/materialInfo.h:289
+DataManager/multiColor/materialInfo.h:290
+DataManager/multiColor/materialInfo.h:554
+DataManager/multiColor/materialInfo.h:579
+DataManager/multiColor/materialInfo.h:705
+LoadQuitMaterial
+Material
+MaterialBoxConfig
+MaterialBoxList
+MaterialPrefer
+MaterialPreferList
+ModifyMaterialInfo
+RefreshRfidMaterial
+SyncMaterial start
+clearMaterialBox
+currentMaterialId
+defData/material
+feedProc isFeed:%d,boxid:%d,materialId:%d
+loadMaterial
+loadMultiColorMaterial
+load_quit_material__free_unpacked
+load_quit_material__get_packed_size
+load_quit_material__pack
+load_quit_material__pack_to_buffer
+material
+materialBoxConfig
+materialBoxs
+materialColors
+materialDelect
+materialDetect
+materialDetector1
+materialId
+materialPre
+materialState
+materialState:%s
+materialStatus
+materialType
+material_box__free_unpacked
+material_box__get_packed_size
+material_box__pack
+material_box__pack_to_buffer
+material_box_config.json
+material_box_config__free_unpacked
+material_box_config__get_packed_size
+material_box_config__pack
+material_box_config__pack_to_buffer
+material_box_info.json
+material_box_list__free_unpacked
+material_box_list__get_packed_size
+material_box_list__pack
+material_box_list__pack_to_buffer
+material_database.json
+material_info__free_unpacked
+material_info__get_packed_size
+material_info__pack
+material_info__pack_to_buffer
+material_modify_info.json
+material_option.json
+material_prefer__free_unpacked
+material_prefer__get_packed_size
+material_prefer__pack
+material_prefer__pack_to_buffer
+material_prefer_list__free_unpacked
+material_prefer_list__get_packed_size
+material_prefer_list__pack
+material_prefer_list__pack_to_buffer
+materiala
+materials
+message->base.descriptor == &load_quit_material__descriptor
+message->base.descriptor == &material_box__descriptor
+message->base.descriptor == &material_box_config__descriptor
+message->base.descriptor == &material_box_list__descriptor
+message->base.descriptor == &material_info__descriptor
+message->base.descriptor == &material_prefer__descriptor
+message->base.descriptor == &material_prefer_list__descriptor
+message->base.descriptor == &modify_material_info__descriptor
+message->base.descriptor == &refresh_rfid_material__descriptor
+modifyMaterial
+modify_material_info__free_unpacked
+modify_material_info__get_packed_size
+modify_material_info__pack
+modify_material_info__pack_to_buffer
+property id: ReqMaterials, value: %d
+property id: materialDetect, value: %d
+property id: reqMaterialBoxsInfoProc, value: %d
+quitMaterial
+quitMultiColorMaterial
+rackMaterial
+refresh rfid material result
+refreshBoxProc, materialId: %d
+refreshMaterial
+refresh_rfid_material__free_unpacked
+refresh_rfid_material__get_packed_size
+refresh_rfid_material__pack
+refresh_rfid_material__pack_to_buffer
+remain_material_data.json
+reqMaterials
+retMaterials
+retryMaterialBox
+same_material
+send materials = %s
+sync modify material info
+totalUsageMaterial
+total_material
+usageMaterial
+usagematerial
+usedMaterialLength
+usrMaterial
+usrMaterial.json
