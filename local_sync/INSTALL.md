@@ -61,6 +61,16 @@ You can also register a full slicer preset: upload its JSON to the printer's
 Moonraker `config` root as `register_material_stage.json`, then send bare
 `REGISTER_MATERIAL`.
 
+## Remove a single material
+To delete a material you registered (without uninstalling the whole mod):
+```bash
+python unregister_material.py --printer-ip 192.168.0.130 --name "SUNLU PETG @Creality K2 Plus 0.4 nozzle"
+python unregister_material.py --printer-ip 192.168.0.130 --brand Foobar          # all rows of a brand
+python unregister_material.py --printer-ip 192.168.0.130 --brand Foobar --dry-run # preview only
+```
+Non-destructive to everything else; backs up both catalog files first and refreshes
+the dropdown cache. Reopen the material screen afterward.
+
 ## Update
 Re-run the same install command (Option A or B). A restart is only needed when the
 macro itself changes (the installer tells you).
