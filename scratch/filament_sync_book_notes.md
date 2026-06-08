@@ -495,6 +495,16 @@ unrelated to this change.
   (`build_package.sh` → `dist/k2plus-filament-sync-<ver>.tar.gz`). install.sh gained `uninstall` +
   versioning; re-run = update (the OTA re-apply path). End-user guide `local_sync/INSTALL.md`. `dist/`
   gitignored. Offline test still 21/21.
+- **FULL PARAM SURFACE (v1.1.0, 2026-06-07):** params mode now exposes the complete meaningful filament
+  field set, not just MIN/MAXTEMP (user feedback: thoroughness = default, see memory `thoroughness_default`).
+  `register_material.py` gained `KV_PARAM_MAP`/`BASE_PARAM_MAP` + `collect_params()` + a generic
+  `--set KEY=VALUE`; the macro now **forwards every gcode param generically** (a `--set k=v` loop) so adding
+  a field never needs a macro edit. Surface: identity (VENDOR/TYPE/NAME/ID/NOZZLE), temps (MIN/MAX,
+  NOZZLETEMP[1], BEDTEMP[1], COOL/ENG/TEXTUREDPLATETEMP[1], CHAMBERTEMP, SOFTENINGTEMP), physical
+  (DENSITY/DIAMETER/COST/SHRINK/FLOW/MAXSPEED), flags (SOLUBLE/SUPPORT), base-only (DRYTEMP/DRYTIME/RANK/
+  WEIGHTPERMETER). dryingTemp/Time no longer hardcoded 0. COLOR not gcode-settable (`#`=comment). Staged-file
+  still carries the entire kvParam. Offline test 31/31. INSTALL.md + tarball updated. Re-deploy + a SCREEN
+  restart needed (macro changed).
 - NEXT: (3) CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); publish to a dedicated
   public repo + GitHub Release (decision pending — outward-facing); optional: remove the `Foobar Test
   PLA`/`SUNLU PETG` tracer rows from the printer (or keep as proof).

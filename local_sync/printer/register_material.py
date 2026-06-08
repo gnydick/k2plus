@@ -52,6 +52,58 @@ ENGINE_VERSION = "3.0.0"
 PRINTER_INT_NAME = "F008"
 DEFAULT_NOZZLE = "0.4"
 
+# ---- the full param surface ------------------------------------------------ #
+# Params mode (one-line gcode / CLI) exposes the COMPLETE set of meaningful
+# filament fields, consistent with staged-file mode (which carries the entire
+# slicer kvParam). Canonical names are UPPERCASE (as sent over gcode).
+#
+# KV_PARAM_MAP: canonical name -> slicer kvParam field. Stored as strings;
+# build_base() promotes the relevant ones into base{}.
+KV_PARAM_MAP = {
+    "COLOR": "default_filament_colour",     # note: NOT settable over gcode ('#' = comment)
+    # --- temperatures ---
+    "MINTEMP": "nozzle_temperature_range_low",
+    "MAXTEMP": "nozzle_temperature_range_high",
+    "NOZZLETEMP": "nozzle_temperature",
+    "NOZZLETEMP1": "nozzle_temperature_initial_layer",
+    "BEDTEMP": "hot_plate_temp",
+    "BEDTEMP1": "hot_plate_temp_initial_layer",
+    "COOLPLATETEMP": "cool_plate_temp",
+    "COOLPLATETEMP1": "cool_plate_temp_initial_layer",
+    "ENGPLATETEMP": "eng_plate_temp",
+    "ENGPLATETEMP1": "eng_plate_temp_initial_layer",
+    "TEXTUREDPLATETEMP": "textured_plate_temp",
+    "TEXTUREDPLATETEMP1": "textured_plate_temp_initial_layer",
+    "CHAMBERTEMP": "chamber_temperature",
+    "SOFTENINGTEMP": "temperature_vitrification",
+    # --- physical / print ---
+    "DENSITY": "filament_density",
+    "DIAMETER": "filament_diameter",
+    "COST": "filament_cost",
+    "SHRINK": "filament_shrink",
+    "FLOW": "filament_flow_ratio",
+    "MAXSPEED": "filament_max_volumetric_speed",
+    # --- flags ---
+    "SOLUBLE": "filament_soluble",
+    "SUPPORT": "filament_is_support",
+}
+# BASE_PARAM_MAP: canonical name -> base{} field, for fields with NO slicer
+# kvParam equivalent. Values coerced to int.
+BASE_PARAM_MAP = {
+    "DRYTEMP": "dryingTemp",
+    "DRYTIME": "dryingTime",
+    "RANK": "rank",
+    "WEIGHTPERMETER": "weightPerMeter",
+}
+# Identity params handled specially (base.brand/name/type/id + nozzleDiameter).
+IDENTITY_PARAMS = ("VENDOR", "TYPE", "NAME", "ID", "NOZZLE")
+# Convenience argparse flags -> canonical param name (so --vendor == --set VENDOR=).
+FLAG_ALIASES = {
+    "vendor": "VENDOR", "ftype": "TYPE", "name": "NAME", "fid": "ID",
+    "nozzle": "NOZZLE", "mintemp": "MINTEMP", "maxtemp": "MAXTEMP",
+    "density": "DENSITY", "diameter": "DIAMETER", "color": "COLOR",
+}
+
 
 def log(msg):
     sys.stderr.write("[register_material] " + msg + "\n")
@@ -115,7 +167,8 @@ def build_kvparam(profile):
     The slicer sends a fully-resolved preset, so this yields a complete kvParam.
     Non-kv structural keys are skipped."""
     skip = {"filament_notes", "type", "from", "instantiation", "setting_id",
-            "filament_id", "version", "is_custom_defined", "filament_settings_id"}
+            "filament_id", "version", "is_custom_defined", "filament_settings_id",
+            "__base__", "nozzle_diameter"}
     kv = {}
     for k, v in profile.items():
         if k in skip:
@@ -162,6 +215,9 @@ def build_base(profile, kv, vendor, ftype, name, fid):
         "dryingTemp": 0,
         "dryingTime": 0,
     }
+    # base-direct overrides (params with no slicer-kvParam equivalent), all ints
+    for bfield, val in (profile.get("__base__") or {}).items():
+        base[bfield] = _to_int(val)
     return base
 
 
@@ -206,29 +262,53 @@ def upsert(db, entry):
     return "add"
 
 
-def synth_profile(args):
-    """Build a minimal slicer-style profile from params-mode CLI args, for
-    single-line `REGISTER_MATERIAL VENDOR=.. TYPE=..` gcode registration. Klipper
-    gcode params cannot contain spaces, so vendor/type arrive as space-free tokens
-    and the (spaced) display name is auto-built here rather than passed via gcode."""
-    vendor = args.vendor
-    ftype = args.ftype or "PLA"
-    nozzle = args.nozzle or DEFAULT_NOZZLE
-    name = args.name or ("%s %s @Creality K2 Plus %s nozzle" % (vendor, ftype, nozzle))
+def collect_params(args):
+    """Merge convenience flags and repeatable `--set KEY=VALUE` into one dict of
+    canonical UPPERCASE params. (The gcode macro forwards every gcode param as
+    `--set KEY=VALUE`, so params mode covers the full surface, not a subset.)"""
+    P = {}
+    for attr, canon in FLAG_ALIASES.items():
+        v = getattr(args, attr, None)
+        if v is not None:
+            P[canon] = v
+    for pair in (args.setp or []):
+        if "=" in pair:
+            k, v = pair.split("=", 1)
+            P[k.strip().upper()] = v
+    return P
+
+
+def synth_profile(P):
+    """Build a slicer-style profile from a canonical params dict P, for params-mode
+    (one-line gcode / CLI) registration. Identity comes from VENDOR/TYPE/NAME/NOZZLE;
+    every KV_PARAM_MAP entry -> its kvParam field; every BASE_PARAM_MAP entry ->
+    a base{} override; ID -> the notes blob. Klipper gcode params can't contain
+    spaces, so the (spaced) display name is auto-built here unless NAME is given."""
+    vendor = P["VENDOR"]
+    ftype = P.get("TYPE") or "PLA"
+    nozzle = P.get("NOZZLE") or DEFAULT_NOZZLE
+    name = P.get("NAME") or ("%s %s @Creality K2 Plus %s nozzle" % (vendor, ftype, nozzle))
     prof = {
         "name": name,
         "filament_vendor": [vendor],
         "filament_type": [ftype],
         "nozzle_diameter": [nozzle],
-        "nozzle_temperature_range_low": [args.mintemp or "190"],
-        "nozzle_temperature_range_high": [args.maxtemp or "240"],
-        "filament_density": [args.density or "1.24"],
-        "filament_diameter": [args.diameter or "1.75"],
-        "default_filament_colour": [args.color or "#FFFFFF"],
     }
-    if args.fid:
+    for canon, kvfield in KV_PARAM_MAP.items():
+        if canon in P:
+            prof[kvfield] = [P[canon]]
+    # sensible defaults so base{} is well-formed even from a bare VENDOR/TYPE
+    prof.setdefault("nozzle_temperature_range_low", ["190"])
+    prof.setdefault("nozzle_temperature_range_high", ["240"])
+    prof.setdefault("filament_density", ["1.24"])
+    prof.setdefault("filament_diameter", ["1.75"])
+    prof.setdefault("default_filament_colour", ["#FFFFFF"])
+    base_over = {b: P[c] for c, b in BASE_PARAM_MAP.items() if c in P}
+    if base_over:
+        prof["__base__"] = base_over
+    if P.get("ID"):
         prof["filament_notes"] = [json.dumps(
-            {"id": args.fid, "vendor": vendor, "type": ftype, "name": name})]
+            {"id": P["ID"], "vendor": vendor, "type": ftype, "name": name})]
     return prof
 
 
@@ -289,18 +369,26 @@ def main(argv=None):
                     help="delete material_option.json instead of regenerating "
                          "(display-server rebuilds it on next screen open)")
     ap.add_argument("--dry-run", action="store_true")
-    # params mode (single-line gcode registration; used when --profile is absent)
-    ap.add_argument("--vendor", help="params mode: filament vendor/brand (no spaces)")
+    # params mode (single-line gcode / CLI; used when --profile is absent)
+    ap.add_argument("--vendor", help="params mode: filament vendor/brand, no spaces [required]")
     ap.add_argument("--type", dest="ftype", help="params mode: material type (default PLA)")
     ap.add_argument("--name", help="params mode: display name (default "
                     "'<vendor> <type> @Creality K2 Plus <nozzle> nozzle')")
     ap.add_argument("--id", dest="fid", help="params mode: explicit base.id (else auto U####)")
+    ap.add_argument("--nozzle", help="params mode: nozzle diameter (default 0.4)")
+    # convenience aliases (each is also settable via --set)
     ap.add_argument("--mintemp")
     ap.add_argument("--maxtemp")
     ap.add_argument("--density")
     ap.add_argument("--diameter")
-    ap.add_argument("--nozzle")
     ap.add_argument("--color")
+    # the FULL surface: any field as --set KEY=VALUE (repeatable). Canonical names
+    # live in KV_PARAM_MAP / BASE_PARAM_MAP -- e.g. NOZZLETEMP, NOZZLETEMP1, BEDTEMP,
+    # CHAMBERTEMP, SOFTENINGTEMP, FLOW, MAXSPEED, SHRINK, COST, SOLUBLE, SUPPORT,
+    # DRYTEMP, DRYTIME, RANK. The gcode macro forwards every param this way.
+    ap.add_argument("--set", dest="setp", action="append", default=[],
+                    metavar="KEY=VALUE",
+                    help="params mode: set any field as KEY=VALUE (repeatable)")
     args = ap.parse_args(argv)
 
     db_path = args.db or os.path.join(args.box_dir, "material_database.json")
@@ -309,10 +397,12 @@ def main(argv=None):
 
     if args.profile:
         profile = load_json(args.profile)
-    elif args.vendor:
-        profile = synth_profile(args)
     else:
-        ap.error("provide --profile (staged JSON) or --vendor (params mode)")
+        params = collect_params(args)
+        if "VENDOR" not in params:
+            ap.error("provide --profile (staged JSON), or --vendor / --set VENDOR=.. "
+                     "(params mode)")
+        profile = synth_profile(params)
     notes = parse_notes(profile)
     vendor, ftype, name, fid = derive_identity(profile, notes)
     kv = build_kvparam(profile)

@@ -150,6 +150,42 @@ def main():
         check(opt3.get("SUNLU", {}).get("PETG", "") == auto_name,
               "option cache SUNLU->PETG == auto-name")
 
+        print("\n# run 4 (full param surface: --set temps/physical/flags/base-only)")
+        cmd = [sys.executable, HELPER, "--db", db_path, "--option", opt_path,
+               "--usrmaterial-dir", usr_dir, "--no-backup",
+               "--vendor", "Hatchbox", "--type", "ABS", "--id", "77001",
+               "--mintemp", "240", "--maxtemp", "270",
+               "--set", "NOZZLETEMP=255", "--set", "NOZZLETEMP1=260",
+               "--set", "BEDTEMP=100", "--set", "CHAMBERTEMP=50",
+               "--set", "FLOW=0.92", "--set", "MAXSPEED=16",
+               "--set", "SHRINK=2", "--set", "COST=25", "--set", "SOFTENINGTEMP=105",
+               "--set", "DRYTEMP=70", "--set", "DRYTIME=240"]
+        r = subprocess.run(cmd, capture_output=True, text=True)
+        if r.returncode != 0:
+            print("HELPER STDERR:\n" + r.stderr)
+            raise SystemExit("full-params helper failed (rc=%d)" % r.returncode)
+        db4 = json.load(open(db_path, encoding="utf-8"))
+        hb = next((e for e in db4["result"]["list"] if e["base"]["brand"] == "Hatchbox"), None)
+        check(hb is not None, "Hatchbox row created")
+        kv = hb["kvParam"] if hb else {}
+        b = hb["base"] if hb else {}
+        check(kv.get("nozzle_temperature") == "255"
+              and kv.get("nozzle_temperature_initial_layer") == "260",
+              "NOZZLETEMP / NOZZLETEMP1 -> kvParam")
+        check(kv.get("hot_plate_temp") == "100", "BEDTEMP -> hot_plate_temp")
+        check(kv.get("chamber_temperature") == "50", "CHAMBERTEMP -> chamber_temperature")
+        check(kv.get("filament_flow_ratio") == "0.92"
+              and kv.get("filament_max_volumetric_speed") == "16", "FLOW / MAXSPEED -> kvParam")
+        check(b.get("minTemp") == 240 and b.get("maxTemp") == 270, "MIN/MAXTEMP -> base")
+        check(b.get("softeningTemp") == 105 and b.get("shrinkageRate") == 2
+              and b.get("costPerMeter") == 25, "SOFTENINGTEMP/SHRINK/COST -> base")
+        check(b.get("dryingTemp") == 70 and b.get("dryingTime") == 240,
+              "DRYTEMP/DRYTIME -> base (base-only params)")
+        check(b.get("id") == "77001", "explicit ID honored (no collision)")
+        check(b.get("meterialType") == "ABS", "TYPE -> base.meterialType")
+        check("hot_plate_temp" in kv and "nozzle_diameter" not in kv,
+              "kvParam clean (nozzle_diameter excluded, __base__ excluded)")
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:

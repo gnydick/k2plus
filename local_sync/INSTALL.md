@@ -52,10 +52,23 @@ From any gcode console (the printer, Fluidd/Mainsail, or your slicer's device co
 ```
 REGISTER_MATERIAL VENDOR=SUNLU TYPE=PETG MINTEMP=230 MAXTEMP=250
 ```
-Optional: `DENSITY= DIAMETER= NOZZLE= ID= NAME=`. Values can't contain spaces
-(Klipper limitation) — the display name is auto-built as
-`"<VENDOR> <TYPE> @Creality K2 Plus <NOZZLE> nozzle"`. Reopen the material screen
-and your vendor appears in the dropdown.
+**`VENDOR` is the only required field; everything else is optional.** The full set:
+
+| group | params |
+|-------|--------|
+| identity | `VENDOR` `TYPE` `NAME` `ID` `NOZZLE` |
+| temps | `MINTEMP` `MAXTEMP` `NOZZLETEMP` `NOZZLETEMP1` `BEDTEMP` `BEDTEMP1` `COOLPLATETEMP[1]` `ENGPLATETEMP[1]` `TEXTUREDPLATETEMP[1]` `CHAMBERTEMP` `SOFTENINGTEMP` |
+| physical | `DENSITY` `DIAMETER` `COST` `SHRINK` `FLOW` `MAXSPEED` |
+| flags | `SOLUBLE` `SUPPORT` |
+| drying / misc | `DRYTEMP` `DRYTIME` `RANK` |
+
+Values can't contain spaces (Klipper limitation) — the display name is auto-built as
+`"<VENDOR> <TYPE> @Creality K2 Plus <NOZZLE> nozzle"` unless you pass `NAME=`. `COLOR`
+isn't available over gcode (`#` starts a comment) — use staged-file mode for a colour.
+Reopen the material screen and your vendor appears in the dropdown.
+
+> **Staged-file mode carries the *entire* slicer profile** (every temperature, plate
+> setting, retraction, etc.) — params mode above is the curated single-line set.
 
 You can also register a full slicer preset: upload its JSON to the printer's
 Moonraker `config` root as `register_material_stage.json`, then send bare
