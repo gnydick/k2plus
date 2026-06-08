@@ -332,6 +332,33 @@ def regen_options(db):
     return options
 
 
+def list_materials(db):
+    """Read op: a compact list of every catalog material (for QUERY / REST GET)."""
+    out = []
+    for e in db["result"]["list"]:
+        b = e.get("base", {})
+        out.append({"brand": b.get("brand"), "meterialType": b.get("meterialType"),
+                    "name": b.get("name"), "id": b.get("id")})
+    return out
+
+
+def remove_rows(db, names, brands, ids):
+    """Delete op: drop rows whose base.name is in `names`, base.brand in `brands`,
+    or base.id in `ids`. (id/brand are space-free, so they work over gcode; name
+    works over CLI/REST.) Non-destructive to everything else. Returns removed names."""
+    lst = db["result"]["list"]
+
+    def hit(e):
+        b = e.get("base", {})
+        return (b.get("name") in names or b.get("brand") in brands
+                or b.get("id") in ids)
+
+    removed = [e["base"]["name"] for e in lst if hit(e)]
+    db["result"]["list"] = [e for e in lst if not hit(e)]
+    db["result"]["count"] = len(db["result"]["list"])
+    return removed
+
+
 # --------------------------------------------------------------------------- #
 # io
 # --------------------------------------------------------------------------- #
@@ -369,6 +396,11 @@ def main(argv=None):
                     help="delete material_option.json instead of regenerating "
                          "(display-server rebuilds it on next screen open)")
     ap.add_argument("--dry-run", action="store_true")
+    # ops (default = register/upsert)
+    ap.add_argument("--remove", action="store_true",
+                    help="DELETE op: remove rows matching NAME=.. and/or BRAND=..")
+    ap.add_argument("--list", dest="list_op", action="store_true",
+                    help="READ op: print all materials as JSON and exit (no write)")
     # params mode (single-line gcode / CLI; used when --profile is absent)
     ap.add_argument("--vendor", help="params mode: filament vendor/brand, no spaces [required]")
     ap.add_argument("--type", dest="ftype", help="params mode: material type (default PLA)")
@@ -395,6 +427,36 @@ def main(argv=None):
     opt_path = args.option or os.path.join(args.box_dir, "material_option.json")
     usr_dir = args.usrmaterial_dir or os.path.join(args.box_dir, "usrMaterial")
 
+    # ---- READ op: list -------------------------------------------------------
+    if args.list_op:
+        db = load_json(db_path)
+        print(json.dumps({"count": db["result"].get("count"),
+                          "materials": list_materials(db)}, ensure_ascii=False))
+        return 0
+
+    # ---- DELETE op: remove ---------------------------------------------------
+    if args.remove:
+        P = collect_params(args)
+        names = {P["NAME"]} if P.get("NAME") else set()
+        brands = {P["BRAND"]} if P.get("BRAND") else set()
+        ids = {P["ID"]} if P.get("ID") else set()
+        if not (names or brands or ids):
+            ap.error("--remove needs NAME=.. and/or BRAND=.. and/or ID=..")
+        db = load_json(db_path)
+        removed = remove_rows(db, names, brands, ids)
+        log("remove: %r -> %d entries" % (removed, db["result"]["count"]))
+        if not args.dry_run and removed:
+            write_atomic(db_path, db, backup=not args.no_backup)
+            if args.no_option_regen:
+                if os.path.exists(opt_path):
+                    os.remove(opt_path)
+            else:
+                write_atomic(opt_path, regen_options(db), backup=not args.no_backup)
+        print(json.dumps({"action": "remove", "removed": removed,
+                          "count": db["result"]["count"]}, ensure_ascii=False))
+        return 0
+
+    # ---- CREATE/UPDATE op: register -----------------------------------------
     if args.profile:
         profile = load_json(args.profile)
     else:

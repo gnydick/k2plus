@@ -505,6 +505,19 @@ unrelated to this change.
   WEIGHTPERMETER). dryingTemp/Time no longer hardcoded 0. COLOR not gcode-settable (`#`=comment). Staged-file
   still carries the entire kvParam. Offline test 31/31. INSTALL.md + tarball updated. Re-deploy + a SCREEN
   restart needed (macro changed).
-- NEXT: (3) CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); publish to a dedicated
-  public repo + GitHub Release (decision pending — outward-facing); optional: remove the `Foobar Test
-  PLA`/`SUNLU PETG` tracer rows from the printer (or keep as proof).
+- **COMPLETE-SYMMETRY CRUD — Stage 1 (gcode), v1.2.0, LIVE-VALIDATED (2026-06-07):** user wants full
+  symmetry across all interfaces we expose (gcode + Moonraker REST). `register_material.py` gained
+  `--remove` (match by NAME/BRAND/**ID** — id/brand are space-free so they work over gcode; name needs
+  CLI/REST) and `--list` (READ → JSON). Macros added: `UNREGISTER_MATERIAL` + `QUERY_MATERIALS` (macro
+  forwards all params generically). Matrix: REGISTER/UNREGISTER/QUERY = create/delete/read. Live (Moonraker
+  `firmware_restart`, user-authorized): CREATE `TestCo` id TC999 → DB 56→57; DELETE `ID=TC999` → 57→56;
+  CREATE/DELETE PASS. Offline test ~43/43 (added list + remove-by-id/brand + idempotency). Note: the
+  Moonraker firmware-restart came back clean this time (vs the earlier `/printer/restart` UI crash).
+- **NEXT — Stage 2 (Moonraker REST):** add `GET/POST/DELETE /server/material` via a custom component.
+  Moonraker DOES support DELETE; custom components register methods via `register_endpoint(...,
+  request_methods=[...])` and read `WebRequest.action`. Components dir = `/usr/share/moonraker/components/`
+  (drop `material_api.py` + add `[material_api]` to `/usr/share/moonraker/moonraker.conf`, overlay-rw).
+  Needs a **MOONRAKER restart** (NOT klippy) — `[machine] provider:none` so `/machine/services` is out;
+  must find the init mechanism (probe). Component shells to `register_material.py` (register/remove/list).
+- ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); publish to a dedicated
+  public repo + GitHub Release (decision pending — outward-facing); optional: remove tracer rows.

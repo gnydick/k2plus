@@ -70,6 +70,16 @@ Reopen the material screen and your vendor appears in the dropdown.
 > **Staged-file mode carries the *entire* slicer profile** (every temperature, plate
 > setting, retraction, etc.) — params mode above is the curated single-line set.
 
+### Delete or list from gcode
+```
+UNREGISTER_MATERIAL ID=U0001        # delete by id (space-free)
+UNREGISTER_MATERIAL BRAND=Foobar    # delete every row of a brand
+QUERY_MATERIALS                     # print the catalog to the console
+```
+`ID`/`BRAND` are space-free so they work over gcode; to delete by a (spaced) name use
+the PC tool below or the REST API. So the gcode interface is fully symmetric:
+`REGISTER_MATERIAL` / `UNREGISTER_MATERIAL` / `QUERY_MATERIALS` = create / delete / read.
+
 You can also register a full slicer preset: upload its JSON to the printer's
 Moonraker `config` root as `register_material_stage.json`, then send bare
 `REGISTER_MATERIAL`.

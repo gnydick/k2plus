@@ -186,6 +186,43 @@ def main():
         check("hot_plate_temp" in kv and "nozzle_diameter" not in kv,
               "kvParam clean (nozzle_diameter excluded, __base__ excluded)")
 
+        base_cmd = [sys.executable, HELPER, "--db", db_path, "--option", opt_path,
+                    "--usrmaterial-dir", usr_dir, "--no-backup"]
+
+        print("\n# run 5 (READ op: --list)")
+        r = subprocess.run(base_cmd[:-1] + ["--list"], capture_output=True, text=True)
+        lst_out = json.loads(r.stdout.strip().splitlines()[-1])
+        db5 = json.load(open(db_path, encoding="utf-8"))
+        check(r.returncode == 0, "--list rc == 0")
+        check(lst_out["count"] == len(db5["result"]["list"]), "--list count matches DB")
+        check(any(m["brand"] == "Hatchbox" for m in lst_out["materials"]), "--list includes Hatchbox")
+        check(any(m["name"] == FIXTURE_PROFILE["name"] for m in lst_out["materials"]),
+              "--list includes the Foobar row")
+
+        print("\n# run 6 (DELETE op: --remove by ID)")
+        before6 = len(db5["result"]["list"])
+        r = subprocess.run(base_cmd + ["--remove", "--set", "ID=77001"], capture_output=True, text=True)
+        rem6 = json.loads(r.stdout.strip().splitlines()[-1])
+        db6 = json.load(open(db_path, encoding="utf-8"))
+        opt6 = json.load(open(opt_path, encoding="utf-8"))
+        check(rem6["action"] == "remove", "remove action == remove")
+        check(any("Hatchbox" in n for n in rem6["removed"]), "removed the Hatchbox row by ID")
+        check(len(db6["result"]["list"]) == before6 - 1, "DELETE-by-ID dropped exactly 1")
+        check(not any(e["base"]["brand"] == "Hatchbox" for e in db6["result"]["list"]),
+              "Hatchbox gone from DB")
+        check("Hatchbox" not in opt6, "Hatchbox gone from option cache")
+
+        print("\n# run 7 (DELETE op: --remove by BRAND + idempotency)")
+        r = subprocess.run(base_cmd + ["--remove", "--set", "BRAND=SUNLU"], capture_output=True, text=True)
+        db7 = json.load(open(db_path, encoding="utf-8"))
+        check(not any(e["base"]["brand"] == "SUNLU" for e in db7["result"]["list"]),
+              "SUNLU brand removed")
+        r2 = subprocess.run(base_cmd + ["--remove", "--set", "BRAND=SUNLU"], capture_output=True, text=True)
+        rem7b = json.loads(r2.stdout.strip().splitlines()[-1])
+        check(rem7b["removed"] == [], "second remove finds nothing (idempotent)")
+        check(any(e["base"]["brand"] == "Creality" for e in db7["result"]["list"]),
+              "official rows intact after deletes")
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:
