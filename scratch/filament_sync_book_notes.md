@@ -524,5 +524,33 @@ unrelated to this change.
   →57, GET listed, DELETE id=RC1 →56, gone. PASS. Folded into install.sh/deploy.py/build_package.sh
   (Moonraker restarted ONLY when the component/conf changed, via md5sum check) + INSTALL.md REST section.
   **Symmetry COMPLETE:** gcode (REGISTER/UNREGISTER/QUERY) ⇄ REST (POST/DELETE/GET), one engine.
-- ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); publish to a dedicated
-  public repo + GitHub Release (decision pending — outward-facing); optional: remove tracer rows.
+- **STANDALONE REPO + STOCK RESTORE + INTEGRITY (2026-06-07):**
+  - **Distribution repo created:** `gnydick/k2plus-local-filament-sync` (PRIVATE, default branch **main**),
+    copied from `local_sync/` with the k2plus-workspace paths fixed and the SSH password **scrubbed**
+    (deploy.py/unregister now REQUIRE `--password`/`SSHPASS`, no `creality_2024` default). GPL-3.0. Built
+    at `I:\ideaprojects\k2plus-local-filament-sync`. The in-git `local_sync/` remains the RE-workspace copy.
+  - **"Missing filaments" root cause (NOT us):** all Polymaker PLA (7), eSUN (18), and ~half the catalog
+    vanished in a **reseed at Jun-7 18:17** (104→56) — confirmed: earliest on-printer backup carries
+    mtime 18:17, and `_live_db_preinstall.json` (pulled BEFORE any of our DB writes) already had 0
+    Polymaker PLA. A cloud/factory event on the user's end, not the tooling.
+  - **Stock restore from rootfs:** the K2 Plus (model **F008**) stock catalog =
+    `rootfs/etc/sysConfig/defData/material/F008_material_database.json` (66 entries, HAS Polymaker PLA:
+    Panchroma PLA Satin/Matte, PolySonic PLA Pro + eSUN 2). The generic `material_database.json` (56, no
+    Polymaker) is a stripped fallback — don't use it. `scratch/_restore_stock.py` backs up the live DB+option
+    then pushes F008 + regenerates the option cache → Polymaker PLA restored. (Jun-6 `_verify_db.json`=104
+    has the user's FULLER catalog: 7 Polymaker PLA + eSUN 18 + customs, if more is wanted.)
+  - **Fiberon PET-GF15 added** (clean ADD onto stock, id 54352): Polymaker-spec temps (nozzle 280-310/295,
+    bed 80, dry 75; per Polymaker wiki/TDS — also needs fan-OFF + hardened all-metal hotend, not temp params).
+  - **INTEGRITY TEST PASS (`scratch/_integrity_test.py`):** baseline 67 → REST POST +1 (every original
+    BYTE-IDENTICAL) → REST DELETE → catalog byte-identical to baseline. Register/unregister proven
+    non-destructive. dedup-by-`base.name` gotcha noted: a same-name POST UPDATES (replaces) an existing row
+    (clobbers its kvParam) rather than adding — surfaced when re-adding Fiberon onto a non-stock DB.
+- **DELETE = ID-ONLY (v1.4.0, user decision):** deletion restricted to `base.id` across ALL surfaces
+  (engine `remove_rows(db, ids)`, gcode `UNREGISTER_MATERIAL ID=`, REST `DELETE ?id=`, PC
+  `unregister_material.py --id`) — dropped name/brand deletion (no accidental bulk brand-deletes; id is the
+  precise key). Caveat: base.id isn't globally unique (cloud-merged presets reuse official ids), but our
+  registered materials get collision-free ids. Offline test updated (brand-delete now asserted REJECTED).
+  Applied to BOTH repos (local_sync + standalone). **Live-printer redeploy of the id-only DELETE pending**
+  (needs a Moonraker restart for material_api + the helper re-push) — not blocking POST/register.
+- ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); GitHub Release of the
+  private repo when ready; deploy id-only to printer; bulk-create ~35 Polymaker/SUNLU filaments (queued).

@@ -72,12 +72,11 @@ Reopen the material screen and your vendor appears in the dropdown.
 
 ### Delete or list from gcode
 ```
-UNREGISTER_MATERIAL ID=U0001        # delete by id (space-free)
-UNREGISTER_MATERIAL BRAND=Foobar    # delete every row of a brand
-QUERY_MATERIALS                     # print the catalog to the console
+UNREGISTER_MATERIAL ID=U0001        # delete a material BY ID
+QUERY_MATERIALS                     # print the catalog (with ids) to the console
 ```
-`ID`/`BRAND` are space-free so they work over gcode; to delete by a (spaced) name use
-the PC tool below or the REST API. So the gcode interface is fully symmetric:
+**Delete is by id only** — the precise key, no name/brand bulk deletes. `QUERY_MATERIALS`
+prints each material's id so you know what to remove. The gcode interface is fully symmetric:
 `REGISTER_MATERIAL` / `UNREGISTER_MATERIAL` / `QUERY_MATERIALS` = create / delete / read.
 
 ### REST API (Moonraker)
@@ -88,9 +87,8 @@ The installer also adds a Moonraker component exposing the **same** operations o
 curl -X POST "http://192.168.0.130:7125/server/material?vendor=SUNLU&type=PETG&id=02345&mintemp=230&maxtemp=250&nozzletemp=240&bedtemp=70"
 # read / list
 curl "http://192.168.0.130:7125/server/material"
-# delete  (by id, brand, or -- unlike gcode -- a full name with spaces)
+# delete  (by id only)
 curl -X DELETE "http://192.168.0.130:7125/server/material?id=02345"
-curl -G -X DELETE --data-urlencode "name=SUNLU PETG @Creality K2 Plus 0.4 nozzle" "http://192.168.0.130:7125/server/material"
 ```
 `POST` ⇄ `REGISTER_MATERIAL`, `DELETE` ⇄ `UNREGISTER_MATERIAL`, `GET` ⇄ `QUERY_MATERIALS`.
 Both call the same engine, so behavior is identical.
@@ -100,11 +98,10 @@ Moonraker `config` root as `register_material_stage.json`, then send bare
 `REGISTER_MATERIAL`.
 
 ## Remove a single material
-To delete a material you registered (without uninstalling the whole mod):
+To delete a material you registered (without uninstalling the whole mod) — by id:
 ```bash
-python unregister_material.py --printer-ip 192.168.0.130 --name "SUNLU PETG @Creality K2 Plus 0.4 nozzle"
-python unregister_material.py --printer-ip 192.168.0.130 --brand Foobar          # all rows of a brand
-python unregister_material.py --printer-ip 192.168.0.130 --brand Foobar --dry-run # preview only
+python unregister_material.py --printer-ip 192.168.0.130 --id 02345
+python unregister_material.py --printer-ip 192.168.0.130 --id 02345 --dry-run   # preview only
 ```
 Non-destructive to everything else; backs up both catalog files first and refreshes
 the dropdown cache. Reopen the material screen afterward.

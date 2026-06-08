@@ -4,13 +4,14 @@
 #
 #   GET    /server/material                         -> list all materials (JSON)
 #   POST   /server/material?vendor=..&type=..&..    -> register/update (create)
-#   DELETE /server/material?id=.. | brand=.. | name=..  -> remove (delete)
+#   DELETE /server/material?id=..                   -> remove (delete; BY ID ONLY)
 #
 # Install: drop this file in Moonraker's components/ dir and add `[material_api]`
 # to moonraker.conf, then restart Moonraker. It shells out to the same engine the
 # gcode macros use (register_material.py), so there is one implementation.
 #
-# Unlike gcode, REST args may contain spaces -> DELETE/POST by full `name` works.
+# Unlike gcode, REST args may contain spaces -> POST may set a full `name`. Delete
+# is BY ID ONLY on every interface (no name/brand bulk deletes).
 from __future__ import annotations
 
 import shlex
@@ -51,13 +52,9 @@ class MaterialApi:
             argv.append("--list")
         elif action == "DELETE":
             argv.append("--remove")
-            sent = False
-            for k in ("name", "brand", "id"):
-                if k in low:
-                    argv += ["--set", "%s=%s" % (k.upper(), low[k])]
-                    sent = True
-            if not sent:
-                raise self.server.error("provide name, brand, or id", 400)
+            if "id" not in low:
+                raise self.server.error("provide id (delete is by id only)", 400)
+            argv += ["--set", "ID=%s" % low["id"]]
         elif action == "POST":
             if "vendor" not in low:
                 raise self.server.error("vendor is required", 400)

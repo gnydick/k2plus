@@ -1,20 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-unregister_material.py -- the inverse of REGISTER_MATERIAL: remove material(s)
-from the K2 Plus local catalog. Run from your PC (same interface as deploy.py).
+unregister_material.py -- the inverse of REGISTER_MATERIAL: remove a material from
+the K2 Plus local catalog BY ID. Run from your PC (same interface as deploy.py).
 
-Removes rows by EXACT display name and/or by brand, NON-destructively (every
-other entry is kept), backs up material_database.json + material_option.json on
-the printer first, and regenerates the on-screen dropdown cache.
+Removes rows whose base.id matches, NON-destructively (every other entry is kept),
+backs up material_database.json + material_option.json on the printer first, and
+regenerates the on-screen dropdown cache.
 
-    python unregister_material.py --printer-ip 192.168.0.130 \
-        --name "SUNLU PETG @Creality K2 Plus 0.4 nozzle"
-    python unregister_material.py --printer-ip 192.168.0.130 --brand Foobar
-    python unregister_material.py --printer-ip 192.168.0.130 --brand Foobar --dry-run
+    python unregister_material.py --printer-ip 192.168.0.130 --id 54352
+    python unregister_material.py --printer-ip 192.168.0.130 --id 54352 --dry-run
 
-At least one --name or --brand is required (no accidental mass-delete). Needs
-Python 3 + paramiko (pip install paramiko). WRITES to the printer.
+At least one --id is required. Needs Python 3 + paramiko (pip install paramiko).
+WRITES to the printer.
 """
 import argparse
 import json
@@ -70,20 +68,17 @@ def main():
                     help="printer IP address or hostname (required)")
     ap.add_argument("--user", default=os.environ.get("K2_USER", "root"))
     ap.add_argument("--password", default=None, help="default creality_2024")
-    ap.add_argument("--name", action="append", default=[],
-                    help="exact base.name to remove (repeatable)")
-    ap.add_argument("--brand", action="append", default=[],
-                    help="remove ALL rows of this brand (repeatable)")
+    ap.add_argument("--id", action="append", default=[],
+                    help="base.id to remove (repeatable)")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
     if not args.host:
         ap.error("--printer-ip is required")
-    if not args.name and not args.brand:
-        ap.error("give at least one --name or --brand to remove")
+    if not args.id:
+        ap.error("give at least one --id to remove")
 
-    names = set(args.name)
-    brands = set(args.brand)
+    ids = set(args.id)
     pw = args.password or _default_password()
 
     cli = paramiko.SSHClient()
@@ -110,8 +105,7 @@ def main():
     lst = db["result"]["list"]
 
     def hit(e):
-        b = e.get("base", {})
-        return b.get("name") in names or b.get("brand") in brands
+        return e.get("base", {}).get("id") in ids
 
     remove = [e for e in lst if hit(e)]
     kept = [e for e in lst if not hit(e)]

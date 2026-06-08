@@ -212,14 +212,17 @@ def main():
               "Hatchbox gone from DB")
         check("Hatchbox" not in opt6, "Hatchbox gone from option cache")
 
-        print("\n# run 7 (DELETE op: --remove by BRAND + idempotency)")
-        r = subprocess.run(base_cmd + ["--remove", "--set", "BRAND=SUNLU"], capture_output=True, text=True)
+        print("\n# run 7 (DELETE is id-only: brand/name rejected, delete by id, idempotent)")
+        sunlu_id = res3["id"]
+        rj = subprocess.run(base_cmd + ["--remove", "--set", "BRAND=SUNLU"], capture_output=True, text=True)
+        check(rj.returncode != 0, "remove without ID is rejected (delete is id-only)")
+        r = subprocess.run(base_cmd + ["--remove", "--set", "ID=%s" % sunlu_id], capture_output=True, text=True)
         db7 = json.load(open(db_path, encoding="utf-8"))
         check(not any(e["base"]["brand"] == "SUNLU" for e in db7["result"]["list"]),
-              "SUNLU brand removed")
-        r2 = subprocess.run(base_cmd + ["--remove", "--set", "BRAND=SUNLU"], capture_output=True, text=True)
+              "SUNLU PETG removed by id")
+        r2 = subprocess.run(base_cmd + ["--remove", "--set", "ID=%s" % sunlu_id], capture_output=True, text=True)
         rem7b = json.loads(r2.stdout.strip().splitlines()[-1])
-        check(rem7b["removed"] == [], "second remove finds nothing (idempotent)")
+        check(rem7b["removed"] == [], "second remove (same id) finds nothing (idempotent)")
         check(any(e["base"]["brand"] == "Creality" for e in db7["result"]["list"]),
               "official rows intact after deletes")
 

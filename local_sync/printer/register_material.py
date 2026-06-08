@@ -342,16 +342,14 @@ def list_materials(db):
     return out
 
 
-def remove_rows(db, names, brands, ids):
-    """Delete op: drop rows whose base.name is in `names`, base.brand in `brands`,
-    or base.id in `ids`. (id/brand are space-free, so they work over gcode; name
-    works over CLI/REST.) Non-destructive to everything else. Returns removed names."""
+def remove_rows(db, ids):
+    """Delete op: drop rows whose base.id is in `ids`. Delete is BY ID ONLY -- the
+    single precise key (no name/brand bulk deletes). Non-destructive to everything
+    else. Returns the removed names."""
     lst = db["result"]["list"]
 
     def hit(e):
-        b = e.get("base", {})
-        return (b.get("name") in names or b.get("brand") in brands
-                or b.get("id") in ids)
+        return e.get("base", {}).get("id") in ids
 
     removed = [e["base"]["name"] for e in lst if hit(e)]
     db["result"]["list"] = [e for e in lst if not hit(e)]
@@ -437,13 +435,11 @@ def main(argv=None):
     # ---- DELETE op: remove ---------------------------------------------------
     if args.remove:
         P = collect_params(args)
-        names = {P["NAME"]} if P.get("NAME") else set()
-        brands = {P["BRAND"]} if P.get("BRAND") else set()
         ids = {P["ID"]} if P.get("ID") else set()
-        if not (names or brands or ids):
-            ap.error("--remove needs NAME=.. and/or BRAND=.. and/or ID=..")
+        if not ids:
+            ap.error("--remove needs ID=.. (delete is by id only)")
         db = load_json(db_path)
-        removed = remove_rows(db, names, brands, ids)
+        removed = remove_rows(db, ids)
         log("remove: %r -> %d entries" % (removed, db["result"]["count"]))
         if not args.dry_run and removed:
             write_atomic(db_path, db, backup=not args.no_backup)
