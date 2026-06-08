@@ -274,3 +274,219 @@ To put a custom vendor on the K2 Plus on-screen dropdown:
    (UI regenerates `material_option.json` from `material_database.json` on screen open).
 Applies identically to SUNLU (re-derive from a 0.4 Creality base instead of its self/3rd-party base).
 The printer-side local-write remains the fallback when no suitable catalog base exists.
+
+## ⚠️ CORRECTION + UNDO — the "VALIDATED" vendor→brand claim is contradicted by the live DB (2026-06-06 ~04:20)
+
+Triggered by the user asking to **undo the last printer write**. Pulling the live
+`material_database.json` (read-only) to scope the undo surfaced evidence that **overturns the
+03:46 "FIX VALIDATED" conclusion above** (and commit `b41a3cf`).
+
+**Live DB state found (105 entries, before the undo) — two tracer rows, NOT one:**
+
+| idx | origin | `base.brand` | `kv.filament_vendor` | top-level `userMaterial` key |
+|-----|--------|--------------|----------------------|------------------------------|
+| 103 | cloud-synced (`reqMaterials`) | **Creality** | Foobar | **present** |
+| 104 | hand-injected local-write (`FOOBAR01`, "Foobar PLA") | **Foobar** | Foobar | **absent** |
+
+- The **cloud-synced** Foo PLA row (103) resolved to **`base.brand="Creality"`** (inherited from
+  the Hyper PLA 0.4 base); `filament_vendor:"Foobar"` survived **only as a kvParam**, not as the
+  brand → on the dropdown it folds under **Creality**, exactly like the 7 other merged presets
+  (§161–166). It does **not** create a "Foobar" vendor.
+- The only **`base.brand="Foobar"`** row (104) has **no `userMaterial` marker** and a hand-style
+  id (`FOOBAR01`) → it was a **manual local-write (Option 2)**, not the cloud path. No
+  "Foobar PLA"/FOOBAR01 source exists in `usrMaterial/` or `userMaterial.json`.
+
+**⇒ The §239 "CORRECTION: setBase DOES map filament_vendor→base.brand" is itself wrong.** The log
+line `setBase key:filament_vendor val:Foobar` sets the *kvParam*; the commit's "Foobar=1" counted
+`filament_vendor`, not `base.brand` (the 03:46 backup holds **0** `base.brand=Foobar` rows). **Agent
+1's original static finding (no `filament_vendor`→`base.brand` map, §97/§102) is re-instated as the
+leading belief.** The custom-vendor-as-its-own-brand result was produced by the **local write
+(Option 2)** — which we just undid — NOT by the slicer/cloud sync.
+
+**Belief status:** "the slicer-side fix alone surfaces a *custom vendor brand*" is **DOWNGRADED
+VALIDATED → HYPOTHESIS (leaning refuted)**. What that fix actually buys you: the preset passes the
+inherits gate and the material appears **under its inherited official brand** (Creality). For a
+**literal custom vendor on the dropdown**, the evidenced path remains **Option 2 (local-write a
+`base.brand` row)**. **Open question / NEXT:** is `base.brand` decided **cloud-side** (the
+`reqMaterials` JSON response carries it) or by the printer? — resolvable with ONE clean cloud-sync
+trace that captures the response body for a custom-vendor preset.
+
+**The undo performed (live write, user-approved "restore the backup"):**
+- Restored `material_database.json.bak.foobar` over the live DB → **105→104**; removed exactly the
+  `FOOBAR01`/"Foobar PLA" row; **Foo PLA (103) kept** (user's explicit choice).
+- Cleared the stale `material_option.json` cache (regenerates from the DB on screen open) so the
+  "Foobar" brand drops off the dropdown.
+- Backups left on the printer: `material_database.json.bak.preundo` (the 105-entry state) +
+  `material_option.json.bak.preundo` → fully reversible.
+- Did **not** touch Foo PLA (103), its cloud source (`usrMaterial/8126056116/6a23f8d6` +
+  `userMaterial.json` ref), or the slicer/cloud copies — out of scope of "restore the backup".
+
+**Ops learnings this session:** (1) the printer password is already on disk, git-ignored, at
+`scratch/.ssh_pw` (= `creality_2024`) — use `SSHPASS="$(cat scratch/.ssh_pw)"`, **don't guess**
+(`creality_2021` is wrong for this unit). (2) dropbear quirk: a **bare `cat <path>` exec returns 0
+bytes**; wrap it as `sh -c 'cat <path>'` (same EOF family as the `tail -f` / sftp quirks).
+
+## NEW GOAL (2026-06-07): full LOCAL filament sync, no cloud — modify CrealityPrint + firmware
+
+Pivot from "explain the bug" to "build a cloud-free path: slicer pushes a filament definition to the
+printer over LAN → printer registers it (writes a `base.brand` row + regenerates the option cache) →
+zero Creality Cloud." Two reference repos checked out under `I:\ideaprojects\`:
+`go-filament-sync` (working SCP tool) and `CrealityPrint` (the slicer source, full clone, branch
+`release-260430`, ~508 MB, AGPL-3.0, OrcaSlicer→BambuStudio→PrusaSlicer fork).
+
+### go-filament-sync (zaggash) — independent validation of OPTION 2 (local-write)
+A working slicer post-processing tool (Go) that **proves the local-write path end-to-end**, cloud-free.
+Source read at `I:\ideaprojects\go-filament-sync\cli\`:
+- Target = `/mnt/UDISK/creality/userdata/box` (our box dir). It SCPs exactly **two** files there:
+  `material_database.json` + `material_option.json`. No cloud, no MQTT, no gcode, **no service restart**
+  (`scp.go`: only `test -d` + `scp -t`).
+- `creality.go` sets `Base.Brand = notes.Vendor` **directly** → confirms `base.brand` is just a field the
+  printer reads; nothing cloud-side decides it. **This validates our corrected belief** (cloud does NOT
+  map `filament_vendor`→`base.brand`) and **upgrades Option 2 from "evidenced" to "independently
+  validated by a working tool."** The open "is base.brand cloud-decided?" question is now moot for the goal.
+- `UpdateOptions` rebuilds `material_option.json` as `{vendor:{meterialType:"name\nname"}}` — **exactly**
+  our display-server `FUN_00136f1c` format. Hardcodes `printerIntName:"F008"`, `nozzleDiameter:["0.4"]`,
+  `engineVersion:"3.0.0"` — all match our live DB. Dedup key = `base.id` (also the CFS RFID Material Code).
+- **Caveats (real):** (a) it never reads the live DB — it ships a **51-entry embedded baseline** and
+  overwrites, so run as-is it would clobber our 104-entry catalog (loses Polymaker/eSUN + merged presets);
+  (b) its entries carry **no `userMaterial` marker** → next cloud `reqMaterials` consolidation drops them
+  (matches the undone `FOOBAR01`). Its design assumes re-run every slice. The better variant is
+  **non-destructive**: read live DB → upsert by id → write back, with a `userMaterial` marker.
+
+### CrealityPrint slicer — how filament sync works TODAY (cloud-only) + the LAN channel that exists
+Architecture mapped (no build yet; source navigation only):
+- **Filament sync = cloud upload.** `src/slic3r/GUI/SyncUserPresets.{cpp,hpp}` (singleton worker thread,
+  `ENSC_SYNC_TO_CXCLOUD_CREATE`; `doCheckNeedSyncFilamentToCXCloud` → `preUpdateProfile_create`) →
+  `src/slic3r/GUI/CommunicateWithCXCloud.cpp` HTTP to `{get_cloud_api_url()}/api/cxy/v2/slice/profile/user/{list,preUploadProfile,editProfile,deleteProfile}`. Zips the profile, POSTs to cloud; printer pulls via `reqMaterials`.
+  - `ENSC_SYNC_TO_LOCAL` exists but "local" = the **PC's own** preset files, NOT the printer. `saveLocalDeviceToLocal` noted, unexplored.
+- **The slicer has NO native material protocol.** `SyncMaterial`/`ModeCode`/`material_database` = **0 hits**
+  in all of CrealityPrint. So there is no "flip cloud→LAN" switch; a local material path must be ADDED.
+- **BUT the slicer already has a LAN printer subsystem** — `src/slic3r/GUI/print_manage/`:
+  `RemotePrinterManager` dispatches uploads by `RemotePrinerType` {LAN, OCTOPRINT, KLIPPER, KLIPPER4408, CX};
+  `Device/KlipperInterface.cpp` posts to **`http://<ip>:<port>/server/files/upload`** = **Moonraker**.
+  Also `PrinterBoxFilamentPanel`, `MaterialMapPanel` (CFS box-slot UI over LAN), `Routes/DeviceMgrRoutes`.
+  ⇒ The K2 exposes Moonraker on the LAN and the slicer already speaks it (for gcode/file upload). This is
+  the existing local channel to extend — we are NOT building LAN comms from scratch. The channel is
+  **gcode/file-oriented**, though; it does not push catalog/material definitions yet.
+
+### PROPOSED local-sync architecture — 3 delivery mechanisms (decision pending)
+The receiving end on the printer (where the filament def lands in `material_database.json`) is the open
+design choice:
+- **M1 — Moonraker gcode-macro (recommended for "slicer+modified-firmware, fully local"):** slicer POSTs
+  the filament params to Moonraker `/printer/gcode/script` (reuses the existing local channel) → a custom
+  Klipper macro on the printer (e.g. `REGISTER_MATERIAL`) invokes a tiny helper that **non-destructively**
+  upserts the material into `material_database.json` (`base.brand`=vendor, `userMaterial` marker),
+  regenerates `material_option.json`, pokes display-server. Firmware change = **config + script overlay,
+  no binary patch**; cloud-free; OTA-reapplicable.
+- **M2 — Native libhv web-server WS `SyncMaterial`:** most OEM-integrated, rides the printer's own material
+  RPC. Needs (a) the **firmware dig** — decompile web-server's `SyncMaterial`/`ModeCode` handler to learn
+  replace-vs-merge + whether the cloud inherits-gate applies (still UNRESOLVED, our open UNKNOWN #1); and
+  (b) a **new WS client in the slicer**. Firmware change might be only a gate-relax — or nothing.
+- **M3 — SCP box-files (go-filament-sync style, non-destructive variant):** works on **stock firmware**
+  (no firmware mod), slicer SSH-pushes a merged DB. Simplest but most brittle (replicate whole DB; SSH creds);
+  not a "modified firmware" solution.
+
+**Remaining unknowns that finalize the choice:** (1) M2 needs the web-server `SyncMaterial` dig
+(non-destructive Ghidra; `rootfs/usr/bin/web-server`). (2) M1 needs: does the K2's Moonraker allow
+`/printer/gcode/script` for a custom macro, and can that macro's process write the box dir + signal the UI?
+All actual printer writes / firmware overlay installs / flashing remain **approval-gated**.
+
+### DECISION (2026-06-07): build toward **M1** (Moonraker gcode-macro). FEASIBILITY CONFIRMED (read-only live probe)
+Live read-only probe of the K2 (`scratch/ssh_ro.py`, paramiko; `curl` to `k2plus:7125` from the dev box):
+- **Moonraker on `0.0.0.0:7125`, LAN-reachable, NO AUTH for the LAN.** `moonraker.conf` (in firmware at
+  `/usr/share/moonraker/moonraker.conf`): `[authorization] force_logins:False`, `trusted_clients`
+  includes `192.168.0.0/16` (dev box + printer 192.168.0.130 are on it). `GET k2plus:7125/printer/info`
+  from the dev box returned `state:ready, hostname:K2Plus` → **slicer transport proven end-to-end**.
+- **Moonraker writable roots (`/server/files/roots`):** `config`→`/mnt/UDISK/printer_data/config` (rw),
+  `gcodes`→`/mnt/UDISK/printer_data/gcodes` (rw). Slicer can upload a staging file with no token.
+- **Privilege:** Klipper (PID `klippy.py`) AND Moonraker both run **as root** → a helper they spawn can
+  write `/mnt/UDISK/creality/userdata/box/`. Root fs is **overlayfs** (`upperdir=/overlay/upper`, rw) →
+  Klipper extras at `/usr/share/klipper/klippy/extras/` are writable & persist in the overlay.
+- **No existing shell-exec macro:** `gcode_macro.cfg` (40 KB of `BOX_*`/Creality macros) has 0
+  shell/subprocess/RUN_SHELL refs; `gcode_shell_command.py` is NOT in extras → we ADD it. `box.cfg` =
+  per-slot CFS loading (`[box]` + `BOX_LOAD_MATERIAL_*`), separate from the catalog (matches our RE).
+- Ports seen: 7125 moonraker(py), 4408 nginx (the slicer's `KLIPPER4408` proxy type), 80/443/9998/9999
+  web-server(libhv), 8000 webrtc(cam), 22 dropbear, 5037 adbd. K2 has NO `curl` (probe Moonraker from the
+  dev box or via python). `printer_data` config dir keeps a `printer-<ts>.cfg` backup per save (the proliferation).
+
+### M1 DESIGN (locked)
+**Printer side ("modified firmware" = overlay additions; no binary patching):**
+1. `gcode_shell_command.py` → `/usr/share/klipper/klippy/extras/` (community extra; overlay-persistent).
+2. Helper `register_material` (sh/py) — **non-destructive** upsert: read live `material_database.json` →
+   upsert by `base.id` with `base.brand=<vendor>` (+ meterialType/name/temps/density/diameter), carry a
+   `userMaterial` marker (sticky across the cloud merge) → regenerate `material_option.json`
+   (`{brand:{meterialType:"name\n…"}}`) or delete it so display-server regenerates on screen open.
+3. New `register_material.cfg` (included by printer.cfg): `[gcode_shell_command register_material]` +
+   `[gcode_macro REGISTER_MATERIAL]` that ingests either gcode params or a slicer-staged JSON file.
+
+**Slicer side (CrealityPrint mod):** add an `ENSC_SYNC_FILAMENT_TO_LAN` path alongside
+`doCheckNeedSyncFilamentToCXCloud`, reusing `print_manage/RemotePrinterManager`+`KlipperInterface`:
+(a) `POST /server/files/upload` the profile JSON to the `config`/staging root, then
+(b) `POST /printer/gcode/script` `REGISTER_MATERIAL FILE=<staged>`. No cloud.
+
+**Build order (low-risk first):** (1) write+test the non-destructive ingest helper OFFLINE against the
+pulled `scratch/_live_material_database.json` (no printer writes). (2) gcode_shell_command extra + macro
+cfg. (3) slicer hook. (4) approval-gated install on the printer (overlay) + live test. (5) OTA-reapply
+installer. Caveat: overlay changes may be reset by a Creality OTA → ship a re-apply script.
+
+### BUILD STATUS (2026-06-07) — printer side authored + offline-validated (`local_sync/`)
+Steps (1)+(2) DONE. Artifacts in-git under `local_sync/`:
+- `printer/register_material.py` — the ingest helper. `base.brand=filament_vendor` (the fix); upsert key =
+  **`base.name`** (NOT base.id — merged user presets reuse the inherited official id `00018`/`P1003`/`01001`,
+  so id-keyed replace would clobber an official row); collision-free `U####` id minting; `userMaterial`
+  stickiness marker (the marker format = a path under `usrMaterial/<acct>/`, learned from the 8 live merged
+  entries); regenerates `material_option.json` as `{brand:{meterialType:"name\n…"}}`; atomic write + backup.
+- `printer/gcode_shell_command.py` (vendored community extra — Creality ships none), `register_material.cfg`
+  (`[gcode_shell_command register_material]` + `[gcode_macro REGISTER_MATERIAL]`), `install.sh`,
+  `deploy.py` (paramiko `cat >` push since dropbear has no SFTP; + Moonraker `/printer/restart`).
+- `tests/test_offline.py` — **17/17 PASS** vs `scratch/_verify_db.json` (live 104-entry post-undo state):
+  adds a `base.brand="Foobar"` row, count==len, every official row byte-identical (non-destructive), option
+  cache gains Foobar, id no-collision, idempotent on re-run.
+- Schema facts pinned from the live DB: entry = {engineVersion"3.0.0", printerIntName"F008",
+  nozzleDiameter, kvParam(91 keys), base(18 keys)}; the cloud Foo PLA entry has base.brand="Creality"
+  (inherited) + filament_vendor only in kvParam + cloud-rewrote inherits→"My Generic PLA" (re-confirms the bug).
+- NEXT: (4) approval-gated `deploy.py` + live REGISTER_MATERIAL end-to-end; (3) CrealityPrint
+  `ENSC_SYNC_FILAMENT_TO_LAN` hook (2 Moonraker calls via `print_manage/RemotePrinterManager`+`KlipperInterface`).
+
+### ✅ LIVE VALIDATED END-TO-END ON THE PRINTER (2026-06-07, user-approved deploy)
+The M1 path works on real hardware, cloud-free. Sequence (user ran via `!`; harness blocks agent
+self-granting permission rules — user must authorize printer writes):
+- Smoke (`scratch/_smoke_printer.py`, /tmp only): helper runs under the printer's **python3.9**, parses
+  the real live DB, dry-run 56→57. PASS.
+- Deploy (`local_sync/printer/deploy.py`): pushed 4 files via dropbear `cat >`; `install.sh` placed
+  helper→`/mnt/UDISK/printer_data/`, extra→`klippy/extras/`, cfg→`config/`, added
+  `[include register_material.cfg]` to printer.cfg (backup `printer.cfg.bak.preregister`). **NOTE: `/usr/data`
+  does NOT exist on this unit — helper path is `/mnt/UDISK/printer_data/register_material.py`.**
+- Live test (`scratch/_live_register_test.py`) = the slicer's exact 2 calls: `POST /server/files/upload`
+  (root=**config** accepted a `.json`, HTTP 201) + `POST /printer/gcode/script?script=REGISTER_MATERIAL`
+  (HTTP 200). Verify (read-only): DB **56→57**, **`Foobar` brand row created**, `material_option.json`
+  has `Foobar→PLA`. **LIVE RESULT: PASS.** Survived a later firmware restart (still 57, Foobar present).
+  **✅ UI-CONFIRMED (user, 2026-06-07): `Foobar` rendered on the on-screen vendor dropdown** — the full
+  catalog→display-server→touchscreen chain works, cloud-free. M1 is proven end to end, screen-visible.
+- Live baseline at test time: 56 entries (Creality 24 / Generic 27 / Polymaker 4 / **SUNLU 1** — the DB
+  had been reseeded smaller + a SUNLU brand row appeared earlier 2026-06-07; user was experimenting).
+
+**⚠️ OPERATIONAL CAVEAT (cost us a UI crash):** `deploy.py` originally auto-issued Moonraker
+`/printer/restart` to load the new extra. A bare Klipper host-restart yanks klippy out from under
+Creality's touchscreen/CFS-box subsystem → **the UI went into an error/disconnected state** ("printer
+crashed"); a **firmware restart from the screen recovered it** (klippy came back `ready`, registration
+intact). FIX APPLIED: `deploy.py` no longer auto-restarts — it instructs the user to firmware-restart
+from the printer screen at a safe moment. **The restart is a ONE-TIME install cost; `REGISTER_MATERIAL`
+itself never restarts Klipper** (the 2nd live test ran the macro with klippy already up — non-disruptive).
+The klippy.log noise (`Serial_485 … buf_len=0x0`, `GET_BOX_STATE`) is pre-existing CFS box RS485 polling,
+unrelated to this change.
+
+- **PARAMS MODE added (2026-06-07):** `REGISTER_MATERIAL VENDOR=SUNLU TYPE=PETG MINTEMP=230 MAXTEMP=250`
+  registers in one gcode line (no staged file). `register_material.py` gains `--vendor/--type/--name/--id/
+  --mintemp/--maxtemp/--density/--diameter/--nozzle/--color` → `synth_profile()` builds a minimal profile;
+  the macro branches on `params.VENDOR` to a 2nd shell-command `register_material_params` (command has no
+  `--profile`). Klipper gcode params can't hold spaces → name auto-built `"<VENDOR> <TYPE> @Creality K2 Plus
+  <NOZZLE> nozzle"`; COLOR excluded (`#`=gcode comment). Offline test 21/21 PASS (incl. params mode).
+  **✅ LIVE-VALIDATED on the printer (2026-06-07):** `REGISTER_MATERIAL VENDOR=SUNLU TYPE=PETG MINTEMP=230
+  MAXTEMP=250` → new row `SUNLU|PETG|SUNLU PETG @Creality K2 Plus 0.4 nozzle`, **id `U0001` auto-minted**,
+  temps 230/250; **non-destructive** (coexists with the pre-existing `SUNLU|PA|Easy PA`); option cache
+  gained `SUNLU→PETG`; DB 57→58. Confirmed the changed macro/shell-cmd cfg only takes effect after a
+  **screen** firmware-restart (a re-`deploy.py` push alone isn't enough — Klipper loads config at start).
+- NEXT: (3) CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (the same 2 Moonraker calls, via
+  `print_manage/RemotePrinterManager`+`KlipperInterface`); optional: remove the `Foobar Test PLA` tracer
+  row + `register_material_stage.json` from the printer (or keep as proof); OTA-reapply convenience.
