@@ -487,6 +487,14 @@ unrelated to this change.
   temps 230/250; **non-destructive** (coexists with the pre-existing `SUNLU|PA|Easy PA`); option cache
   gained `SUNLU→PETG`; DB 57→58. Confirmed the changed macro/shell-cmd cfg only takes effect after a
   **screen** firmware-restart (a re-`deploy.py` push alone isn't enough — Klipper loads config at start).
-- NEXT: (3) CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (the same 2 Moonraker calls, via
-  `print_manage/RemotePrinterManager`+`KlipperInterface`); optional: remove the `Foobar Test PLA` tracer
-  row + `register_material_stage.json` from the printer (or keep as proof); OTA-reapply convenience.
+- **PACKAGING v1.0.0 (2026-06-07):** end-user installable mod. Constraints probed live — the K2 has
+  **no wget/curl/base64** (can't fetch on-device) but **has tar/gzip/sha256sum** (BusyBox v1.33.2). So the
+  package is *delivered*, two ways sharing one source (`local_sync/printer/`): (a) PC-side `deploy.py`
+  (cross-platform, paramiko, `--printer-ip/--user/--password/--uninstall`, default pw `creality_2024`,
+  pushes via dropbear `cat>`) — the easy path; (b) `install.sh` on the printer from the release tarball
+  (`build_package.sh` → `dist/k2plus-filament-sync-<ver>.tar.gz`). install.sh gained `uninstall` +
+  versioning; re-run = update (the OTA re-apply path). End-user guide `local_sync/INSTALL.md`. `dist/`
+  gitignored. Offline test still 21/21.
+- NEXT: (3) CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); publish to a dedicated
+  public repo + GitHub Release (decision pending — outward-facing); optional: remove the `Foobar Test
+  PLA`/`SUNLU PETG` tracer rows from the printer (or keep as proof).

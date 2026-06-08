@@ -108,8 +108,12 @@ the two Moonraker calls above via the existing
 - [x] **approval-gated install + live end-to-end test on the printer — PASS** (2026-06-07): the
       slicer's two Moonraker calls created a real `Foobar` vendor row (DB 56→57) + option-cache entry,
       no cloud. Survived a firmware restart.
-- [ ] CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook
-- [ ] OTA re-apply convenience
+- [x] **params mode** `REGISTER_MATERIAL VENDOR=.. TYPE=..` (one-line gcode) — live-validated (SUNLU PETG).
+- [x] **packaging** (v1.0.0): versioned install/update/uninstall via PC-side `deploy.py` (cross-platform,
+      paramiko) or on-printer `install.sh`; `build_package.sh` → release tarball. End-user guide: `INSTALL.md`.
+      Re-running the installer is the OTA re-apply path (printer can't fetch — no wget/curl on BusyBox).
+- [ ] CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (in progress, separate window)
+- [ ] (optional) publish to a dedicated public repo + GitHub Release; PyInstaller binary so users skip pip
 
 > **Install caveat (learned the hard way):** loading the `gcode_shell_command` extra needs a **one-time
 > Klipper restart** — do it from the **printer screen** (firmware restart), NOT Moonraker

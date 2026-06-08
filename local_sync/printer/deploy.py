@@ -1,98 +1,116 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
 """
-deploy.py -- push the local filament-sync printer-side files to the K2 Plus and
-install them. APPROVAL-GATED: this WRITES to the printer (overlay + Klipper
-config) and restarts Klipper. Do NOT run without explicit per-step approval.
+k2plus-filament-sync -- PC-side installer/updater. Run this from your computer to
+push the mod to the printer over the network and install it. Re-run any time to
+UPDATE. Cross-platform; needs only Python 3 + paramiko (`pip install paramiko`).
 
-Transport: dropbear on the K2 has no SFTP subsystem, so files are streamed over
-an SSH exec channel (`cat > dest`) -- the same trick the read path uses in
-reverse. Credentials from env (SSHPASS / K2_HOST / K2_USER), like ssh_ro.py.
+    python deploy.py --printer-ip 192.168.0.130
+    python deploy.py --printer-ip 192.168.0.130 --uninstall
 
-    SSHPASS=$(cat scratch/.ssh_pw) K2_HOST=k2plus py -3 local_sync/printer/deploy.py
+Defaults: user `root`, password `creality_2024` (the K2 Plus stock SSH login).
+Transport: files stream over an SSH exec channel (`cat >`) because the K2's
+dropbear has no SFTP. WRITES to the printer (overlay + Klipper config); after a
+fresh install you must do a ONE-TIME firmware restart FROM THE PRINTER SCREEN.
 """
+import argparse
 import os
 import sys
 
-import paramiko
+try:
+    import paramiko
+except ImportError:
+    sys.exit("paramiko is required: pip install paramiko")
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STAGE = "/tmp/local_sync_stage"
-FILES = ["register_material.py", "gcode_shell_command.py",
-         "register_material.cfg", "install.sh"]
-
-HOST = os.environ.get("K2_HOST", "k2plus")
-USER = os.environ.get("K2_USER", "root")
+STAGE = "/tmp/k2_fsync_stage"
+PAYLOAD = ["register_material.py", "gcode_shell_command.py",
+           "register_material.cfg", "install.sh"]
 
 
-def _password():
+def _default_password():
+    # end users: stock password. (devs: SSHPASS env or a local creds file.)
     pw = os.environ.get("SSHPASS")
     if pw:
         return pw
-    for p in ("scratch/.ssh_pw",
-              os.path.join(HERE, "..", "..", "scratch", ".ssh_pw")):
+    for p in (os.path.join(HERE, "..", "..", "scratch", ".ssh_pw"),):
         if os.path.exists(p):
             return open(p).read().strip()
-    return None
+    return "creality_2024"
 
 
-PW = _password()
+def connect(host, user, pw):
+    cli = paramiko.SSHClient()
+    cli.set_missing_host_key_policy(paramiko.AutoAddPolicy())
+    cli.connect(host, username=user, password=pw, timeout=15,
+                look_for_keys=False, allow_agent=False)
+    return cli
 
 
 def run(cli, cmd):
-    chan = cli.get_transport().open_session()
-    chan.exec_command(cmd)
-    out = chan.makefile("rb").read()
-    err = chan.makefile_stderr("rb").read()
-    rc = chan.recv_exit_status()
-    return rc, out.decode("utf-8", "replace"), err.decode("utf-8", "replace")
+    ch = cli.get_transport().open_session()
+    ch.exec_command(cmd)
+    out = ch.makefile("rb").read().decode("utf-8", "replace")
+    err = ch.makefile_stderr("rb").read().decode("utf-8", "replace")
+    return ch.recv_exit_status(), out, err
 
 
 def put(cli, local_path, remote_path):
-    """Stream a local file to remote_path via `cat > remote_path`."""
-    with open(local_path, "rb") as f:
-        data = f.read()
-    chan = cli.get_transport().open_session()
-    chan.exec_command("sh -c 'cat > %s'" % remote_path)
-    chan.sendall(data)
-    chan.shutdown_write()
-    rc = chan.recv_exit_status()
-    if rc != 0:
-        raise SystemExit("put failed (%d): %s" % (rc, remote_path))
-    print("  pushed %-28s -> %s (%d bytes)" % (os.path.basename(local_path),
-                                               remote_path, len(data)))
+    data = open(local_path, "rb").read()
+    ch = cli.get_transport().open_session()
+    ch.exec_command("sh -c 'cat > %s'" % remote_path)
+    ch.sendall(data)
+    ch.shutdown_write()
+    if ch.recv_exit_status() != 0:
+        raise SystemExit("failed to upload %s" % remote_path)
 
 
 def main():
-    if not PW:
-        raise SystemExit("set SSHPASS (e.g. SSHPASS=$(cat scratch/.ssh_pw))")
-    cli = paramiko.SSHClient()
-    cli.set_missing_host_key_policy(paramiko.AutoAddPolicy())
-    cli.connect(HOST, username=USER, password=PW, timeout=15,
-                look_for_keys=False, allow_agent=False)
+    ap = argparse.ArgumentParser(description="Install/update the K2 Plus local "
+                                 "filament-sync mod over the network.")
+    ap.add_argument("--printer-ip", "--host", dest="host",
+                    default=os.environ.get("K2_HOST"),
+                    help="printer IP address or hostname (required)")
+    ap.add_argument("--user", default=os.environ.get("K2_USER", "root"),
+                    help="SSH user (default root)")
+    ap.add_argument("--password", default=None,
+                    help="SSH password (default creality_2024)")
+    ap.add_argument("--uninstall", action="store_true",
+                    help="remove the mod instead of installing")
+    args = ap.parse_args()
 
-    print("[deploy] staging files in %s" % STAGE)
+    host = args.host
+    if not host:
+        ap.error("--printer-ip is required (e.g. --printer-ip 192.168.0.130)")
+    pw = args.password or _default_password()
+
+    print("[k2-fsync] connecting to %s@%s ..." % (args.user, host))
+    cli = connect(host, args.user, pw)
+
     run(cli, "mkdir -p %s" % STAGE)
-    for f in FILES:
-        put(cli, os.path.join(HERE, f), "%s/%s" % (STAGE, f))
+    for f in PAYLOAD:
+        src = os.path.join(HERE, f)
+        if not os.path.exists(src):
+            raise SystemExit("missing payload file: " + src)
+        put(cli, src, "%s/%s" % (STAGE, f))
+    print("[k2-fsync] payload staged.")
 
-    print("[deploy] running install.sh")
-    rc, out, err = run(cli, "STAGE=%s sh %s/install.sh" % (STAGE, STAGE))
+    sub = "uninstall" if args.uninstall else ""
+    rc, out, err = run(cli, "sh %s/install.sh %s" % (STAGE, sub))
     sys.stdout.write(out)
     if err.strip():
-        sys.stderr.write("[stderr]\n" + err)
-    if rc != 0:
-        raise SystemExit("install.sh failed (%d)" % rc)
-
+        sys.stderr.write(err)
+    run(cli, "rm -rf %s" % STAGE)
     cli.close()
-    print("[deploy] files installed.")
-    print("[deploy] ACTION NEEDED: the new gcode_shell_command extra loads only")
-    print("         after a Klipper restart. Do it from the PRINTER SCREEN")
-    print("         (Settings -> firmware restart) at a safe moment -- NOT via")
-    print("         Moonraker /printer/restart, which yanks Klipper out from under")
-    print("         the Creality UI and can leave the touchscreen in an error state.")
-    print("         A one-time restart is required only for this first install;")
-    print("         REGISTER_MATERIAL itself never restarts Klipper.")
+    if rc != 0:
+        raise SystemExit("[k2-fsync] install.sh failed (rc=%d)" % rc)
+
+    if not args.uninstall:
+        print("\n[k2-fsync] NEXT: firmware-restart FROM THE PRINTER SCREEN once, to load")
+        print("           the macro. (Skip on later updates -- only needed when the")
+        print("           extra/macro changes.) Then register filaments with gcode:")
+        print("             REGISTER_MATERIAL VENDOR=SUNLU TYPE=PETG MINTEMP=230 MAXTEMP=250")
+    print("[k2-fsync] done.")
 
 
 if __name__ == "__main__":

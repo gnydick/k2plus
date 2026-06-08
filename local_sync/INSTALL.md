@@ -1,0 +1,82 @@
+# K2 Plus Local Filament Sync — install guide
+
+Put a **custom filament vendor** (SUNLU, Polymaker, your own brand…) onto your
+Creality **K2 Plus** on-screen filament menu **over your LAN — with no Creality
+Cloud account and no internet round-trip.**
+
+It works by adding one tiny Klipper macro, `REGISTER_MATERIAL`, that writes the
+material into the printer's own catalog (`material_database.json`) and refreshes
+the on-screen dropdown cache. Nothing is overwritten — your existing materials
+are kept, and the change is fully reversible.
+
+> **Before you start**
+> - K2 Plus with **root SSH enabled** (the default login is `root` / `creality_2024`).
+> - Printer and your computer on the **same network**; know the printer's IP.
+> - This modifies the printer. It keeps backups and can be uninstalled, but a
+>   **firmware update from Creality may remove it** — just re-run the installer.
+
+---
+
+## Install — Option A: from your computer (recommended)
+One command, works on Windows/macOS/Linux. Needs Python 3 and paramiko:
+
+```bash
+pip install paramiko
+python deploy.py --printer-ip 192.168.0.130
+```
+(Use your printer's IP. `--user` / `--password` default to `root` / `creality_2024`.)
+
+Then **firmware-restart from the printer screen once** (Settings → firmware
+restart) to load the macro. That's it.
+
+## Install — Option B: over SSH (tarball)
+For people who'd rather do it on the printer:
+
+```bash
+scp k2plus-filament-sync-*.tar.gz root@192.168.0.130:/tmp/
+ssh root@192.168.0.130
+cd /tmp && tar xzf k2plus-filament-sync-*.tar.gz && cd k2plus-filament-sync-*
+sh install.sh
+```
+Then **firmware-restart from the printer screen once**.
+
+> ⚠️ Do the load-restart **from the printer's own screen**, *not* via Moonraker
+> `/printer/restart` — restarting Klipper out from under the Creality UI can leave
+> the touchscreen in an error state (a screen firmware-restart fixes it).
+
+---
+
+## Use it
+From any gcode console (the printer, Fluidd/Mainsail, or your slicer's device console):
+
+```
+REGISTER_MATERIAL VENDOR=SUNLU TYPE=PETG MINTEMP=230 MAXTEMP=250
+```
+Optional: `DENSITY= DIAMETER= NOZZLE= ID= NAME=`. Values can't contain spaces
+(Klipper limitation) — the display name is auto-built as
+`"<VENDOR> <TYPE> @Creality K2 Plus <NOZZLE> nozzle"`. Reopen the material screen
+and your vendor appears in the dropdown.
+
+You can also register a full slicer preset: upload its JSON to the printer's
+Moonraker `config` root as `register_material_stage.json`, then send bare
+`REGISTER_MATERIAL`.
+
+## Update
+Re-run the same install command (Option A or B). A restart is only needed when the
+macro itself changes (the installer tells you).
+
+## Uninstall
+```bash
+python deploy.py --printer-ip 192.168.0.130 --uninstall      # from your PC
+# or, over SSH:  sh install.sh uninstall
+```
+Then firmware-restart from the screen. Backups of `printer.cfg` are left on the
+printer (`*.bak.preregister`, `*.bak.fsync-uninstall`).
+
+## How it works / what it touches
+- `/mnt/UDISK/printer_data/register_material.py` — the catalog writer (non-destructive).
+- `/usr/share/klipper/klippy/extras/gcode_shell_command.py` — a stock community Klipper extra.
+- `/mnt/UDISK/printer_data/config/register_material.cfg` — the `REGISTER_MATERIAL` macro.
+- one `[include register_material.cfg]` line added to `printer.cfg`.
+
+No cloud, no telemetry, no internet access required by the printer.

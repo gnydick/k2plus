@@ -1,0 +1,2 @@
+# build artifacts (release tarballs go to GitHub Releases, not git)
+dist/
