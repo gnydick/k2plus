@@ -226,6 +226,17 @@ def main():
         check(any(e["base"]["brand"] == "Creality" for e in db7["result"]["list"]),
               "official rows intact after deletes")
 
+        print("\n# run 8 (explicit ID override: the caller's id wins on re-register)")
+        ovr_base = base_cmd + ["--set", "VENDOR=OvrCo", "--set", "TYPE=PLA"]
+        subprocess.run(ovr_base + ["--set", "ID=OV111"], capture_output=True, text=True)
+        r = subprocess.run(ovr_base + ["--set", "ID=OV222"], capture_output=True, text=True)
+        res8 = json.loads(r.stdout.strip().splitlines()[-1])
+        db8 = json.load(open(db_path, encoding="utf-8"))
+        ovr = [e for e in db8["result"]["list"] if e["base"]["brand"] == "OvrCo"]
+        check(res8["action"] == "update", "re-register same name -> update")
+        check(len(ovr) == 1 and ovr[0]["base"]["id"] == "OV222",
+              "explicit ID override applied (OV111 -> OV222)")
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:

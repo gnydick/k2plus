@@ -552,5 +552,16 @@ unrelated to this change.
   registered materials get collision-free ids. Offline test updated (brand-delete now asserted REJECTED).
   Applied to BOTH repos (local_sync + standalone). **Live-printer redeploy of the id-only DELETE pending**
   (needs a Moonraker restart for material_api + the helper re-push) — not blocking POST/register.
+- **BULK FILAMENTS + EXPLICIT-ID OVERRIDE (v1.5.0, 2026-06-07):** created the user's 35-filament list
+  (Polymaker Panchroma PLA ×25, CoPE, Fiberon PPS-CF/PPS-GF/PET-GF; SUNLU PETG ×2, TPU ×3, PA6-66) with
+  manufacturer-datasheet temps (one PLA profile for all Panchroma; PPS 310-350/bed90; PET-GF 280-310/bed80;
+  PETG 220-250; TPU 210-240; etc.). Built locally with the real engine then pushed once (`scratch/_create_filaments.py`).
+  **`finalize_id` FIX:** now honors the caller's explicit id unless a DIFFERENT-named material already uses
+  it — so a chosen id (CFS/RFID Material Code) WINS even on a same-name update (was: reuse existing id →
+  dropped the user's id). 2 names collided with stock (Panchroma PLA Matte/Satin) → re-applied user ids
+  21004/61798 via REST POST after pushing the updated helper (helper push needs NO restart). Dropped the old
+  test `Fiberon PET-GF15` (id 54352). Live catalog = **99 entries**, all 35 carry the user's ids. Offline
+  test +run8 (id-override). NOTE: pushing register_material.py to the printer needs no restart (exec'd fresh);
+  honor [[no_firmware_restart_after_deploy]].
 - ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); GitHub Release of the
-  private repo when ready; deploy id-only to printer; bulk-create ~35 Polymaker/SUNLU filaments (queued).
+  private repo when ready; deploy id-only DELETE to printer (helper is live; material_api restart deferred).

@@ -229,18 +229,21 @@ def existing_ids(db):
 
 
 def finalize_id(db, entry):
-    """Keep the desired id if it is free OR already belongs to *our* same-named
-    entry; otherwise mint a collision-free local id (U#### namespace) so we never
-    shadow an official row."""
+    """Honor the caller's explicit `id` whenever it isn't already taken by a
+    DIFFERENT-named material -- so a chosen id (e.g. a CFS/RFID Material Code) wins,
+    even when updating an existing same-named row. Otherwise keep the same-named
+    row's current id, else mint a collision-free U#### id."""
     name = entry["base"]["name"]
     desired = entry["base"]["id"]
-    for e in db["result"]["list"]:
-        if e.get("base", {}).get("name") == name:
-            # re-registration of the same preset -> reuse its current id
-            return e["base"].get("id", desired) or desired
-    ids = existing_ids(db)
-    if desired and desired not in ids:
+    used_by_others = {e.get("base", {}).get("id")
+                      for e in db["result"]["list"]
+                      if e.get("base", {}).get("name") != name}
+    if desired and desired not in used_by_others:
         return desired
+    for e in db["result"]["list"]:
+        if e.get("base", {}).get("name") == name and e["base"].get("id"):
+            return e["base"]["id"]
+    ids = existing_ids(db)
     n = 1
     while ("U%04d" % n) in ids:
         n += 1
