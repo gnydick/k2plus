@@ -563,5 +563,11 @@ unrelated to this change.
   test `Fiberon PET-GF15` (id 54352). Live catalog = **99 entries**, all 35 carry the user's ids. Offline
   test +run8 (id-override). NOTE: pushing register_material.py to the printer needs no restart (exec'd fresh);
   honor [[no_firmware_restart_after_deploy]].
-- ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); GitHub Release of the
-  private repo when ready; deploy id-only DELETE to printer (helper is live; material_api restart deferred).
+- **id-only material_api STAGED on the printer (2026-06-07, no restart):** the new component file is in
+  `/usr/share/moonraker/components/material_api.py` (backup `.bak.preidonly`) but Moonraker still runs the
+  OLD one in memory — it loads the staged id-only version on the **next Moonraker restart** (deferred to the
+  user per [[no_firmware_restart_after_deploy]]). Until then the live helper already rejects non-id deletes,
+  so delete is functionally id-only; the component's wording is the only thing pending. Docs updated (both
+  READMEs): explicit `ID` = `base.id` = CFS RFID Material Code, honored verbatim, delete-by-id.
+- ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); GitHub Release of the private
+  repo when ready; do a Moonraker restart sometime to activate the staged id-only component.
