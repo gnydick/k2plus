@@ -20,6 +20,7 @@ cp "$ROOT/printer/install.sh" \
    "$STAGE/"
 cp "$ROOT/INSTALL.md" "$STAGE/README.md"
 cp "$ROOT/printer/deploy.py" "$STAGE/deploy.py"
+cp "$ROOT/printer/unregister_material.py" "$STAGE/unregister_material.py"
 cp "$ROOT/VERSION" "$STAGE/VERSION"
 
 tar -C "$OUT" -czf "$OUT/$NAME.tar.gz" "$NAME"
