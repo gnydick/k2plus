@@ -93,6 +93,10 @@ def main():
         if not os.path.exists(src):
             raise SystemExit("missing payload file: " + src)
         put(cli, src, "%s/%s" % (STAGE, f))
+    # Moonraker REST component lives one dir over; ship it beside install.sh
+    mat = os.path.join(HERE, "..", "moonraker", "material_api.py")
+    if os.path.exists(mat):
+        put(cli, mat, "%s/material_api.py" % STAGE)
     print("[k2-fsync] payload staged.")
 
     sub = "uninstall" if args.uninstall else ""

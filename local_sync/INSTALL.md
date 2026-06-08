@@ -80,6 +80,21 @@ QUERY_MATERIALS                     # print the catalog to the console
 the PC tool below or the REST API. So the gcode interface is fully symmetric:
 `REGISTER_MATERIAL` / `UNREGISTER_MATERIAL` / `QUERY_MATERIALS` = create / delete / read.
 
+### REST API (Moonraker)
+The installer also adds a Moonraker component exposing the **same** operations over HTTP at
+`/server/material` (LAN, no auth) — so the two interfaces are fully symmetric:
+```bash
+# create / update  (same field names as the params table, lowercase)
+curl -X POST "http://192.168.0.130:7125/server/material?vendor=SUNLU&type=PETG&id=02345&mintemp=230&maxtemp=250&nozzletemp=240&bedtemp=70"
+# read / list
+curl "http://192.168.0.130:7125/server/material"
+# delete  (by id, brand, or -- unlike gcode -- a full name with spaces)
+curl -X DELETE "http://192.168.0.130:7125/server/material?id=02345"
+curl -G -X DELETE --data-urlencode "name=SUNLU PETG @Creality K2 Plus 0.4 nozzle" "http://192.168.0.130:7125/server/material"
+```
+`POST` ⇄ `REGISTER_MATERIAL`, `DELETE` ⇄ `UNREGISTER_MATERIAL`, `GET` ⇄ `QUERY_MATERIALS`.
+Both call the same engine, so behavior is identical.
+
 You can also register a full slicer preset: upload its JSON to the printer's
 Moonraker `config` root as `register_material_stage.json`, then send bare
 `REGISTER_MATERIAL`.
@@ -109,7 +124,8 @@ printer (`*.bak.preregister`, `*.bak.fsync-uninstall`).
 ## How it works / what it touches
 - `/mnt/UDISK/printer_data/register_material.py` — the catalog writer (non-destructive).
 - `/usr/share/klipper/klippy/extras/gcode_shell_command.py` — a stock community Klipper extra.
-- `/mnt/UDISK/printer_data/config/register_material.cfg` — the `REGISTER_MATERIAL` macro.
+- `/mnt/UDISK/printer_data/config/register_material.cfg` — the `REGISTER_MATERIAL`/`UNREGISTER_MATERIAL`/`QUERY_MATERIALS` macros.
 - one `[include register_material.cfg]` line added to `printer.cfg`.
+- `/usr/share/moonraker/components/material_api.py` + a `[material_api]` line in `moonraker.conf` — the REST endpoint (Moonraker is restarted once on install).
 
 No cloud, no telemetry, no internet access required by the printer.

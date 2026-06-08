@@ -513,11 +513,16 @@ unrelated to this change.
   `firmware_restart`, user-authorized): CREATE `TestCo` id TC999 → DB 56→57; DELETE `ID=TC999` → 57→56;
   CREATE/DELETE PASS. Offline test ~43/43 (added list + remove-by-id/brand + idempotency). Note: the
   Moonraker firmware-restart came back clean this time (vs the earlier `/printer/restart` UI crash).
-- **NEXT — Stage 2 (Moonraker REST):** add `GET/POST/DELETE /server/material` via a custom component.
-  Moonraker DOES support DELETE; custom components register methods via `register_endpoint(...,
-  request_methods=[...])` and read `WebRequest.action`. Components dir = `/usr/share/moonraker/components/`
-  (drop `material_api.py` + add `[material_api]` to `/usr/share/moonraker/moonraker.conf`, overlay-rw).
-  Needs a **MOONRAKER restart** (NOT klippy) — `[machine] provider:none` so `/machine/services` is out;
-  must find the init mechanism (probe). Component shells to `register_material.py` (register/remove/list).
+- **COMPLETE-SYMMETRY CRUD — Stage 2 (Moonraker REST), v1.3.0, LIVE-VALIDATED (2026-06-07):**
+  `local_sync/moonraker/material_api.py` = a Moonraker component registering `GET/POST/DELETE
+  /server/material` (one URI, `register_endpoint(uri, ["GET","POST","DELETE"], cb)`; dispatch on
+  `web_request.get_action()`). It shells to `register_material.py` via the `shell_command` component
+  (`build_shell_command` + `run_with_response`), shlex-quoted argv → so REST values MAY contain spaces
+  (DELETE/POST by full `name=` works, unlike gcode). Install: drop in `/usr/share/moonraker/components/`
+  + `[material_api]` in `/usr/share/moonraker/moonraker.conf` (overlay-rw) + restart Moonraker via
+  **`/etc/init.d/moonraker`** (S56moonraker). Live: component loaded (no failed_components), POST RestCo
+  →57, GET listed, DELETE id=RC1 →56, gone. PASS. Folded into install.sh/deploy.py/build_package.sh
+  (Moonraker restarted ONLY when the component/conf changed, via md5sum check) + INSTALL.md REST section.
+  **Symmetry COMPLETE:** gcode (REGISTER/UNREGISTER/QUERY) ⇄ REST (POST/DELETE/GET), one engine.
 - ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); publish to a dedicated
   public repo + GitHub Release (decision pending — outward-facing); optional: remove tracer rows.

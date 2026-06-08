@@ -10,7 +10,7 @@
 # restart from the PRINTER SCREEN is needed after install to load the macro.
 set -e
 
-VERSION="1.2.0"
+VERSION="1.3.0"
 HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 EXTRAS_DIR=/usr/share/klipper/klippy/extras
 DATA_DIR=/mnt/UDISK/printer_data
@@ -18,6 +18,10 @@ HELPER_DST="$DATA_DIR/register_material.py"
 CFG_DIR="$DATA_DIR/config"
 PRINTER_CFG="$CFG_DIR/printer.cfg"
 INCLUDE_LINE='[include register_material.cfg]'
+# Moonraker REST component (optional -- installed only if Moonraker is present)
+MOON_COMPONENTS=/usr/share/moonraker/components
+MOON_CONF=/usr/share/moonraker/moonraker.conf
+MOON_SECTION='[material_api]'
 CMD="${1:-install}"
 
 say() { echo "[k2-fsync] $*"; }
@@ -32,6 +36,20 @@ uninstall() {
     rm -f "$HELPER_DST" "$CFG_DIR/register_material.cfg" \
           "$EXTRAS_DIR/gcode_shell_command.py"
     say "removed helper, macro cfg, and the Klipper extra."
+    # Moonraker REST component
+    moon_changed=0
+    if [ -f "$MOON_COMPONENTS/material_api.py" ]; then
+        rm -f "$MOON_COMPONENTS/material_api.py" "$MOON_COMPONENTS/material_api.pyc"
+        moon_changed=1
+    fi
+    if [ -f "$MOON_CONF" ] && grep -qF "$MOON_SECTION" "$MOON_CONF"; then
+        cp "$MOON_CONF" "$MOON_CONF.bak.fsync-uninstall"
+        grep -vF "$MOON_SECTION" "$MOON_CONF.bak.fsync-uninstall" > "$MOON_CONF"
+        moon_changed=1
+    fi
+    if [ "$moon_changed" = "1" ]; then
+        /etc/init.d/moonraker restart >/dev/null 2>&1 && say "Moonraker restarted (REST endpoint removed)"
+    fi
     say "done. Firmware-restart from the PRINTER SCREEN to fully unload."
     exit 0
 }
@@ -59,6 +77,29 @@ else
     cp "$PRINTER_CFG" "$PRINTER_CFG.bak.preregister"
     printf '%s\n%s\n' "$INCLUDE_LINE" "$(cat "$PRINTER_CFG")" > "$PRINTER_CFG"
     say "include added to printer.cfg (backup: $PRINTER_CFG.bak.preregister)"
+fi
+
+# ---- Moonraker REST component (optional) ------------------------------------
+# Adds GET/POST/DELETE /server/material. Only if Moonraker + this payload exist.
+# Moonraker is restarted ONLY when the component or its config actually changed,
+# so routine updates don't bounce it.
+if [ -f "$HERE/material_api.py" ] && [ -d "$MOON_COMPONENTS" ]; then
+    moon_changed=0
+    new_sum="$(md5sum "$HERE/material_api.py" | awk '{print $1}')"
+    old_sum="$(md5sum "$MOON_COMPONENTS/material_api.py" 2>/dev/null | awk '{print $1}')"
+    [ "$new_sum" != "$old_sum" ] && moon_changed=1
+    cp "$HERE/material_api.py" "$MOON_COMPONENTS/material_api.py"
+    say "component -> $MOON_COMPONENTS/material_api.py"
+    if ! grep -qF "$MOON_SECTION" "$MOON_CONF"; then
+        cp "$MOON_CONF" "$MOON_CONF.bak.preregister"
+        printf '\n%s\n' "$MOON_SECTION" >> "$MOON_CONF"
+        say "enabled $MOON_SECTION in moonraker.conf (backup: $MOON_CONF.bak.preregister)"
+        moon_changed=1
+    fi
+    if [ "$moon_changed" = "1" ]; then
+        /etc/init.d/moonraker restart >/dev/null 2>&1 \
+            && say "Moonraker restarted -- REST endpoint /server/material is live"
+    fi
 fi
 
 echo ""

@@ -18,6 +18,7 @@ cp "$ROOT/printer/install.sh" \
    "$ROOT/printer/gcode_shell_command.py" \
    "$ROOT/printer/register_material.cfg" \
    "$STAGE/"
+cp "$ROOT/moonraker/material_api.py" "$STAGE/material_api.py"
 cp "$ROOT/INSTALL.md" "$STAGE/README.md"
 cp "$ROOT/printer/deploy.py" "$STAGE/deploy.py"
 cp "$ROOT/printer/unregister_material.py" "$STAGE/unregister_material.py"
