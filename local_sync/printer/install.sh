@@ -10,7 +10,7 @@
 # restart from the PRINTER SCREEN is needed after install to load the macro.
 set -e
 
-VERSION="1.5.0"
+VERSION="1.6.0"
 HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
 EXTRAS_DIR=/usr/share/klipper/klippy/extras
 DATA_DIR=/mnt/UDISK/printer_data

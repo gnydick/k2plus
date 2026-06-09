@@ -569,5 +569,15 @@ unrelated to this change.
   user per [[no_firmware_restart_after_deploy]]). Until then the live helper already rejects non-id deletes,
   so delete is functionally id-only; the component's wording is the only thing pending. Docs updated (both
   READMEs): explicit `ID` = `base.id` = CFS RFID Material Code, honored verbatim, delete-by-id.
+- **REGISTER_MATERIAL macro exposes all fields (v1.6.0, 2026-06-07):** Fluidd/Mainsail auto-generate a
+  macro input box per `params.X` reference; the old generic `for k in params` loop only named `params.VENDOR`
+  → ONE field. Rewrote the macro to reference all 31 fields explicitly (`{% if params.X|default('') %}{% set
+  ns.a = ns.a ~ ' --set X=' ~ params.X %}{% endif %}`) → 31 OPTIONAL fields (only non-empty forwarded), still
+  forwards via `--set`. Dropped the redundant `M118` lines (gcode_shell_command `verbose:True` already echoes
+  the helper output). Verified the Jinja renders (installed jinja2 locally; both branches OK) and the brace
+  convention against Klipper source: `gcode_macro.py:82` = `jinja2.Environment('{%','%}','{','}')` → output is
+  SINGLE-brace `{x}` (e.g. `{ns.a}`), confirmed by stock macros. **`M118` ≠ motor-off:** `M118`=respond.py
+  (host message); motor-off is `M18`/`M84` (stepper_enable.py) — common mix-up. cfg STAGED on the printer
+  (`.bak.prefields`); the new fields/macro activate on the next Klipper/firmware restart (deferred to user).
 - ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); GitHub Release of the private
-  repo when ready; do a Moonraker restart sometime to activate the staged id-only component.
+  repo when ready; user does a Klipper restart to load the new REGISTER_MATERIAL fields.
