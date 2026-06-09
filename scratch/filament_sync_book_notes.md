@@ -577,8 +577,12 @@ unrelated to this change.
   + keep the generic `for k in params` loop so ANY typed param (CHAMBERTEMP/FLOW/...) is still forwarded.
   GOTCHA caught: a `#` comment INSIDE a `gcode:` block containing literal `{% %}` makes Klipper's jinja
   mis-parse it → config-load failure (jinja doesn't know it's a comment; Klipper env uses single-brace `{}`
-  for output). Verified with a local jinja render under Klipper's exact delimiters. Dropped the redundant
-  `M118` lines (gcode_shell_command `verbose:True` already echoes
+  for output). Verified with a local jinja render under Klipper's exact delimiters. **v1.7.0: added a 9th
+  `EXTRA` catch-all field** — type SPACE-separated `k=v` pairs (e.g. `EXTRA=CHAMBERTEMP=50 FLOW=0.95`) to set
+  any non-listed param from the Fluidd form. Klipper splits the command on spaces BEFORE the macro, so the
+  1st pair lands in `params.EXTRA` and the rest become their own params; the macro forwards `params.EXTRA`'s
+  value directly + the split-out params (loop skips the `EXTRA` key to avoid `--set EXTRA=` noise). Dropped
+  the redundant `M118` lines (gcode_shell_command `verbose:True` already echoes
   the helper output). Verified the Jinja renders (installed jinja2 locally; both branches OK) and the brace
   convention against Klipper source: `gcode_macro.py:82` = `jinja2.Environment('{%','%}','{','}')` → output is
   SINGLE-brace `{x}` (e.g. `{ns.a}`), confirmed by stock macros. **`M118` ≠ motor-off:** `M118`=respond.py
