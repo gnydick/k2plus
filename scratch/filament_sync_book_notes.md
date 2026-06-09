@@ -572,8 +572,13 @@ unrelated to this change.
 - **REGISTER_MATERIAL macro exposes all fields (v1.6.0, 2026-06-07):** Fluidd/Mainsail auto-generate a
   macro input box per `params.X` reference; the old generic `for k in params` loop only named `params.VENDOR`
   → ONE field. Rewrote the macro to reference all 31 fields explicitly (`{% if params.X|default('') %}{% set
-  ns.a = ns.a ~ ' --set X=' ~ params.X %}{% endif %}`) → 31 OPTIONAL fields (only non-empty forwarded), still
-  forwards via `--set`. Dropped the redundant `M118` lines (gcode_shell_command `verbose:True` already echoes
+  ns.a = ns.a ~ ' --set X=' ~ params.X %}{% endif %}`) → 31 OPTIONAL fields. **v1.6.1: TRIMMED to 8 essentials**
+  (31 was too many) — declare 8 fields (`{% set v = params.VENDOR|default('') %}` style) for the Fluidd form
+  + keep the generic `for k in params` loop so ANY typed param (CHAMBERTEMP/FLOW/...) is still forwarded.
+  GOTCHA caught: a `#` comment INSIDE a `gcode:` block containing literal `{% %}` makes Klipper's jinja
+  mis-parse it → config-load failure (jinja doesn't know it's a comment; Klipper env uses single-brace `{}`
+  for output). Verified with a local jinja render under Klipper's exact delimiters. Dropped the redundant
+  `M118` lines (gcode_shell_command `verbose:True` already echoes
   the helper output). Verified the Jinja renders (installed jinja2 locally; both branches OK) and the brace
   convention against Klipper source: `gcode_macro.py:82` = `jinja2.Environment('{%','%}','{','}')` → output is
   SINGLE-brace `{x}` (e.g. `{ns.a}`), confirmed by stock macros. **`M118` ≠ motor-off:** `M118`=respond.py
