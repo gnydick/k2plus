@@ -722,3 +722,26 @@ For bidirectional slicer sync (slicer adopts printer-minted ids). SUPERSEDES v1.
 - openapi.json POST + id-param descriptions document the two-tier key + immutability.
 - DEFERRED (scoped out by user): custom-only filter + LIST_CUSTOM_FILAMENTS console macro,
   full-detail dump (?detail=full). Dormant unwired helpers already in engine.
+
+## Field-contract implementation (v1.10.0, 8569de9, LIVE-VERIFIED 2026-06-09)
+
+Spec: `material-sync-field-contract.md` (repo root) — the SanityPrint↔printer push/pull contract.
+User dropped the custom-only filter + LIST_CUSTOM_FILAMENTS macro; the full-detail dump became
+the contract's Pull (plain REST GET, not ?detail=full).
+
+- **Rule 1 PARTIAL upsert:** params mode merges into the matched row — absent params leave stored
+  kvParam/base values untouched; synth defaults apply ONLY to fresh inserts; absent NAME/TYPE/NOZZLE
+  keep the row's stored identity (no accidental rename on tier-1 id match). `find_match()` now holds
+  the two-tier key in ONE place; `upsert()` keeps full-replace for staged-file mode (slicer sends a
+  complete resolved preset there).
+- **Extension passthrough:** any unrecognized param → kvParam under its lowercased name, verbatim
+  (the 8 filament_* behavior params + any future key; rule 4 = slicer applies kvParam generically →
+  printer-side additions need zero slicer changes).
+- **Pull:** REST GET /server/material → COMPLETE entries (base+kvParam+nozzleDiameter+userMaterial)
+  via `--list --full`; gcode QUERY_MATERIALS console stays compact. is_custom/format_lines removed.
+- **base.type:** written alongside meterialType (stock rows have ONLY the OEM misspelling — 0/104
+  have `type`; additive, dropdown unaffected).
+- openapi: 40 POST params (32 + 8 extension), partial/passthrough/pull documented.
+- Tests: run 10 (field contract), 10 assertions; ALL runs PASS offline. LIVE: seed→partial-update→
+  full-pull→cleanup all PASS on the printer; endpoint sweep 4/4. **Moonraker restart was required**
+  (component changed: GET adds --full); engine-only parts were live pre-restart.
