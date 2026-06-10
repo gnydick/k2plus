@@ -194,14 +194,16 @@ def _to_float(s, default=0.0):
 def build_base(profile, kv, vendor, ftype, name, fid):
     """Construct base{} -- the 18-field block the dropdown reads. base.brand is
     set to the custom vendor (the fix)."""
-    colour = kv.get("default_filament_colour") or "#FFFFFF"
+    # No default colour: absent = empty (the caller/slicer owns colour; we never
+    # invent one).
+    colour = kv.get("default_filament_colour") or ""
     base = {
         "id": fid,  # the caller's desired id; upsert() resolves the canonical id
         "brand": vendor,            # <<< THE FIX: custom vendor becomes the brand
         "name": name,
         "meterialType": ftype,      # sic -- OEM spelling (the dropdown reads this)
         "type": ftype,              # field-contract spelling (the slicer reads this)
-        "colors": [colour],
+        "colors": [colour] if colour else [],
         "density": _to_float(kv.get("filament_density"), 1.24),
         "diameter": kv.get("filament_diameter") or "1.75",
         "costPerMeter": _to_int(kv.get("filament_cost")),
@@ -342,7 +344,7 @@ def synth_profile(P):
     prof.setdefault("nozzle_temperature_range_high", ["240"])
     prof.setdefault("filament_density", ["1.24"])
     prof.setdefault("filament_diameter", ["1.75"])
-    prof.setdefault("default_filament_colour", ["#FFFFFF"])
+    # deliberately NO colour default -- absent colour stays empty
     base_over = {b: P[c] for c, b in BASE_PARAM_MAP.items() if c in P}
     if base_over:
         prof["__base__"] = base_over

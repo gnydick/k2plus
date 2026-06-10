@@ -320,6 +320,9 @@ def main():
         c = [m for m in full if m.get("base", {}).get("id") == "C7001"][0]
         check("kvParam" in c and "base" in c and "nozzleDiameter" in c,
               "--full returns complete entries (base + kvParam + nozzle)")
+        check(c["base"].get("colors") == [] and
+              "default_filament_colour" not in c["kvParam"],
+              "no colour param -> colour stays EMPTY (no invented white)")
         r = subprocess.run(base_cmd + ["--list"], capture_output=True, text=True)
         compact = json.loads(r.stdout.strip().splitlines()[-1])["materials"]
         check("kvParam" not in compact[0], "plain --list stays compact (gcode console)")
