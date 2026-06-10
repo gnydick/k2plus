@@ -745,3 +745,24 @@ the contract's Pull (plain REST GET, not ?detail=full).
 - Tests: run 10 (field contract), 10 assertions; ALL runs PASS offline. LIVE: seed→partial-update→
   full-pull→cleanup all PASS on the printer; endpoint sweep 4/4. **Moonraker restart was required**
   (component changed: GET adds --full); engine-only parts were live pre-restart.
+
+## v1.10.1 + packaging + GitHub Release (2026-06-09)
+
+- **v1.10.1 (e01caf7, LIVE):** no invented default colour — a no-colour insert stores NO
+  `default_filament_colour` kvParam and `base.colors: []` (was #FFFFFF white); explicit colour
+  works (REST `color=%23RRGGBB`); partial updates never touched stored colour anyway. Engine-only
+  deploy, NO restart; live-verified (colors [] → set #FF8800 → cleanup).
+- **Packaging (7683aae):** tarball ships EVERYTHING (engine, macro cfg, Klipper extra, Moonraker
+  component, vendored RapiDoc + license, CONTRACT.md = the field contract, installer, deploy.py,
+  VERSION). install.sh reads VERSION from payload (was hardcoded 1.7.0), installs/uninstalls
+  rapidoc-min.js, treats a NEWLY-appearing docs lib as a Moonraker-restart trigger (static handler
+  registers only at start). deploy.py stages extras from both layouts (dev tree / flat tarball).
+  Upgrade = ONE command, idempotent, restart-smart: `python deploy.py --printer-ip <ip>`.
+- **Branch PUSHED:** origin/re/filament-sync @ e01caf7 (10 commits a0c1849..e01caf7). NOTE: ssh-agent
+  service stopped on the dev box → pushed via gh HTTPS credential helper (`gh auth setup-git`);
+  origin stays ssh.
+- **GitHub Release:** https://github.com/gnydick/k2plus/releases/tag/fsync-v1.10.1 — tag
+  `fsync-v1.10.1` (namespaced, not a whole-repo version), target re/filament-sync, assets =
+  k2plus-filament-sync-1.10.1.tar.gz + .sha256
+  (13a14ce43f3acb77c0d85e0f81a4711a2a4d797edaec7a8a1044c5ec9cfa0777). This is the OTA-recovery
+  path: firmware update resets the overlay → re-run deploy.py from the release.
