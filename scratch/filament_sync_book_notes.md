@@ -696,3 +696,29 @@ hand-maintained, so it can never drift.
   NOTE timing: a `--verify` run that straddles the Moonraker-restart window shows the first request(s)
   as "connection refused" then later ones 200 -> just re-run once it's fully up.
 - TODO (HARD RULE): propagate to course book.
+
+## Two-tier upsert key + id immutability (v1.9.0, 13df8ee, LIVE-VERIFIED 2026-06-09)
+
+For bidirectional slicer sync (slicer adopts printer-minted ids). SUPERSEDES v1.5.0's
+"explicit ids always win" AND the brief require-ID/no-mint interim (never shipped).
+
+- upsert() now owns id resolution (finalize_id removed), returns (action, canonical_id):
+  - Tier 1, id = PRIMARY key: id-match updates that row in place, RENAME INCLUDED.
+  - Tier 2, name = SECONDARY: name-match updates the row; its EXISTING id wins (ids are
+    IMMUTABLE after creation — differing caller id ignored; burned RFID tags reference forever).
+  - Insert: caller id if free, else mint next U#### (5-char vendor-letter+4-digit convention).
+- Response always returns canonical `result.id` (both register|update) — the slicer reconciles
+  preset ids against it. action renamed 'add'→'register'. DELETE id-only, unchanged.
+- ID-format research (web): physical CFS tag filamentId = 6 HEX chars (DnG-Crafts/K2-RFID
+  tag layout: |M DD YY|venderId(4hex)|batch|filamentId(6hex)|color|len|serial|reserve|);
+  catalog base.id = 5-char `#####`/`A####` (live DB: 70+34, plus tolerated 8-char FOOBAR01)
+  ⇒ base.id ≠ tag filamentId; tag→catalog mapping is Creality-internal, UNVERIFIED.
+- Tests: run 8 rewritten as acceptance (a) name-only×2 → one row stable id; (b) id+new name →
+  rename, id kept; (c) unknown id + name match → existing id wins; (d) both unknown → insert
+  with explicit id. Runs 1/3 'add'→'register'. ALL 9 RUNS PASS offline.
+- LIVE: deployed via _swagger_deploy.py; all 4 acceptance cases PASSed against
+  http://k2plus:7125/server/material (throwaway ZzTest rows, deleted after; catalog 135).
+  **NO restart needed** — engine is exec'd per request; material_api.py byte-identical.
+- openapi.json POST + id-param descriptions document the two-tier key + immutability.
+- DEFERRED (scoped out by user): custom-only filter + LIST_CUSTOM_FILAMENTS console macro,
+  full-detail dump (?detail=full). Dormant unwired helpers already in engine.
