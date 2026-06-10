@@ -590,3 +590,76 @@ unrelated to this change.
   (`.bak.prefields`); the new fields/macro activate on the next Klipper/firmware restart (deferred to user).
 - ALSO NEXT: CrealityPrint `ENSC_SYNC_FILAMENT_TO_LAN` hook (separate window); GitHub Release of the private
   repo when ready; user does a Klipper restart to load the new REGISTER_MATERIAL fields.
+
+## SIDE QUEST — the port-8000 camera page (RESOLVED 2026-06-09)
+
+Teaching value: a complete miniature RE case — symptom → process isolation → wire-level probe →
+binary strings → community confirmation. Also a textbook "security through obscurity" example.
+
+- **Symptom:** `http://k2plus:8000` used to return an embedded WebRTC player page; now blank.
+  User suspected our filament-sync changes or a clobbered nginx config.
+- **Eliminations (in order):** nginx.conf live == rootfs byte-for-byte (only serves Fluidd on
+  4408 — never owned 8000). `cam_app` + `webrtc_local` both running; 8000 bound (LISTEN in
+  /proc/net/tcp6). md5 of `webrtc_local` AND `web-server` identical live vs `/rom` — nothing
+  clobbered, this is STOCK behavior.
+- **Wire-level findings (raw-socket probes):** GET on ANY path at :8000 → `200 OK,
+  Content-Length: 0` (the page deliberately not served). But `POST /call/webrtc_local` with a
+  base64 `{type:offer,sdp}` → full 1468-B H264 SDP answer + CORS `*` — **signaling fully alive**.
+  Port 80 = `web-server` (libhv/1.3.3, started by `/etc/init.d/app`, static root
+  `/usr/share/frontend/` which ships EMPTY except `downloads/` symlinks); its own
+  `/call/webrtc_local` route is token-gated (JWT — `token error`) — so they DO have auth, just
+  not where the camera answers.
+- **Binary archaeology:** the original player HTML is still EMBEDDED in `/usr/bin/webrtc_local`
+  (strings: "Video On Demand", `addTransceiver('video',{direction:'sendrecv'})`, POST
+  `/call/webrtc_local`, `Content-Type: plain/text`, answer = base64 JSON) — the GET handler that
+  served it was disabled, the string left behind.
+- **Community confirmation (the answer):** Creality firmware **v1.1.5.5 deliberately disabled
+  the port-8000 page** — support: "disabled for security reasons" (worked ≤ v1.1.5.2). Forum:
+  forum.creality.com/t/k2-plus-camera-feed-no-longer-on-port-8000/51384. The "fix" removed only
+  the HTML; the unauthenticated signaling endpoint — the actual attack surface — still answers.
+  Security through obscurity, and thin: `strings` on the binary hands you the client back.
+- **Our fix (= the community workaround):** reconstructed the player (`scratch/camera.html`,
+  improved: `recvonly` transceiver — the diagnostic-page
+
+## OpenAPI / Swagger for the REST surface (v1.8.0, 2026-06-09)
+
+Made the cloud-free material REST API self-describing. Design = SAME "one implementation"
+rule as the rest of the project: the spec is GENERATED FROM the engine's field maps, not
+hand-maintained, so it can never drift.
+
+- **Engine (`register_material.py`):** added `build_openapi()` + `--openapi` (META op, touches
+  no catalog files). Walks `IDENTITY_PARAMS` + `KV_PARAM_MAP` + `BASE_PARAM_MAP` -> 32 settable
+  POST query params (vendor REQUIRED), classifies types by membership (temps/DRY*/RANK ->
+  integer, DENSITY/FLOW/COST/SHRINK/MAXSPEED/DIAMETER -> number, SOLUBLE/SUPPORT -> enum 0/1,
+  else string), and documents Moonraker's `{"result": ...}` envelope on the GET/POST/DELETE
+  responses. Emits OpenAPI 3.0.3.
+- **Component (`material_api.py`):** two new endpoints, registered with `wrap_result=False`
+  (raw body, not the `{"result":...}` wrapper) + `transports=["http"]`:
+    - `GET /server/material/openapi.json` -> shells out to `--openapi`, returns the dict
+      (Tornado emits application/json).
+    - `GET /server/material/docs` -> RapiDoc HTML (spec-url="openapi.json", allow-try).
+  All three (docs, spec, API) live under `/server/` which nginx already proxies to Moonraker
+  on :4408 -> same-origin, so Swagger "Try it out" needs no CORS.
+- **Moonraker internals confirmed (read-only, live):** `Server.register_endpoint` is aliased to
+  `app.register_local_handler(uri, methods, cb, transports=ALL_TRANSPORTS, wrap_result=True)`
+  (`moonraker.py:90`); with `wrap_result=False` the DynamicRequestHandler `finish()`es the raw
+  result (`app.py:700`). The `register_endpoint` at `app.py:400` is the DEBUG-only variant
+  (guards `is_debug_enabled` + `/debug` prefix) -- not the one components use.
+- **Tested offline:** `test_offline.py` run 9 added -- spec is valid 3.x, vendor-only-required,
+  full 32-field surface, mintemp typed integer, every op has responses. All 9 runs PASS.
+- **LIVE-VERIFIED on the printer 2026-06-09** (user restarted Moonraker; agent is boundary-blocked
+  from restarting it). `scratch/_swagger_deploy.py --verify` -> 4/4 PASS:
+  `GET /server/material/openapi.json` = 200 application/json, openapi 3.0.3, 32 fields, UNWRAPPED;
+  `GET /server/material/docs` = 200 text/html, RapiDoc; `GET /server/material/rapidoc-min.js` =
+  200 application/javascript, 662202 B same-origin; `GET /server/material` still wrapped (regression
+  intact). Docs UI: http://k2plus:7125/server/material/docs. VERSION 1.7.0 -> 1.8.0.
+- **FULLY OFFLINE:** RapiDoc 9.3.4 (662 KB IIFE build) is VENDORED (`local_sync/moonraker/vendor/`)
+  and served same-origin via Moonraker's `register_static_file_handler` (exposed on Server at
+  `moonraker.py:92`; correct .js MIME via FileRequestHandler). Installs to
+  `/mnt/UDISK/printer_data/rapidoc-min.js` (md5-verified byte-exact on push); `rapidoc_path:` in
+  `[material_api]` overrides. Docs page loads the local copy first, CDN fallback only if it 404s.
+  Static handler registers only if the file isfile() at Moonraker start -> push asset BEFORE restart.
+- Deploy = 3 files (`_swagger_deploy.py`): engine + component + vendored lib, each `.bak.preswagger`.
+  NOTE timing: a `--verify` run that straddles the Moonraker-restart window shows the first request(s)
+  as "connection refused" then later ones 200 -> just re-run once it's fully up.
+- TODO (HARD RULE): propagate to course book.

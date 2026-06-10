@@ -379,6 +379,148 @@ def write_atomic(path, obj, backup=True):
     os.replace(tmp, path)
 
 
+# --------------------------------------------------------------------------- #
+# OpenAPI / Swagger self-description
+# --------------------------------------------------------------------------- #
+# The REST surface (components/material_api.py) is generated FROM these field
+# maps so the spec can never drift from the engine. Numeric classification is by
+# membership; any unclassified field falls back to string (safe + still listed).
+_INT_PARAMS = set(BASE_PARAM_MAP) | {
+    "MINTEMP", "MAXTEMP", "NOZZLETEMP", "NOZZLETEMP1", "BEDTEMP", "BEDTEMP1",
+    "COOLPLATETEMP", "COOLPLATETEMP1", "ENGPLATETEMP", "ENGPLATETEMP1",
+    "TEXTUREDPLATETEMP", "TEXTUREDPLATETEMP1", "CHAMBERTEMP", "SOFTENINGTEMP"}
+_NUM_PARAMS = {"DENSITY", "DIAMETER", "COST", "SHRINK", "FLOW", "MAXSPEED"}
+_BOOL_PARAMS = {"SOLUBLE", "SUPPORT"}
+_IDENTITY_DESC = {
+    "VENDOR": "Filament vendor. Becomes base.brand -> its own group on the "
+              "on-screen vendor dropdown. REQUIRED.",
+    "TYPE": "Material type (PLA, PETG, ABS, ...). Default PLA.",
+    "NAME": "Display name. Default '<vendor> <type> @Creality K2 Plus <nozzle> nozzle'. "
+            "Upsert identity key.",
+    "ID": "Explicit base.id (= CFS RFID Material Code). Auto-minted U#### if omitted.",
+    "NOZZLE": "Nozzle diameter in mm. Default 0.4.",
+}
+
+
+def _param_schema(name):
+    if name in _INT_PARAMS:
+        return {"type": "integer"}
+    if name in _NUM_PARAMS:
+        return {"type": "number"}
+    if name in _BOOL_PARAMS:
+        return {"type": "string", "enum": ["0", "1"]}
+    return {"type": "string"}
+
+
+def _post_query_params():
+    """Every settable field as an OpenAPI query parameter, in a stable order:
+    identity first, then kvParam fields, then base-direct fields."""
+    out = []
+    for name in IDENTITY_PARAMS:
+        p = {"name": name.lower(), "in": "query",
+             "required": name == "VENDOR",
+             "description": _IDENTITY_DESC.get(name, ""),
+             "schema": _param_schema(name)}
+        out.append(p)
+    for name, kv in KV_PARAM_MAP.items():
+        desc = "slicer kvParam: %s" % kv
+        if name == "COLOR":
+            desc += " (settable over REST; gcode cannot send '#')"
+        out.append({"name": name.lower(), "in": "query", "required": False,
+                    "description": desc, "schema": _param_schema(name)})
+    for name, bf in BASE_PARAM_MAP.items():
+        out.append({"name": name.lower(), "in": "query", "required": False,
+                    "description": "base field: %s" % bf,
+                    "schema": _param_schema(name)})
+    return out
+
+
+def build_openapi(server_url="/"):
+    """Construct the OpenAPI 3.0 document for /server/material. Responses are
+    wrapped in Moonraker's {"result": ...} envelope (wrap_result=True on the
+    data endpoints), which the schemas below reflect."""
+    def wrapped(inner):
+        return {"type": "object", "properties": {"result": inner}}
+    material = {
+        "type": "object",
+        "description": "A catalog material. base{} holds the dropdown-visible "
+                       "identity; kvParam{} the slicer fields.",
+        "properties": {
+            "base": {"type": "object", "properties": {
+                "brand": {"type": "string", "description": "vendor (dropdown group)"},
+                "name": {"type": "string"}, "type": {"type": "string"},
+                "id": {"type": "string"}}, "additionalProperties": True},
+            "kvParam": {"type": "object", "additionalProperties": {"type": "string"}},
+        },
+        "additionalProperties": True,
+    }
+    return {
+        "openapi": "3.0.3",
+        "info": {
+            "title": "K2 Plus Local Material Catalog",
+            "version": ENGINE_VERSION,
+            "description": "Cloud-free REST surface for the K2 Plus filament "
+                           "catalog, symmetric with the REGISTER_MATERIAL / "
+                           "UNREGISTER_MATERIAL / QUERY_MATERIALS gcode macros. "
+                           "All write ops are non-destructive upserts keyed on "
+                           "base.name; delete is by id only.",
+        },
+        "servers": [{"url": server_url}],
+        "paths": {
+            "/server/material": {
+                "get": {
+                    "operationId": "listMaterials",
+                    "summary": "List all materials",
+                    "responses": {"200": {"description": "the full catalog",
+                        "content": {"application/json": {"schema": wrapped({
+                            "type": "object", "properties": {
+                                "count": {"type": "integer"},
+                                "materials": {"type": "array", "items": material}}})}}}},
+                },
+                "post": {
+                    "operationId": "registerMaterial",
+                    "summary": "Register or update a material (non-destructive upsert)",
+                    "description": "Creates a row, or updates the existing row with "
+                                   "the same name. vendor is required; every other "
+                                   "field is optional.",
+                    "parameters": _post_query_params(),
+                    "responses": {"200": {"description": "upsert result",
+                        "content": {"application/json": {"schema": wrapped({
+                            "type": "object", "properties": {
+                                "action": {"type": "string",
+                                           "description": "register | update"},
+                                "brand": {"type": "string"},
+                                "id": {"type": "string"},
+                                "name": {"type": "string"},
+                                "count": {"type": "integer"}}})}}},
+                        "400": {"description": "vendor missing"}},
+                },
+                "delete": {
+                    "operationId": "removeMaterial",
+                    "summary": "Remove a material by id (by id ONLY)",
+                    "parameters": [{"name": "id", "in": "query", "required": True,
+                                    "description": "base.id of the row to remove",
+                                    "schema": {"type": "string"}}],
+                    "responses": {"200": {"description": "remove result",
+                        "content": {"application/json": {"schema": wrapped({
+                            "type": "object", "properties": {
+                                "action": {"type": "string"},
+                                "removed": {"type": "array",
+                                            "items": {"type": "string"}},
+                                "count": {"type": "integer"}}})}}},
+                        "400": {"description": "id missing"}},
+                },
+            },
+            "/server/material/openapi.json": {"get": {
+                "operationId": "getOpenApi", "summary": "This OpenAPI document",
+                "responses": {"200": {"description": "the spec (unwrapped)"}}}},
+            "/server/material/docs": {"get": {
+                "operationId": "getDocs", "summary": "Interactive API docs (HTML)",
+                "responses": {"200": {"description": "docs UI"}}}},
+        },
+    }
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Locally register a slicer filament "
                                  "profile into the K2 Plus material catalog.")
@@ -402,6 +544,10 @@ def main(argv=None):
                     help="DELETE op: remove rows matching NAME=.. and/or BRAND=..")
     ap.add_argument("--list", dest="list_op", action="store_true",
                     help="READ op: print all materials as JSON and exit (no write)")
+    ap.add_argument("--openapi", action="store_true",
+                    help="META op: print the OpenAPI 3.0 spec for the REST surface and exit")
+    ap.add_argument("--server-url", default="/",
+                    help="OpenAPI servers[].url (default '/', i.e. same origin)")
     # params mode (single-line gcode / CLI; used when --profile is absent)
     ap.add_argument("--vendor", help="params mode: filament vendor/brand, no spaces [required]")
     ap.add_argument("--type", dest="ftype", help="params mode: material type (default PLA)")
@@ -423,6 +569,12 @@ def main(argv=None):
                     metavar="KEY=VALUE",
                     help="params mode: set any field as KEY=VALUE (repeatable)")
     args = ap.parse_args(argv)
+
+    # ---- META op: openapi ----------------------------------------------------
+    # Pure self-description; touches no catalog files.
+    if args.openapi:
+        print(json.dumps(build_openapi(args.server_url), ensure_ascii=False))
+        return 0
 
     db_path = args.db or os.path.join(args.box_dir, "material_database.json")
     opt_path = args.option or os.path.join(args.box_dir, "material_option.json")

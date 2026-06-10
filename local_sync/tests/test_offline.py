@@ -237,6 +237,23 @@ def main():
         check(len(ovr) == 1 and ovr[0]["base"]["id"] == "OV222",
               "explicit ID override applied (OV111 -> OV222)")
 
+        print("\n# run 9 (META op: --openapi spec is valid + complete)")
+        r = subprocess.run(base_cmd + ["--openapi"], capture_output=True, text=True)
+        check(r.returncode == 0, "--openapi rc == 0")
+        spec = json.loads(r.stdout.strip().splitlines()[-1])
+        check(spec.get("openapi", "").startswith("3."), "openapi 3.x document")
+        post = spec["paths"]["/server/material"]["post"]["parameters"]
+        names = [p["name"] for p in post]
+        req = [p["name"] for p in post if p.get("required")]
+        check(req == ["vendor"], "vendor is the only required POST field")
+        check("color" in names and "weightpermeter" in names and "flow" in names,
+              "full param surface exposed (kv + base fields)")
+        check(next(p for p in post if p["name"] == "mintemp")["schema"]["type"]
+              == "integer", "mintemp typed as integer")
+        for pth, ops in spec["paths"].items():
+            for m, op in ops.items():
+                check("responses" in op, "%s %s has responses" % (m.upper(), pth))
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:

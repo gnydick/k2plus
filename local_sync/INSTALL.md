@@ -99,6 +99,28 @@ curl -X DELETE "http://192.168.0.130:7125/server/material?id=02345"
 `POST` ⇄ `REGISTER_MATERIAL`, `DELETE` ⇄ `UNREGISTER_MATERIAL`, `GET` ⇄ `QUERY_MATERIALS`.
 Both call the same engine, so behavior is identical.
 
+#### OpenAPI / Swagger
+The same component self-describes, so the REST surface works with any OpenAPI tool:
+```bash
+# OpenAPI 3.0 spec (generated from the engine's field maps -> never drifts)
+curl "http://192.168.0.130:7125/server/material/openapi.json"
+```
+```
+# interactive docs UI (RapiDoc, "Try it out" works same-origin):
+http://192.168.0.130:7125/server/material/docs
+```
+The spec enumerates the **complete** POST surface — all 32 settable fields with
+types (`vendor` required) — and documents Moonraker's `{"result": ...}` response
+envelope. Import `openapi.json` into Postman / Insomnia / swagger-editor, or use
+it for client codegen.
+
+The docs UI (RapiDoc) is **vendored onto the printer** and served same-origin at
+`/server/material/rapidoc-min.js`, so the page works on a fully offline LAN — no
+internet needed. (If that asset is ever absent, the page falls back to the public
+CDN automatically.) The vendored copy installs to
+`/mnt/UDISK/printer_data/rapidoc-min.js`; override with `rapidoc_path:` under
+`[material_api]` in `moonraker.conf`.
+
 You can also register a full slicer preset: upload its JSON to the printer's
 Moonraker `config` root as `register_material_stage.json`, then send bare
 `REGISTER_MATERIAL`.
