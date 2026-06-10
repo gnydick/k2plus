@@ -618,8 +618,39 @@ binary strings → community confirmation. Also a textbook "security through obs
   forum.creality.com/t/k2-plus-camera-feed-no-longer-on-port-8000/51384. The "fix" removed only
   the HTML; the unauthenticated signaling endpoint — the actual attack surface — still answers.
   Security through obscurity, and thin: `strings` on the binary hands you the client back.
-- **Our fix (= the community workaround):** reconstructed the player (`scratch/camera.html`,
-  improved: `recvonly` transceiver — the diagnostic-page
+- **Our fix (= the community workaround):** reconstruct the player and host it ourselves, since
+  the firmware only deleted the *served HTML*, not the signaling. `scratch/camera.html` is that
+  player, with a diagnostic log pane and one correctness fix over the stock page: it offers a
+  **`recvonly`** video transceiver instead of the original `sendrecv` (the browser only ever
+  receives the camera; it never sends).
+- **Wire-protocol re-validated this session (2026-06-09, read-only raw-socket probes, no printer
+  write):**
+  - `POST /call/webrtc_local` with a base64 `{type:offer}` → `200`, ~1.4 KB **H264** SDP answer.
+  - The server answers **`a=sendonly` H264 regardless** of whether the offer is `recvonly` or
+    `sendrecv` (probed both) — so `recvonly` is the correct, cleaner choice; the stock `sendrecv`
+    was over-asking. (`scratch/_cam_sdp_probe.py`)
+  - **CORS preflight passes for a local file:** `OPTIONS /call/webrtc_local` returns
+    `Access-Control-Allow-Origin: *` and lists `Content-Type` in `Allow-Headers`; POST is a
+    safelisted method, so a `null`-origin `file://` page is allowed to POST. (So the page works
+    either opened locally OR served from the printer.)
+- **Already served FROM the printer (found this session):** `/usr/share/frontend/camera.html`
+  exists and is live at **`http://k2plus/camera.html`** (port-80 `web-server`, libhv; static root
+  `/usr/share/frontend/`). `/` is an **overlayfs** with a writable upper on `/dev/mmcblk0p10`, so
+  it persists across reboots (NOT lost like a tmpfs). A prior session deployed it; it's the older
+  hardcoded-endpoint variant but already `recvonly`, and the signaling above confirms it works.
+- **Improved local copy (NOT yet deployed):** `scratch/camera.html` was upgraded to **auto-derive
+  the endpoint from the page's own host** (`location.hostname` + `:8000`), so it works by hostname
+  OR IP with no editing, plus an editable override box. `scratch/_cam_deploy.py` pushes it to
+  `/usr/share/frontend/camera.html` (backs up `.bak`); web-server serves it immediately, **no
+  restart needed**. Deploy deferred — the live older copy already works.
+- **Teaching value (if ever course-booked under the RE tracks, NOT the feature notes):** a complete
+  miniature RE loop — symptom → process/identity isolation (md5 vs `/rom` proved nothing was
+  clobbered) → wire-level probe → binary `strings` (player HTML still embedded in the binary) →
+  community confirmation. And a clean "security through obscurity" specimen: hiding the client HTML
+  while leaving the unauthenticated signaling endpoint answering is no security at all — `strings`
+  on `/usr/bin/webrtc_local` hands the client straight back.
+- **STATUS: RESOLVED.** Not our regression (stock firmware v1.1.5.5 behavior); fix is live on the
+  printer; an improved copy is staged in scratch for an optional future push.
 
 ## OpenAPI / Swagger for the REST surface (v1.8.0, 2026-06-09)
 
