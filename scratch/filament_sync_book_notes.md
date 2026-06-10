@@ -638,11 +638,12 @@ binary strings → community confirmation. Also a textbook "security through obs
   `/usr/share/frontend/`). `/` is an **overlayfs** with a writable upper on `/dev/mmcblk0p10`, so
   it persists across reboots (NOT lost like a tmpfs). A prior session deployed it; it's the older
   hardcoded-endpoint variant but already `recvonly`, and the signaling above confirms it works.
-- **Improved local copy (NOT yet deployed):** `scratch/camera.html` was upgraded to **auto-derive
-  the endpoint from the page's own host** (`location.hostname` + `:8000`), so it works by hostname
-  OR IP with no editing, plus an editable override box. `scratch/_cam_deploy.py` pushes it to
-  `/usr/share/frontend/camera.html` (backs up `.bak`); web-server serves it immediately, **no
-  restart needed**. Deploy deferred — the live older copy already works.
+- **Improved copy DEPLOYED 2026-06-09:** `scratch/camera.html` was upgraded to **auto-derive the
+  endpoint from the page's own host** (`location.hostname` + `:8000`), so it works by hostname OR
+  IP with no editing, plus an editable override box. `scratch/_cam_deploy.py` pushed it to
+  `/usr/share/frontend/camera.html` (5978 B; old copy → `.bak`); web-server served it immediately,
+  **no restart needed** (HTTP fetch confirmed recvonly + auto-host live). Now live at
+  `http://k2plus/camera.html`.
 - **Teaching value (if ever course-booked under the RE tracks, NOT the feature notes):** a complete
   miniature RE loop — symptom → process/identity isolation (md5 vs `/rom` proved nothing was
   clobbered) → wire-level probe → binary `strings` (player HTML still embedded in the binary) →
