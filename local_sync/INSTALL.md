@@ -70,10 +70,14 @@ Reopen the material screen and your vendor appears in the dropdown.
 > **Staged-file mode carries the *entire* slicer profile** (every temperature, plate
 > setting, retraction, etc.) — params mode above is the curated single-line set.
 
-> **`ID` is the material's identity.** The `id` you pass becomes `base.id` — the value the
-> CFS app's RFID **Material Code** must match. It's honored **verbatim** and wins even when you
-> re-register an existing material (so your own id scheme sticks); a *different* material can't be
-> overwritten by reusing its id. Omit `ID=` and a collision-free `U####` id is auto-assigned.
+> **`ID` is the material's PRIMARY key — immutable after creation (v1.9.0).** The upsert is
+> two-tier: an `ID` matching an existing row updates **that row** in place (rename included);
+> otherwise a matching `NAME` updates the same-named row and its **existing id wins** (a
+> differing `ID` is ignored — an issued id never changes, so sync clients and burned RFID tags
+> can reference it forever). Only a brand-new material inserts: with your `ID` if it's free,
+> else an auto-minted `U####`. Every response returns the canonical `result.id` — reconcile
+> against it. (Catalog `base.id` = the 5-char catalog code; the 6-hex `filamentId` on physical
+> CFS tags is a separate field — the tag→catalog mapping is Creality-internal/unverified.)
 > **Delete is by that id** (`UNREGISTER_MATERIAL ID=…` / `DELETE ?id=…` / `unregister_material.py --id`).
 
 ### Delete or list from gcode

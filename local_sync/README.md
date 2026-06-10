@@ -74,6 +74,16 @@ Optional params: `DENSITY= DIAMETER= NOZZLE= ID= NAME=`. All values must be **sp
 params can't contain spaces); the display name is auto-built as `"<VENDOR> <TYPE> @Creality K2 Plus
 <NOZZLE> nozzle"`. `COLOR` is not a param (`#` starts a gcode comment) — use staged-file mode for a colour.
 
+### Upsert key & ids (v1.9.0)
+The upsert uses a **two-tier key**: `ID` is the **primary key** — if it matches an existing row, that
+row is updated in place (including a rename when `NAME` differs). Otherwise `NAME` is the **secondary
+key** — a same-named row is updated, and its **existing id wins** (ids are **immutable** after creation;
+a differing `ID` on a name match is ignored). Only a brand-new material inserts: with your `ID` if free,
+else a minted `U####`. Every response returns the row's canonical id (`result.id`) — sync clients (the
+slicer) reconcile their preset ids against it. Note: the catalog `base.id` is the 5-char catalog code
+(`#####`/`A####` convention); it is NOT the 6-hex `filamentId` burned on physical CFS RFID tags (that
+mapping lives in Creality's firmware and is unverified).
+
 ## Offline test (no printer, no network)
 ```
 py -3 tests/test_offline.py      # 17 assertions vs scratch/_verify_db.json — PASS

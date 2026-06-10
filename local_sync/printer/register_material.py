@@ -196,7 +196,7 @@ def build_base(profile, kv, vendor, ftype, name, fid):
     set to the custom vendor (the fix)."""
     colour = kv.get("default_filament_colour") or "#FFFFFF"
     base = {
-        "id": fid,  # finalized later (uniqueness)
+        "id": fid,  # the caller's desired id; upsert() resolves the canonical id
         "brand": vendor,            # <<< THE FIX: custom vendor becomes the brand
         "name": name,
         "meterialType": ftype,      # sic -- OEM spelling
@@ -224,26 +224,11 @@ def build_base(profile, kv, vendor, ftype, name, fid):
 # --------------------------------------------------------------------------- #
 # catalog upsert
 # --------------------------------------------------------------------------- #
-def existing_ids(db):
-    return set(e.get("base", {}).get("id", "") for e in db["result"]["list"])
-
-
-def finalize_id(db, entry):
-    """Honor the caller's explicit `id` whenever it isn't already taken by a
-    DIFFERENT-named material -- so a chosen id (e.g. a CFS/RFID Material Code) wins,
-    even when updating an existing same-named row. Otherwise keep the same-named
-    row's current id, else mint a collision-free U#### id."""
-    name = entry["base"]["name"]
-    desired = entry["base"]["id"]
-    used_by_others = {e.get("base", {}).get("id")
-                      for e in db["result"]["list"]
-                      if e.get("base", {}).get("name") != name}
-    if desired and desired not in used_by_others:
-        return desired
-    for e in db["result"]["list"]:
-        if e.get("base", {}).get("name") == name and e["base"].get("id"):
-            return e["base"]["id"]
-    ids = existing_ids(db)
+def mint_uid(db):
+    """Next free U#### id (5 chars: 'U' + 4 digits, the vendor-letter+4-digits
+    ecosystem convention). Used only when inserting a name-only material with no
+    caller id."""
+    ids = {e.get("base", {}).get("id", "") for e in db["result"]["list"]}
     n = 1
     while ("U%04d" % n) in ids:
         n += 1
@@ -251,18 +236,47 @@ def finalize_id(db, entry):
 
 
 def upsert(db, entry):
-    """Replace the entry with the same base.name (our own prior registration),
-    else append. Returns ('update'|'add')."""
+    """Two-tier-key upsert into the catalog. Returns (action, canonical_id) where
+    action is 'register' (insert) or 'update'. Sets entry['base']['id'] to the
+    canonical id in every branch.
+
+      Tier 1 (id = PRIMARY key): the caller's id matches an existing row -> update
+        that row in place, INCLUDING a rename if the name differs; id unchanged.
+      Tier 2 (name = SECONDARY key): a row with the same name exists -> update it,
+        but the row's EXISTING id wins -- ids are immutable, so a differing caller
+        id is ignored (never overwrite a row's id).
+      Insert: otherwise add a new row -- use the caller's id if given and free,
+        else mint the next U####.
+
+    Id immutability is the contract that makes bidirectional slicer sync safe: an
+    id, once issued, references the same material forever (burned RFID tags rely
+    on it)."""
     lst = db["result"]["list"]
     name = entry["base"]["name"]
-    for i, e in enumerate(lst):
+    desired = (entry["base"].get("id") or "").strip()
+
+    if desired:                                   # Tier 1 -- match by id
+        for i, e in enumerate(lst):
+            if e.get("base", {}).get("id") == desired:
+                entry["base"]["id"] = desired
+                lst[i] = entry
+                db["result"]["count"] = len(lst)
+                return "update", desired
+
+    for i, e in enumerate(lst):                   # Tier 2 -- match by name
         if e.get("base", {}).get("name") == name:
+            keep = e.get("base", {}).get("id") or desired or mint_uid(db)
+            entry["base"]["id"] = keep
             lst[i] = entry
             db["result"]["count"] = len(lst)
-            return "update"
+            return "update", keep
+
+    ids = {e.get("base", {}).get("id", "") for e in lst}   # Insert
+    new_id = desired if (desired and desired not in ids) else mint_uid(db)
+    entry["base"]["id"] = new_id
     lst.append(entry)
     db["result"]["count"] = len(lst)
-    return "add"
+    return "register", new_id
 
 
 def collect_params(args):
@@ -335,14 +349,52 @@ def regen_options(db):
     return options
 
 
-def list_materials(db):
-    """Read op: a compact list of every catalog material (for QUERY / REST GET)."""
+def is_custom(entry):
+    """A 'custom' material = one the user added, marked by Creality's own
+    `userMaterial` flag (non-empty path). Stock/official rows have it empty."""
+    return bool(entry.get("userMaterial"))
+
+
+def list_materials(db, custom_only=False, full=False):
+    """Read op: list catalog materials (for QUERY / REST GET / 2-way sync).
+      custom_only -> only user-added rows (userMaterial non-empty);
+      full        -> the COMPLETE entry per material (base + kvParam + nozzle +
+                     userMaterial), suitable for round-tripping back to a slicer;
+                     otherwise a compact {brand,type,name,id} summary."""
     out = []
     for e in db["result"]["list"]:
-        b = e.get("base", {})
-        out.append({"brand": b.get("brand"), "meterialType": b.get("meterialType"),
-                    "name": b.get("name"), "id": b.get("id")})
+        if custom_only and not is_custom(e):
+            continue
+        if full:
+            out.append(e)
+        else:
+            b = e.get("base", {})
+            out.append({"brand": b.get("brand"), "meterialType": b.get("meterialType"),
+                        "name": b.get("name"), "id": b.get("id")})
     return out
+
+
+def format_lines(materials, full=False):
+    """Human-readable console rendering (for the gcode macros). One filament per
+    line: 'brand | type | id | name'. `full` adds a second indented detail line."""
+    if not materials:
+        return "(no materials)"
+    lines = []
+    for m in materials:
+        b = m.get("base", m)  # full entries nest under base; summaries are flat
+        brand = b.get("brand", "?")
+        mtype = b.get("meterialType") or b.get("type") or "?"
+        fid = b.get("id") or "-"
+        name = b.get("name", "")
+        lines.append("%-12s %-8s %-7s %s" % (brand, mtype, fid, name))
+        if full:
+            kv = m.get("kvParam", {})
+            nz = m.get("nozzleDiameter")
+            hot = kv.get("nozzle_temperature") or kv.get("nozzle_temperature_range_high")
+            lines.append("    nozzle=%s  hotend=%s  density=%s  flow=%s  userMaterial=%s"
+                         % (nz, hot, kv.get("filament_density"),
+                            kv.get("filament_flow_ratio"), bool(m.get("userMaterial"))))
+    return "\n".join(lines)
 
 
 def remove_rows(db, ids):
@@ -396,8 +448,11 @@ _IDENTITY_DESC = {
               "on-screen vendor dropdown. REQUIRED.",
     "TYPE": "Material type (PLA, PETG, ABS, ...). Default PLA.",
     "NAME": "Display name. Default '<vendor> <type> @Creality K2 Plus <nozzle> nozzle'. "
-            "Upsert identity key.",
-    "ID": "Explicit base.id (= CFS RFID Material Code). Auto-minted U#### if omitted.",
+            "SECONDARY upsert key (matched when no id matches).",
+    "ID": "base.id -- the PRIMARY upsert key, IMMUTABLE after creation. If it matches an "
+          "existing row that row is updated (and renamed if NAME differs); otherwise it is "
+          "used for a new row. Optional: a name-only insert mints the next U####. A differing "
+          "id on a NAME match is ignored (an existing row's id never changes).",
     "NOZZLE": "Nozzle diameter in mm. Default 0.4.",
 }
 
@@ -479,18 +534,27 @@ def build_openapi(server_url="/"):
                 },
                 "post": {
                     "operationId": "registerMaterial",
-                    "summary": "Register or update a material (non-destructive upsert)",
-                    "description": "Creates a row, or updates the existing row with "
-                                   "the same name. vendor is required; every other "
-                                   "field is optional.",
+                    "summary": "Register or update a material (two-tier-key upsert)",
+                    "description": "Non-destructive upsert with a TWO-TIER key. "
+                                   "(1) if `id` matches an existing row, that row is "
+                                   "updated in place -- including a rename if `name` "
+                                   "differs; (2) else if `name` matches, that row is "
+                                   "updated and its EXISTING id wins (ids are immutable -- "
+                                   "a differing `id` is ignored); (3) else a new row is "
+                                   "inserted, using `id` if given and free, otherwise a "
+                                   "minted U####. `vendor` is required; every other field "
+                                   "is optional. The response's `result.id` is always the "
+                                   "row's canonical id -- reconcile your preset against it.",
                     "parameters": _post_query_params(),
-                    "responses": {"200": {"description": "upsert result",
+                    "responses": {"200": {"description":
+                        "upsert result (result.id = the row's canonical, immutable id)",
                         "content": {"application/json": {"schema": wrapped({
                             "type": "object", "properties": {
                                 "action": {"type": "string",
-                                           "description": "register | update"},
+                                           "description": "register (insert) | update"},
                                 "brand": {"type": "string"},
-                                "id": {"type": "string"},
+                                "id": {"type": "string",
+                                       "description": "canonical immutable id of the row"},
                                 "name": {"type": "string"},
                                 "count": {"type": "integer"}}})}}},
                         "400": {"description": "vendor missing"}},
@@ -638,16 +702,17 @@ def main(argv=None):
     }
 
     db = load_json(db_path)
-    entry["base"]["id"] = finalize_id(db, entry)
-    action = upsert(db, entry)
+    # The two-tier upsert owns id resolution (primary key = id, secondary = name)
+    # and returns the canonical id -- which the caller (e.g. the slicer) reconciles.
+    action, canonical_id = upsert(db, entry)
     options = None if args.no_option_regen else regen_options(db)
 
     log("%s: brand=%r type=%r name=%r id=%r -> %d entries"
-        % (action, vendor, ftype, name, entry["base"]["id"], db["result"]["count"]))
+        % (action, vendor, ftype, name, canonical_id, db["result"]["count"]))
 
     if args.dry_run:
         log("dry-run: no files written")
-        print(json.dumps({"action": action, "brand": vendor, "id": entry["base"]["id"],
+        print(json.dumps({"action": action, "brand": vendor, "id": canonical_id,
                           "name": name, "count": db["result"]["count"]}))
         return 0
 
@@ -664,7 +729,7 @@ def main(argv=None):
     else:
         write_atomic(opt_path, options, backup=not args.no_backup)
 
-    print(json.dumps({"action": action, "brand": vendor, "id": entry["base"]["id"],
+    print(json.dumps({"action": action, "brand": vendor, "id": canonical_id,
                       "name": name, "count": db["result"]["count"]}))
     return 0
 

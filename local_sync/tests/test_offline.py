@@ -90,7 +90,7 @@ def main():
         lst1 = db1["result"]["list"]
         new = [e for e in lst1 if e["base"]["name"] == FIXTURE_PROFILE["name"]]
 
-        check(res1["action"] == "add", "action == add")
+        check(res1["action"] == "register", "action == register (insert)")
         check(len(lst1) == n_before + 1, "list grew by exactly 1 (%d -> %d)" % (n_before, len(lst1)))
         check(db1["result"]["count"] == len(lst1), "result.count == len(list) (%d)" % db1["result"]["count"])
         check(len(new) == 1, "exactly one Foobar Test PLA row")
@@ -141,7 +141,7 @@ def main():
         auto_name = "SUNLU PETG @Creality K2 Plus 0.4 nozzle"
         sun = [e for e in db3["result"]["list"] if e["base"]["brand"] == "SUNLU"]
         opt3 = json.load(open(opt_path, encoding="utf-8"))
-        check(res3["action"] == "add", "params-mode action == add")
+        check(res3["action"] == "register", "params-mode action == register")
         check(any(e["base"]["name"] == auto_name for e in sun),
               "params-mode auto-built name == '%s'" % auto_name)
         check(any(e["base"]["meterialType"] == "PETG" and e["base"]["minTemp"] == 230
@@ -226,16 +226,56 @@ def main():
         check(any(e["base"]["brand"] == "Creality" for e in db7["result"]["list"]),
               "official rows intact after deletes")
 
-        print("\n# run 8 (explicit ID override: the caller's id wins on re-register)")
-        ovr_base = base_cmd + ["--set", "VENDOR=OvrCo", "--set", "TYPE=PLA"]
-        subprocess.run(ovr_base + ["--set", "ID=OV111"], capture_output=True, text=True)
-        r = subprocess.run(ovr_base + ["--set", "ID=OV222"], capture_output=True, text=True)
-        res8 = json.loads(r.stdout.strip().splitlines()[-1])
-        db8 = json.load(open(db_path, encoding="utf-8"))
-        ovr = [e for e in db8["result"]["list"] if e["base"]["brand"] == "OvrCo"]
-        check(res8["action"] == "update", "re-register same name -> update")
-        check(len(ovr) == 1 and ovr[0]["base"]["id"] == "OV222",
-              "explicit ID override applied (OV111 -> OV222)")
+        # --- run 8: two-tier-key upsert + id immutability (acceptance a-d) -----
+        def reg(**kv):
+            """Register via params mode; return the parsed JSON response."""
+            cmd = list(base_cmd)
+            for k, v in kv.items():
+                cmd += ["--set", "%s=%s" % (k.upper(), v)]
+            r = subprocess.run(cmd, capture_output=True, text=True)
+            return json.loads(r.stdout.strip().splitlines()[-1])
+
+        def rows(pred):
+            db = json.load(open(db_path, encoding="utf-8"))
+            return [e for e in db["result"]["list"] if pred(e)]
+
+        print("\n# run 8a (name-only twice -> one row, stable minted id)")
+        a1 = reg(VENDOR="AcmeA", TYPE="PLA", NAME="Acme A1")
+        a2 = reg(VENDOR="AcmeA", TYPE="PLA", NAME="Acme A1")
+        check(a1["id"] and a1["id"] == a2["id"], "(a) same id in both responses")
+        check(a1["action"] == "register" and a2["action"] == "update",
+              "(a) first inserts, second updates")
+        check(len(rows(lambda e: e["base"]["name"] == "Acme A1")) == 1,
+              "(a) exactly one row")
+
+        print("\n# run 8b (known id + new name -> rename, id immutable)")
+        reg(VENDOR="AcmeB", TYPE="PLA", NAME="Bee One", ID="K1234")
+        b = reg(VENDOR="AcmeB", TYPE="PLA", NAME="Bee Two", ID="K1234")
+        check(b["id"] == "K1234" and b["action"] == "update",
+              "(b) id-match -> update, id stays K1234")
+        krows = rows(lambda e: e["base"]["id"] == "K1234")
+        check(len(krows) == 1 and krows[0]["base"]["name"] == "Bee Two",
+              "(b) row renamed to 'Bee Two', still one K1234 row")
+        check(not rows(lambda e: e["base"]["name"] == "Bee One"),
+              "(b) old name gone (renamed, not duplicated)")
+
+        print("\n# run 8c (unknown id + name match -> existing id wins)")
+        reg(VENDOR="AcmeC", TYPE="PLA", NAME="Cee One", ID="U0007")
+        c = reg(VENDOR="AcmeC", TYPE="PETG", NAME="Cee One", ID="P0042")
+        check(c["id"] == "U0007" and c["action"] == "update",
+              "(c) name-match keeps existing id U0007 (P0042 ignored)")
+        check(not rows(lambda e: e["base"]["id"] == "P0042"), "(c) P0042 absent")
+        crows = rows(lambda e: e["base"]["name"] == "Cee One")
+        check(len(crows) == 1 and crows[0]["base"]["id"] == "U0007",
+              "(c) one row, id still U0007")
+
+        print("\n# run 8d (unknown id + unknown name -> insert with explicit id)")
+        d = reg(VENDOR="AcmeD", TYPE="PLA", NAME="Dee One", ID="Z0009")
+        check(d["id"] == "Z0009" and d["action"] == "register",
+              "(d) inserted with the explicit id Z0009")
+        check(bool(rows(lambda e: e["base"]["id"] == "Z0009"
+                        and e["base"]["name"] == "Dee One")),
+              "(d) Z0009 / 'Dee One' row present")
 
         print("\n# run 9 (META op: --openapi spec is valid + complete)")
         r = subprocess.run(base_cmd + ["--openapi"], capture_output=True, text=True)
