@@ -199,7 +199,8 @@ def build_base(profile, kv, vendor, ftype, name, fid):
         "id": fid,  # the caller's desired id; upsert() resolves the canonical id
         "brand": vendor,            # <<< THE FIX: custom vendor becomes the brand
         "name": name,
-        "meterialType": ftype,      # sic -- OEM spelling
+        "meterialType": ftype,      # sic -- OEM spelling (the dropdown reads this)
+        "type": ftype,              # field-contract spelling (the slicer reads this)
         "colors": [colour],
         "density": _to_float(kv.get("filament_density"), 1.24),
         "diameter": kv.get("filament_diameter") or "1.75",
@@ -235,42 +236,42 @@ def mint_uid(db):
     return "U%04d" % n
 
 
-def upsert(db, entry):
-    """Two-tier-key upsert into the catalog. Returns (action, canonical_id) where
-    action is 'register' (insert) or 'update'. Sets entry['base']['id'] to the
-    canonical id in every branch.
-
-      Tier 1 (id = PRIMARY key): the caller's id matches an existing row -> update
-        that row in place, INCLUDING a rename if the name differs; id unchanged.
-      Tier 2 (name = SECONDARY key): a row with the same name exists -> update it,
-        but the row's EXISTING id wins -- ids are immutable, so a differing caller
-        id is ignored (never overwrite a row's id).
-      Insert: otherwise add a new row -- use the caller's id if given and free,
-        else mint the next U####.
-
+def find_match(db, desired_id, name):
+    """THE two-tier key, in one place. Returns (index, keep_id):
+      Tier 1 (id = PRIMARY key): a row whose base.id == desired_id;
+      Tier 2 (name = SECONDARY key): else a row whose base.name == name -- and its
+        EXISTING id wins (ids are immutable; a differing caller id is ignored);
+      no match -> (-1, None).
     Id immutability is the contract that makes bidirectional slicer sync safe: an
     id, once issued, references the same material forever (burned RFID tags rely
     on it)."""
     lst = db["result"]["list"]
-    name = entry["base"]["name"]
-    desired = (entry["base"].get("id") or "").strip()
-
-    if desired:                                   # Tier 1 -- match by id
+    desired_id = (desired_id or "").strip()
+    if desired_id:
         for i, e in enumerate(lst):
-            if e.get("base", {}).get("id") == desired:
-                entry["base"]["id"] = desired
-                lst[i] = entry
-                db["result"]["count"] = len(lst)
-                return "update", desired
-
-    for i, e in enumerate(lst):                   # Tier 2 -- match by name
+            if e.get("base", {}).get("id") == desired_id:
+                return i, desired_id
+    for i, e in enumerate(lst):
         if e.get("base", {}).get("name") == name:
-            keep = e.get("base", {}).get("id") or desired or mint_uid(db)
-            entry["base"]["id"] = keep
-            lst[i] = entry
-            db["result"]["count"] = len(lst)
-            return "update", keep
+            keep = e.get("base", {}).get("id") or desired_id or mint_uid(db)
+            return i, keep
+    return -1, None
 
+
+def upsert(db, entry):
+    """Two-tier-key upsert, FULL-REPLACE semantics (staged-file mode: the slicer
+    sends a complete resolved preset, so the whole entry is authoritative).
+    Params-mode partial updates merge in main() instead -- see the field
+    contract's rule 1. Returns (action, canonical_id); sets entry['base']['id']
+    to the canonical id in every branch."""
+    lst = db["result"]["list"]
+    idx, keep = find_match(db, entry["base"].get("id"), entry["base"]["name"])
+    if idx >= 0:
+        entry["base"]["id"] = keep
+        lst[idx] = entry
+        db["result"]["count"] = len(lst)
+        return "update", keep
+    desired = (entry["base"].get("id") or "").strip()
     ids = {e.get("base", {}).get("id", "") for e in lst}   # Insert
     new_id = desired if (desired and desired not in ids) else mint_uid(db)
     entry["base"]["id"] = new_id
@@ -295,6 +296,19 @@ def collect_params(args):
     return P
 
 
+def provided_kv_fields(P):
+    """Map ONLY the explicitly-provided params to their kvParam keys, for the
+    partial-upsert merge: known canonicals -> their mapped slicer key, extension
+    params -> their lowercased name verbatim (field-contract rule). Identity and
+    base-direct params are handled separately."""
+    out = {}
+    for canon, val in P.items():
+        if canon in IDENTITY_PARAMS or canon in BASE_PARAM_MAP:
+            continue
+        out[KV_PARAM_MAP.get(canon, canon.lower())] = val
+    return out
+
+
 def synth_profile(P):
     """Build a slicer-style profile from a canonical params dict P, for params-mode
     (one-line gcode / CLI) registration. Identity comes from VENDOR/TYPE/NAME/NOZZLE;
@@ -314,6 +328,15 @@ def synth_profile(P):
     for canon, kvfield in KV_PARAM_MAP.items():
         if canon in P:
             prof[kvfield] = [P[canon]]
+    # Extension passthrough (field-contract rule: param name == kvParam key,
+    # stored verbatim). Any param not in the known maps lands in kvParam under
+    # its lowercased name -- e.g. filament_temp_type, filament_is_flexible. The
+    # slicer applies kvParam keys generically on pull, so printer-side additions
+    # flow to it with zero slicer changes.
+    known = set(IDENTITY_PARAMS) | set(KV_PARAM_MAP) | set(BASE_PARAM_MAP)
+    for canon, val in P.items():
+        if canon not in known:
+            prof[canon.lower()] = [val]
     # sensible defaults so base{} is well-formed even from a bare VENDOR/TYPE
     prof.setdefault("nozzle_temperature_range_low", ["190"])
     prof.setdefault("nozzle_temperature_range_high", ["240"])
@@ -349,52 +372,20 @@ def regen_options(db):
     return options
 
 
-def is_custom(entry):
-    """A 'custom' material = one the user added, marked by Creality's own
-    `userMaterial` flag (non-empty path). Stock/official rows have it empty."""
-    return bool(entry.get("userMaterial"))
-
-
-def list_materials(db, custom_only=False, full=False):
-    """Read op: list catalog materials (for QUERY / REST GET / 2-way sync).
-      custom_only -> only user-added rows (userMaterial non-empty);
-      full        -> the COMPLETE entry per material (base + kvParam + nozzle +
-                     userMaterial), suitable for round-tripping back to a slicer;
-                     otherwise a compact {brand,type,name,id} summary."""
+def list_materials(db, full=False):
+    """Read op: list catalog materials.
+      full -> the COMPLETE entry per material (base + kvParam + nozzleDiameter +
+              userMaterial), the field-contract Pull shape -- the slicer reads
+              materials[].base + kvParam and applies kvParam keys generically;
+      else -> a compact {brand,type,name,id} summary (gcode console)."""
+    if full:
+        return list(db["result"]["list"])
     out = []
     for e in db["result"]["list"]:
-        if custom_only and not is_custom(e):
-            continue
-        if full:
-            out.append(e)
-        else:
-            b = e.get("base", {})
-            out.append({"brand": b.get("brand"), "meterialType": b.get("meterialType"),
-                        "name": b.get("name"), "id": b.get("id")})
+        b = e.get("base", {})
+        out.append({"brand": b.get("brand"), "meterialType": b.get("meterialType"),
+                    "name": b.get("name"), "id": b.get("id")})
     return out
-
-
-def format_lines(materials, full=False):
-    """Human-readable console rendering (for the gcode macros). One filament per
-    line: 'brand | type | id | name'. `full` adds a second indented detail line."""
-    if not materials:
-        return "(no materials)"
-    lines = []
-    for m in materials:
-        b = m.get("base", m)  # full entries nest under base; summaries are flat
-        brand = b.get("brand", "?")
-        mtype = b.get("meterialType") or b.get("type") or "?"
-        fid = b.get("id") or "-"
-        name = b.get("name", "")
-        lines.append("%-12s %-8s %-7s %s" % (brand, mtype, fid, name))
-        if full:
-            kv = m.get("kvParam", {})
-            nz = m.get("nozzleDiameter")
-            hot = kv.get("nozzle_temperature") or kv.get("nozzle_temperature_range_high")
-            lines.append("    nozzle=%s  hotend=%s  density=%s  flow=%s  userMaterial=%s"
-                         % (nz, hot, kv.get("filament_density"),
-                            kv.get("filament_flow_ratio"), bool(m.get("userMaterial"))))
-    return "\n".join(lines)
 
 
 def remove_rows(db, ids):
@@ -443,6 +434,20 @@ _INT_PARAMS = set(BASE_PARAM_MAP) | {
     "TEXTUREDPLATETEMP", "TEXTUREDPLATETEMP1", "CHAMBERTEMP", "SOFTENINGTEMP"}
 _NUM_PARAMS = {"DENSITY", "DIAMETER", "COST", "SHRINK", "FLOW", "MAXSPEED"}
 _BOOL_PARAMS = {"SOLUBLE", "SUPPORT"}
+# SanityPrint extension params (see material-sync-field-contract.md): the param
+# name IS the kvParam key, stored verbatim -- representative of the generic rule
+# that ANY unrecognized param passes through to kvParam under its own name.
+_EXTENSION_PARAMS = {
+    "filament_temp_type": ("integer", "0=HighTemp 1=LowTemp 2=HighLowCompatible 3=Undefined"),
+    "filament_cooling_smart_zone": ("string", "cooling slowdown smart zone, '0'/'1'"),
+    "filament_bed_adhesion_strength": ("number", "bed adhesion yield strength (MPa)"),
+    "filament_thermal_length": ("number", "thermal expansion characteristic length (mm)"),
+    "filament_brim_adhesion_coeff": ("number", "brim adhesion multiplier"),
+    "filament_small_island_threshold": ("number", "small-island slowdown threshold (mm^2)"),
+    "filament_chamber_temp_limit": ("integer", "max safe chamber temp degC, 0 = no limit"),
+    "filament_is_flexible": ("string", "TPU-like flexible material, '0'/'1'"),
+}
+
 _IDENTITY_DESC = {
     "VENDOR": "Filament vendor. Becomes base.brand -> its own group on the "
               "on-screen vendor dropdown. REQUIRED.",
@@ -487,6 +492,10 @@ def _post_query_params():
         out.append({"name": name.lower(), "in": "query", "required": False,
                     "description": "base field: %s" % bf,
                     "schema": _param_schema(name)})
+    for name, (typ, desc) in _EXTENSION_PARAMS.items():
+        out.append({"name": name, "in": "query", "required": False,
+                    "description": "extension kvParam (stored verbatim): %s" % desc,
+                    "schema": {"type": typ}})
     return out
 
 
@@ -525,7 +534,10 @@ def build_openapi(server_url="/"):
             "/server/material": {
                 "get": {
                     "operationId": "listMaterials",
-                    "summary": "List all materials",
+                    "summary": "List all materials (full entries: base + kvParam)",
+                    "description": "Field-contract Pull: each material carries its "
+                                   "complete base{} and kvParam{} (kvParam keys are "
+                                   "literal slicer config names -- apply generically).",
                     "responses": {"200": {"description": "the full catalog",
                         "content": {"application/json": {"schema": wrapped({
                             "type": "object", "properties": {
@@ -535,15 +547,19 @@ def build_openapi(server_url="/"):
                 "post": {
                     "operationId": "registerMaterial",
                     "summary": "Register or update a material (two-tier-key upsert)",
-                    "description": "Non-destructive upsert with a TWO-TIER key. "
+                    "description": "PARTIAL upsert with a TWO-TIER key. "
                                    "(1) if `id` matches an existing row, that row is "
                                    "updated in place -- including a rename if `name` "
                                    "differs; (2) else if `name` matches, that row is "
                                    "updated and its EXISTING id wins (ids are immutable -- "
                                    "a differing `id` is ignored); (3) else a new row is "
                                    "inserted, using `id` if given and free, otherwise a "
-                                   "minted U####. `vendor` is required; every other field "
-                                   "is optional. The response's `result.id` is always the "
+                                   "minted U####. On update, any param ABSENT from the "
+                                   "request leaves the stored value untouched (partial "
+                                   "upsert). Any param not listed here also passes through "
+                                   "verbatim as a kvParam key under its own (lowercased) "
+                                   "name. `vendor` is required; every other field is "
+                                   "optional. The response's `result.id` is always the "
                                    "row's canonical id -- reconcile your preset against it.",
                     "parameters": _post_query_params(),
                     "responses": {"200": {"description":
@@ -608,6 +624,9 @@ def main(argv=None):
                     help="DELETE op: remove rows matching NAME=.. and/or BRAND=..")
     ap.add_argument("--list", dest="list_op", action="store_true",
                     help="READ op: print all materials as JSON and exit (no write)")
+    ap.add_argument("--full", action="store_true",
+                    help="with --list: complete entries (base + kvParam + nozzle + "
+                         "userMaterial) -- the field-contract Pull shape for 2-way sync")
     ap.add_argument("--openapi", action="store_true",
                     help="META op: print the OpenAPI 3.0 spec for the REST surface and exit")
     ap.add_argument("--server-url", default="/",
@@ -648,7 +667,8 @@ def main(argv=None):
     if args.list_op:
         db = load_json(db_path)
         print(json.dumps({"count": db["result"].get("count"),
-                          "materials": list_materials(db)}, ensure_ascii=False))
+                          "materials": list_materials(db, full=args.full)},
+                         ensure_ascii=False))
         return 0
 
     # ---- DELETE op: remove ---------------------------------------------------
@@ -672,6 +692,7 @@ def main(argv=None):
         return 0
 
     # ---- CREATE/UPDATE op: register -----------------------------------------
+    params = None
     if args.profile:
         profile = load_json(args.profile)
     else:
@@ -683,8 +704,35 @@ def main(argv=None):
     notes = parse_notes(profile)
     vendor, ftype, name, fid = derive_identity(profile, notes)
     kv = build_kvparam(profile)
-    base = build_base(profile, kv, vendor, ftype, name, fid)
     nozzle = flatten(profile.get("nozzle_diameter")) or DEFAULT_NOZZLE
+
+    db = load_json(db_path)
+
+    idx, keep_id, ob = -1, None, {}
+    if params is not None:
+        # Params mode = PARTIAL upsert (field-contract rule 1): on a match, any
+        # param absent from the request leaves the stored value untouched --
+        # including the synth defaults, which apply only to a fresh insert.
+        idx, keep_id = find_match(db, fid, name)
+        if idx >= 0:
+            old = db["result"]["list"][idx]
+            ob = old.get("base", {})
+            if "NAME" not in params:        # absent name = keep, not rename
+                name = ob.get("name") or name
+            if "TYPE" not in params:
+                ftype = ob.get("meterialType") or ftype
+            if "NOZZLE" not in params:
+                oz = old.get("nozzleDiameter")
+                nozzle = (oz[0] if isinstance(oz, list) and oz else oz) or nozzle
+            kv = dict(old.get("kvParam") or {})
+            kv.update(provided_kv_fields(params))
+
+    base = build_base(profile, kv, vendor, ftype, name, fid)
+    if idx >= 0:
+        # preserve untouched base-direct fields (no kvParam equivalent)
+        for canon, bf in BASE_PARAM_MAP.items():
+            if canon not in params:
+                base[bf] = ob.get(bf, base[bf])
 
     # stickiness marker: persist the source profile and point userMaterial at it
     # (the cloud merge re-injects entries whose userMaterial path is non-empty).
@@ -701,10 +749,16 @@ def main(argv=None):
         "userMaterial": marker_path,
     }
 
-    db = load_json(db_path)
-    # The two-tier upsert owns id resolution (primary key = id, secondary = name)
-    # and returns the canonical id -- which the caller (e.g. the slicer) reconciles.
-    action, canonical_id = upsert(db, entry)
+    if params is not None and idx >= 0:
+        # partial-merge update in place; id immutability via keep_id
+        entry["base"]["id"] = keep_id
+        db["result"]["list"][idx] = entry
+        db["result"]["count"] = len(db["result"]["list"])
+        action, canonical_id = "update", keep_id
+    else:
+        # staged mode (full replace) or params-mode insert: upsert owns id
+        # resolution and returns the canonical id the caller reconciles against.
+        action, canonical_id = upsert(db, entry)
     options = None if args.no_option_regen else regen_options(db)
 
     log("%s: brand=%r type=%r name=%r id=%r -> %d entries"

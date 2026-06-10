@@ -129,3 +129,9 @@ the two Moonraker calls above via the existing
 > Klipper restart** — do it from the **printer screen** (firmware restart), NOT Moonraker
 > `/printer/restart` (that yanks klippy out from under the Creality UI and crashes the touchscreen).
 > `REGISTER_MATERIAL` itself never restarts Klipper, so ongoing syncs are non-disruptive.
+
+## Sync field contract
+The authoritative push/pull contract with the slicer (SanityPrint) — param→field mapping,
+extension params, partial-upsert rules, response shape — is `../material-sync-field-contract.md`
+(repo root). The engine implements it: partial upsert (absent params untouched), verbatim
+kvParam passthrough for unknown params, full-entry Pull on REST GET.

@@ -294,6 +294,36 @@ def main():
             for m, op in ops.items():
                 check("responses" in op, "%s %s has responses" % (m.upper(), pth))
 
+        print("\n# run 10 (field contract: partial upsert, extension passthrough, full pull)")
+        # seed a row with temps + flow + drytemp
+        s = reg(VENDOR="CtrCo", TYPE="PETG", NAME="Ctr One", ID="C7001",
+                MINTEMP="220", MAXTEMP="260", FLOW="0.93", DRYTEMP="65")
+        # partial update: density + one extension param ONLY -> everything else kept
+        u = reg(VENDOR="CtrCo", ID="C7001", DENSITY="1.27", FILAMENT_TEMP_TYPE="2")
+        check(u["action"] == "update" and u["id"] == "C7001",
+              "partial update hit the row by id")
+        check(u["name"] == "Ctr One", "absent NAME -> kept (no accidental rename)")
+        row = rows(lambda e: e["base"]["id"] == "C7001")[0]
+        kv, b = row["kvParam"], row["base"]
+        check(kv.get("filament_flow_ratio") == "0.93", "absent flow untouched")
+        check(kv.get("nozzle_temperature_range_low") == "220"
+              and b.get("minTemp") == 220, "absent mintemp untouched (not reset to default)")
+        check(kv.get("filament_density") == "1.27", "provided density updated")
+        check(b.get("dryingTemp") == 65, "absent base-direct drytemp preserved")
+        check(kv.get("filament_temp_type") == "2",
+              "extension param stored verbatim under its own kvParam key")
+        check(b.get("meterialType") == "PETG" and b.get("type") == "PETG",
+              "absent TYPE kept; base.type mirrors meterialType (contract pull)")
+        # full pull shape
+        r = subprocess.run(base_cmd + ["--list", "--full"], capture_output=True, text=True)
+        full = json.loads(r.stdout.strip().splitlines()[-1])["materials"]
+        c = [m for m in full if m.get("base", {}).get("id") == "C7001"][0]
+        check("kvParam" in c and "base" in c and "nozzleDiameter" in c,
+              "--full returns complete entries (base + kvParam + nozzle)")
+        r = subprocess.run(base_cmd + ["--list"], capture_output=True, text=True)
+        compact = json.loads(r.stdout.strip().splitlines()[-1])["materials"]
+        check("kvParam" not in compact[0], "plain --list stays compact (gcode console)")
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:

@@ -120,7 +120,10 @@ class MaterialApi:
         low = {str(k).lower(): v for k, v in args.items()}
         argv = [self.python, self.helper]
         if action == "GET":
-            argv.append("--list")
+            # Field-contract Pull: complete entries (base + kvParam + ...) so the
+            # slicer can apply kvParam keys generically. The gcode QUERY_MATERIALS
+            # macro keeps the compact listing (console-friendly).
+            argv += ["--list", "--full"]
         elif action == "DELETE":
             argv.append("--remove")
             if "id" not in low:
