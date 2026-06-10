@@ -93,10 +93,20 @@ def main():
         if not os.path.exists(src):
             raise SystemExit("missing payload file: " + src)
         put(cli, src, "%s/%s" % (STAGE, f))
-    # Moonraker REST component lives one dir over; ship it beside install.sh
-    mat = os.path.join(HERE, "..", "moonraker", "material_api.py")
-    if os.path.exists(mat):
-        put(cli, mat, "%s/material_api.py" % STAGE)
+    # Optional extras living outside printer/ (present in the dev tree and in the
+    # release tarball; install.sh skips whatever is absent):
+    #   material_api.py  -- Moonraker REST component
+    #   rapidoc-min.js   -- vendored docs UI (offline Swagger)
+    #   VERSION          -- installer banner
+    for rel, name in ((("..", "moonraker", "material_api.py"), "material_api.py"),
+                      (("..", "moonraker", "vendor", "rapidoc-min.js"), "rapidoc-min.js"),
+                      (("..", "VERSION"), "VERSION"),
+                      (("VERSION",), "VERSION"),
+                      (("material_api.py",), "material_api.py"),
+                      (("rapidoc-min.js",), "rapidoc-min.js")):
+        src = os.path.join(HERE, *rel)
+        if os.path.exists(src):
+            put(cli, src, "%s/%s" % (STAGE, name))
     print("[k2-fsync] payload staged.")
 
     sub = "uninstall" if args.uninstall else ""

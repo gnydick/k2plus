@@ -139,8 +139,22 @@ Non-destructive to everything else; backs up both catalog files first and refres
 the dropdown cache. Reopen the material screen afterward.
 
 ## Update
-Re-run the same install command (Option A or B). A restart is only needed when the
-macro itself changes (the installer tells you).
+Re-run the same install command (Option A or B) with the new release — the installer is
+idempotent and restart-smart:
+
+```bash
+python deploy.py --printer-ip 192.168.0.130        # that's the whole upgrade
+```
+
+- **Engine-only changes** (most releases): live immediately — the helper runs fresh on
+  every request; nothing restarts.
+- **REST-component / docs-UI changes**: the installer md5-compares the Moonraker component
+  (and detects a newly-added docs lib) and bounces **Moonraker only when actually needed**.
+- **Macro/extra changes** (rare): the installer tells you — one firmware-restart **from the
+  printer screen** (never Moonraker `/printer/restart`; it crashes the Creality UI).
+
+Your registered filaments are never touched by an upgrade (the catalog lives in
+`material_database.json`, which only `REGISTER/UNREGISTER` ops write, with timestamped backups).
 
 ## Uninstall
 ```bash

@@ -10,8 +10,8 @@
 # restart from the PRINTER SCREEN is needed after install to load the macro.
 set -e
 
-VERSION="1.7.0"
 HERE="$(cd "$(dirname "$0")" 2>/dev/null && pwd)"
+VERSION="$(cat "$HERE/VERSION" 2>/dev/null || echo dev)"
 EXTRAS_DIR=/usr/share/klipper/klippy/extras
 DATA_DIR=/mnt/UDISK/printer_data
 HELPER_DST="$DATA_DIR/register_material.py"
@@ -34,8 +34,9 @@ uninstall() {
         say "removed include from printer.cfg (backup: $PRINTER_CFG.bak.fsync-uninstall)"
     fi
     rm -f "$HELPER_DST" "$CFG_DIR/register_material.cfg" \
-          "$EXTRAS_DIR/gcode_shell_command.py"
-    say "removed helper, macro cfg, and the Klipper extra."
+          "$EXTRAS_DIR/gcode_shell_command.py" \
+          "$DATA_DIR/rapidoc-min.js"
+    say "removed helper, macro cfg, the Klipper extra, and the docs-UI lib."
     # Moonraker REST component
     moon_changed=0
     if [ -f "$MOON_COMPONENTS/material_api.py" ]; then
@@ -90,6 +91,14 @@ if [ -f "$HERE/material_api.py" ] && [ -d "$MOON_COMPONENTS" ]; then
     [ "$new_sum" != "$old_sum" ] && moon_changed=1
     cp "$HERE/material_api.py" "$MOON_COMPONENTS/material_api.py"
     say "component -> $MOON_COMPONENTS/material_api.py"
+    # vendored RapiDoc -> offline docs UI at /server/material/docs. The component
+    # registers its static handler only if the file exists at Moonraker START, so
+    # a NEWLY-appearing lib also requires the restart.
+    if [ -f "$HERE/rapidoc-min.js" ]; then
+        [ -f "$DATA_DIR/rapidoc-min.js" ] || moon_changed=1
+        cp "$HERE/rapidoc-min.js" "$DATA_DIR/rapidoc-min.js"
+        say "docs UI  -> $DATA_DIR/rapidoc-min.js (offline Swagger at :7125/server/material/docs)"
+    fi
     if ! grep -qF "$MOON_SECTION" "$MOON_CONF"; then
         cp "$MOON_CONF" "$MOON_CONF.bak.preregister"
         printf '\n%s\n' "$MOON_SECTION" >> "$MOON_CONF"

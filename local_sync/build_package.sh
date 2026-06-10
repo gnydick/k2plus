@@ -19,7 +19,12 @@ cp "$ROOT/printer/install.sh" \
    "$ROOT/printer/register_material.cfg" \
    "$STAGE/"
 cp "$ROOT/moonraker/material_api.py" "$STAGE/material_api.py"
+# vendored RapiDoc -> fully-offline Swagger docs UI on the printer
+cp "$ROOT/moonraker/vendor/rapidoc-min.js" "$STAGE/rapidoc-min.js"
+cp "$ROOT/moonraker/vendor/rapidoc-min.js.LICENSE.txt" "$STAGE/rapidoc-min.js.LICENSE.txt"
 cp "$ROOT/INSTALL.md" "$STAGE/README.md"
+# the push/pull field contract -- reference for slicer-side integrators
+cp "$ROOT/../material-sync-field-contract.md" "$STAGE/CONTRACT.md"
 cp "$ROOT/printer/deploy.py" "$STAGE/deploy.py"
 cp "$ROOT/printer/unregister_material.py" "$STAGE/unregister_material.py"
 cp "$ROOT/VERSION" "$STAGE/VERSION"
