@@ -643,7 +643,8 @@ binary strings → community confirmation. Also a textbook "security through obs
   IP with no editing, plus an editable override box. `scratch/_cam_deploy.py` pushed it to
   `/usr/share/frontend/camera.html` (5978 B; old copy → `.bak`); web-server served it immediately,
   **no restart needed** (HTTP fetch confirmed recvonly + auto-host live). Now live at
-  `http://k2plus/camera.html`.
+  `http://k2plus/camera.html`. **Feed VISUALLY CONFIRMED in-browser 2026-06-09 (VIDEO PLAYING);**
+  the `.bak` was then removed from the printer (cleanup — new version proven working).
 - **Teaching value (if ever course-booked under the RE tracks, NOT the feature notes):** a complete
   miniature RE loop — symptom → process/identity isolation (md5 vs `/rom` proved nothing was
   clobbered) → wire-level probe → binary `strings` (player HTML still embedded in the binary) →
