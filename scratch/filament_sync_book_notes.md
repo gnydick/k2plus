@@ -766,3 +766,20 @@ the contract's Pull (plain REST GET, not ?detail=full).
   k2plus-filament-sync-1.10.1.tar.gz + .sha256
   (13a14ce43f3acb77c0d85e0f81a4711a2a4d797edaec7a8a1044c5ec9cfa0777). This is the OTA-recovery
   path: firmware update resets the overlay → re-run deploy.py from the release.
+
+## v1.11.0 — per-nozzle calibration (2026-06-15)
+
+- **Problem:** a material is ONE catalog row, but PA/flow are calibrated per nozzle. The slicer
+  collapses a material's per-nozzle filament presets into ONE push: shared fields once (flat
+  `kvParam`), each nozzle's calibration as `<slicer_key>@<nozzle>` params.
+- **Engine:** new `split_nozzle_params(kv)` (rsplit on `@`) routes `<key>@<nozzle>` to
+  `nozzleParam[<nozzle>][<key>]` (sibling of `kvParam`); plain keys stay flat. `nozzleDiameter`
+  becomes the sorted set of nozzles that carry calibration. Per-nozzle PARTIAL-UPSERT merge:
+  `old_np` is merged bucket-by-bucket so re-syncing one nozzle never clobbers the others
+  (field-contract rule 1, per nozzle). OpenAPI gains `nozzleDiameter` + `nozzleParam` and the POST
+  description documents the `@<nozzle>` routing.
+- **Contract:** `material-sync-field-contract.md` gains a "Per-nozzle calibration" section
+  (pressure_advance / enable_pressure_advance / filament_flow_ratio `@<n>`) + rule 1 extended.
+- **Tests:** new run 11 (7 assertions: one row two nozzles, both buckets, merge-no-clobber,
+  nozzleDiameter == sorted set, no `@` leaks into flat kvParam, `--full` exposes nozzleParam).
+  Full suite PASS offline. **Not yet deployed/live-verified; no GitHub Release cut yet.**

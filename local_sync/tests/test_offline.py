@@ -327,6 +327,40 @@ def main():
         compact = json.loads(r.stdout.strip().splitlines()[-1])["materials"]
         check("kvParam" not in compact[0], "plain --list stays compact (gcode console)")
 
+        print("\n# run 11 (per-nozzle calibration: nozzleParam buckets, merge, no clobber)")
+        # nozzle 0.2 with PA + flow, as one material
+        subprocess.run(base_cmd + [
+            "--vendor", "NozCo", "--type", "PLA", "--name", "Noz One", "--id", "N7001",
+            "--set", "pressure_advance@0.2=0.05", "--set", "enable_pressure_advance@0.2=1",
+            "--set", "filament_flow_ratio@0.2=0.95"], capture_output=True, text=True)
+        # nozzle 0.4 in a SEPARATE partial upsert -> must MERGE, not clobber 0.2
+        subprocess.run(base_cmd + [
+            "--vendor", "NozCo", "--id", "N7001",
+            "--set", "pressure_advance@0.4=0.03", "--set", "filament_flow_ratio@0.4=0.98"],
+            capture_output=True, text=True)
+        nrow = next((e for e in json.load(open(db_path, encoding="utf-8"))["result"]["list"]
+                     if e["base"]["id"] == "N7001"), None)
+        np_ = nrow.get("nozzleParam", {}) if nrow else {}
+        check(nrow is not None and len(rows(lambda e: e["base"]["id"] == "N7001")) == 1,
+              "per-nozzle: ONE material row for both nozzles")
+        check(set(np_.keys()) == {"0.2", "0.4"}, "nozzleParam has both 0.2 and 0.4 buckets")
+        check(np_.get("0.2", {}).get("pressure_advance") == "0.05"
+              and np_["0.2"].get("enable_pressure_advance") == "1"
+              and np_["0.2"].get("filament_flow_ratio") == "0.95",
+              "0.2 bucket intact after 0.4 sync (merge, no clobber)")
+        check(np_.get("0.4", {}).get("pressure_advance") == "0.03"
+              and np_["0.4"].get("filament_flow_ratio") == "0.98", "0.4 bucket stored")
+        check(nrow and nrow.get("nozzleDiameter") == ["0.2", "0.4"],
+              "nozzleDiameter == sorted nozzle set")
+        check(nrow and all("@" not in k for k in (nrow.get("kvParam") or {})),
+              "flat kvParam carries no '@' keys (all per-nozzle routed out)")
+        r = subprocess.run(base_cmd + ["--list", "--full"], capture_output=True, text=True)
+        cn = next(m for m in json.loads(r.stdout.strip().splitlines()[-1])["materials"]
+                  if m.get("base", {}).get("id") == "N7001")
+        check("nozzleParam" in cn
+              and cn["nozzleParam"].get("0.2", {}).get("pressure_advance") == "0.05",
+              "--full pull exposes nozzleParam")
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:

@@ -84,6 +84,13 @@ slicer) reconcile their preset ids against it. Note: the catalog `base.id` is th
 (`#####`/`A####` convention); it is NOT the 6-hex `filamentId` burned on physical CFS RFID tags (that
 mapping lives in Creality's firmware and is unverified).
 
+### Per-nozzle calibration (v1.11.0)
+A material is **one** catalog row, but calibration (pressure advance, flow) differs per nozzle. A param of
+the form `<slicer_key>@<nozzle>` (e.g. `pressure_advance@0.4=0.04`) is routed to `nozzleParam[<nozzle>]`
+(a sibling of `kvParam`) instead of the flat map, and `<nozzle>` joins the row's `nozzleDiameter` set — so a
+single row carries **every** nozzle's PA/flow. Per-nozzle buckets merge on partial upsert: re-syncing one
+nozzle updates only that bucket and never clobbers the others. Plain (non-`@`) keys stay flat in `kvParam`.
+
 ## Offline test (no printer, no network)
 ```
 py -3 tests/test_offline.py      # 17 assertions vs scratch/_verify_db.json — PASS

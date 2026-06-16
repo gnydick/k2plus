@@ -53,9 +53,27 @@
 | `filament_chamber_temp_limit` | int (degC) | max safe chamber temp, 0 = no limit |
 | `filament_is_flexible` | `"0"`/`"1"` | TPU-like flexible material |
 
+## Per-nozzle calibration params (ONE material, many nozzles)
+
+A material is a single catalog row, but its calibration differs per nozzle. Such a
+field is sent as `<slicer_key>@<nozzle>` and stored in `nozzleParam[<nozzle>]` (a
+sibling of `kvParam`), and `<nozzle>` joins the row's `nozzleDiameter` array.
+
+| Query param | nozzleParam key | Format |
+|---|---|---|
+| `pressure_advance@<n>` | `pressure_advance` | float |
+| `enable_pressure_advance@<n>` | `enable_pressure_advance` | `"0"`/`"1"` |
+| `filament_flow_ratio@<n>` | `filament_flow_ratio` | float |
+
+e.g. `pressure_advance@0.4=0.04`. The slicer collapses a material's per-nozzle
+filament presets into ONE push: shared fields once (flat `kvParam`), each nozzle's
+PA/flow as its own `@<n>` params. So flow is sent per-nozzle here; the flat `flow`
+param above is still accepted for single-nozzle clients. The generic rule: any
+`<key>@<nozzle>` param routes to `nozzleParam[<nozzle>][<key>]` verbatim.
+
 ## Rules
 
-1. Any param absent from a request -> leave that kvParam untouched (partial upsert).
+1. Any param absent from a request -> leave that kvParam untouched (partial upsert). Per-nozzle buckets merge the same way: re-syncing one nozzle updates `nozzleParam[<that nozzle>]` and leaves the other nozzles untouched.
 2. Two-tier upsert key: `id` first (update in place, rename allowed), then `name` (update, return existing id — never overwrite a row's id), else insert (mint `U####` or honor explicit unused id).
 3. Response shape on POST: `{"result":{"action":"register|update","brand":...,"id":...,"name":...,"count":N}}` — `id` must always be the row's canonical id; the slicer adopts it.
 4. On GET, every `kvParam` key the printer stores is applied generically by the slicer (keys are literal slicer config names) — so printer-side additions flow to the slicer with zero slicer changes.

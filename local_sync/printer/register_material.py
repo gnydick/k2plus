@@ -177,6 +177,24 @@ def build_kvparam(profile):
     return kv
 
 
+def split_nozzle_params(kv):
+    """Separate a kvParam-shaped dict into (flat, per_nozzle). A key of the form
+    '<slicer_key>@<nozzle>' (e.g. 'pressure_advance@0.4') is a PER-NOZZLE
+    calibration value: it goes to per_nozzle['0.4']['pressure_advance'], not the
+    flat map -- so ONE material row carries every nozzle's pressure-advance/flow.
+    Plain keys stay flat. Same 'key == literal slicer config name' rule as
+    kvParam, just nozzle-qualified."""
+    flat, per = {}, {}
+    for k, v in kv.items():
+        if "@" in k:
+            key, noz = k.rsplit("@", 1)
+            if key and noz:
+                per.setdefault(noz, {})[key] = v
+                continue
+        flat[k] = v
+    return flat, per
+
+
 def _to_int(s, default=0):
     try:
         return int(float(str(s).strip().rstrip("%")))
@@ -517,6 +535,14 @@ def build_openapi(server_url="/"):
                 "name": {"type": "string"}, "type": {"type": "string"},
                 "id": {"type": "string"}}, "additionalProperties": True},
             "kvParam": {"type": "object", "additionalProperties": {"type": "string"}},
+            "nozzleDiameter": {"type": "array", "items": {"type": "string"},
+                "description": "nozzles this material carries calibration for"},
+            "nozzleParam": {"type": "object",
+                "description": "per-nozzle calibration: nozzle -> {slicer_key: value} "
+                               "(e.g. pressure_advance, enable_pressure_advance, "
+                               "filament_flow_ratio). One row, every nozzle's PA/flow.",
+                "additionalProperties": {"type": "object",
+                                         "additionalProperties": {"type": "string"}}},
         },
         "additionalProperties": True,
     }
@@ -560,9 +586,16 @@ def build_openapi(server_url="/"):
                                    "request leaves the stored value untouched (partial "
                                    "upsert). Any param not listed here also passes through "
                                    "verbatim as a kvParam key under its own (lowercased) "
-                                   "name. `vendor` is required; every other field is "
-                                   "optional. The response's `result.id` is always the "
-                                   "row's canonical id -- reconcile your preset against it.",
+                                   "name. A param of the form `<key>@<nozzle>` (e.g. "
+                                   "`pressure_advance@0.4`) is stored PER-NOZZLE in "
+                                   "nozzleParam[<nozzle>] instead of flat kvParam, and "
+                                   "<nozzle> joins the material's nozzleDiameter set -- so "
+                                   "ONE material row carries every nozzle's pressure-advance / "
+                                   "flow calibration; per-nozzle buckets merge on partial "
+                                   "upsert (re-syncing one nozzle never clobbers the others). "
+                                   "`vendor` is required; every other field is optional. The "
+                                   "response's `result.id` is always the row's canonical id "
+                                   "-- reconcile your preset against it.",
                     "parameters": _post_query_params(),
                     "responses": {"200": {"description":
                         "upsert result (result.id = the row's canonical, immutable id)",
@@ -711,6 +744,7 @@ def main(argv=None):
     db = load_json(db_path)
 
     idx, keep_id, ob = -1, None, {}
+    old_np = {}
     if params is not None:
         # Params mode = PARTIAL upsert (field-contract rule 1): on a match, any
         # param absent from the request leaves the stored value untouched --
@@ -719,6 +753,7 @@ def main(argv=None):
         if idx >= 0:
             old = db["result"]["list"][idx]
             ob = old.get("base", {})
+            old_np = {n: dict(d) for n, d in (old.get("nozzleParam") or {}).items()}
             if "NAME" not in params:        # absent name = keep, not rename
                 name = ob.get("name") or name
             if "TYPE" not in params:
@@ -728,6 +763,18 @@ def main(argv=None):
                 nozzle = (oz[0] if isinstance(oz, list) and oz else oz) or nozzle
             kv = dict(old.get("kvParam") or {})
             kv.update(provided_kv_fields(params))
+
+    # Per-nozzle split: '<slicer_key>@<nozzle>' keys are calibration values bound
+    # to ONE nozzle of a multi-nozzle material (pressure advance, flow). They go
+    # to nozzleParam[<nozzle>], not flat kvParam, so a single row carries every
+    # nozzle's calibration.
+    kv, nozzleparam = split_nozzle_params(kv)
+    # Partial-upsert merge, per nozzle: re-syncing one nozzle updates that bucket
+    # and leaves the other nozzles untouched (field-contract rule 1, per nozzle).
+    if old_np:
+        for n, d in nozzleparam.items():
+            old_np.setdefault(n, {}).update(d)
+        nozzleparam = old_np
 
     base = build_base(profile, kv, vendor, ftype, name, fid)
     if idx >= 0:
@@ -742,11 +789,15 @@ def main(argv=None):
     safe = "".join(c if (c.isalnum() or c in "-_.") else "_" for c in name)
     marker_path = os.path.join(acct_dir, safe + ".json")
 
+    # nozzleDiameter = the sorted set of nozzles that carry calibration; for a
+    # plain (pre-per-nozzle) registration it stays the single declared nozzle.
+    nozzle_dia = sorted(nozzleparam) if nozzleparam else [nozzle]
     entry = {
         "engineVersion": ENGINE_VERSION,
         "printerIntName": PRINTER_INT_NAME,
-        "nozzleDiameter": [nozzle],
+        "nozzleDiameter": nozzle_dia,
         "kvParam": kv,
+        "nozzleParam": nozzleparam,
         "base": base,
         "userMaterial": marker_path,
     }
