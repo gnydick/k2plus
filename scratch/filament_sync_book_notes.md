@@ -782,4 +782,15 @@ the contract's Pull (plain REST GET, not ?detail=full).
   (pressure_advance / enable_pressure_advance / filament_flow_ratio `@<n>`) + rule 1 extended.
 - **Tests:** new run 11 (7 assertions: one row two nozzles, both buckets, merge-no-clobber,
   nozzleDiameter == sorted set, no `@` leaks into flat kvParam, `--full` exposes nozzleParam).
-  Full suite PASS offline. **Not yet deployed/live-verified; no GitHub Release cut yet.**
+  Full suite PASS offline.
+- **Commit/push:** 7d96882 on re/filament-sync; pushed to origin via gh HTTPS helper (ssh-agent
+  later restored — a newly loaded key now authenticates to GitHub).
+- **GitHub Release:** https://github.com/gnydick/k2plus/releases/tag/fsync-v1.11.0 — tag
+  `fsync-v1.11.0`, target re/filament-sync, assets = k2plus-filament-sync-1.11.0.tar.gz + .sha256
+  (593c407b7a8b9e0e6cbfb6453166492fbbebffba2c4314d8547e3befb031f5c4).
+- **DEPLOYED + LIVE-VERIFIED (2026-06-15):** `deploy.py` to k2plus installed v1.11.0. ENGINE-ONLY
+  update (material_api.py byte-identical to 1.10.1; it subprocesses the engine at
+  /mnt/UDISK/printer_data/register_material.py) → **NO Moonraker restart, NO firmware restart**
+  (install.sh moon_changed=0: component md5 unchanged, rapidoc + conf section already present).
+  Live `GET /server/material/openapi.json` now carries nozzleParam / nozzleDiameter / `@<nozzle>`
+  / "per-nozzle" — proving the new engine is served without any bounce.
