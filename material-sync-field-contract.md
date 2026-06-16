@@ -71,9 +71,31 @@ PA/flow as its own `@<n>` params. So flow is sent per-nozzle here; the flat `flo
 param above is still accepted for single-nozzle clients. The generic rule: any
 `<key>@<nozzle>` param routes to `nozzleParam[<nozzle>][<key>]` verbatim.
 
+## Color policy
+
+Colors are authored ONLY in the slicer. The printer stores `default_filament_colour`
+verbatim when the `color` param is provided and must NEVER fabricate a value
+(no `#FFFFFF` default). When the param is absent, the stored value is left
+untouched (absent stays absent). Junk values — empty string and the literal
+two-character string `""` — are never stored; the slicer likewise never sends
+them. Bare 6-hex values (gcode registrations cannot send `#`) may be
+normalized to `#RRGGBB` on either side.
+
 ## Rules
 
 1. Any param absent from a request -> leave that kvParam untouched (partial upsert). Per-nozzle buckets merge the same way: re-syncing one nozzle updates `nozzleParam[<that nozzle>]` and leaves the other nozzles untouched.
 2. Two-tier upsert key: `id` first (update in place, rename allowed), then `name` (update, return existing id — never overwrite a row's id), else insert (mint `U####` or honor explicit unused id).
 3. Response shape on POST: `{"result":{"action":"register|update","brand":...,"id":...,"name":...,"count":N}}` — `id` must always be the row's canonical id; the slicer adopts it.
 4. On GET, every `kvParam` key the printer stores is applied generically by the slicer (keys are literal slicer config names) — so printer-side additions flow to the slicer with zero slicer changes.
+
+## Delete (remove a material)
+
+`DELETE /server/material?id=<id>` — removal is **by id only** (the precise key; no
+name/brand bulk delete), non-destructive to every other row, and a timestamped
+backup is kept. Symmetric with the `UNREGISTER_MATERIAL ID=…` gcode macro.
+
+SanityPrint's pushes are id-less, so its remove flow first `GET`s the catalog,
+matches the target row by `(vendor=brand, name)` to learn its `id`, then `DELETE`s
+that id. The slicer only lists/removes rows it registered — those carrying a
+non-empty `userMaterial` marker; factory/official rows have no marker and are never
+deletable from the slicer.
