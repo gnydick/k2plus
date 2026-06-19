@@ -6,6 +6,8 @@
 #   POST   /server/material?vendor=..&type=..&..    -> register/update (create)
 #   DELETE /server/material?id=..                   -> remove (delete; BY ID ONLY)
 #
+#   GET    /server/material/device                  -> device status (loaded CFS
+#                                                      slots) w/ per-slot userMaterial
 #   GET    /server/material/openapi.json            -> OpenAPI 3.0 spec (raw)
 #   GET    /server/material/docs                    -> interactive Swagger/RapiDoc UI
 #
@@ -81,6 +83,10 @@ class MaterialApi:
             "rapidoc_path", "/mnt/UDISK/printer_data/rapidoc-min.js")
         self.server.register_endpoint(
             "/server/material", ["GET", "POST", "DELETE"], self._handle)
+        # Device status (loaded CFS slots) with each slot's userMaterial marker
+        # injected by the engine (joined from material_database.json).
+        self.server.register_endpoint(
+            "/server/material/device", ["GET"], self._device)
         # Self-description. HTTP-only; wrap_result=False -> raw body (the spec /
         # the HTML), not Moonraker's {"result": ...} envelope.
         self.server.register_endpoint(
@@ -139,6 +145,11 @@ class MaterialApi:
         result = await self._run(argv)
         logging.info("material_api %s -> %s", action, result)
         return result
+
+    async def _device(self, web_request):
+        # Engine reads material_box_info.json + material_database.json and echoes
+        # each loaded slot's userMaterial marker (join by filamentId -> base.id).
+        return await self._run([self.python, self.helper, "--device-status"])
 
     async def _openapi(self, web_request):
         # Engine builds the spec from its own field maps -> zero drift. Returned

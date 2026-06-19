@@ -2,6 +2,7 @@
 
 **Push** = `POST /server/material?<params>` (all data in query string; body is a throwaway `"{}"`, ignore it).
 **Pull** = `GET /server/material` (slicer reads `result.materials[].base` + `kvParam`).
+**Device status** = `GET /server/material/device` (loaded CFS slots, each annotated with `userMaterial`; see "Device status" below).
 
 ## Identity params (-> `base`)
 
@@ -11,6 +12,7 @@
 | `name` | `base.name` | Upsert match key (tier 2). The preset's display name |
 | `id` | `base.id` | Upsert primary key (tier 1). Omitted until the slicer holds a canonical id; **5 chars**; printer auto-mints `U####` when absent. Immutable after creation. Response must always return the row's canonical `result.id` |
 | `type` | `base.type` | `filament_type` (e.g. PLA, PETG, TPU, or custom strings) |
+| `account` | *(none — not stored)* | Owning account / user id. Selects the `usrMaterial/<account>/` subdir the stickiness marker is written under, so a cloud account's presets land in `usrMaterial/<userId>/<name>.json` (mirrors the cloud layout; e.g. `usrMaterial/8126056116/…`). Absent → defaults to `local` (`usrMaterial/local/<name>.json`). Never written into `base` or `kvParam` |
 
 ## Standard parameter params (-> `kvParam`, keyed by slicer config name)
 
@@ -99,3 +101,27 @@ matches the target row by `(vendor=brand, name)` to learn its `id`, then `DELETE
 that id. The slicer only lists/removes rows it registered — those carrying a
 non-empty `userMaterial` marker; factory/official rows have no marker and are never
 deletable from the slicer.
+
+## Device status (loaded CFS slots → userMaterial)
+
+`GET /server/material/device` returns the firmware-produced device status
+(`material_box_info.json`) with each **loaded** slot annotated with the
+`userMaterial` marker path of the material in it — tying a physical slot back to the
+per-account marker a push wrote.
+
+Loaded slots live at `Material.info[].list[]` (one CFS unit per `info[]`, lanes A–D
+per `list[]`) plus the external single-spool holder `rackMaterial`. The join into
+`material_database.json`:
+
+- a slot's `filamentId` is **6 chars** with a 1-char source prefix (e.g. `0P1003`,
+  `000001`); `base.id` is its **last 5** (`P1003`, `00001`) — live-confirmed.
+- a material id is **not unique** (many presets share one), so the lookup keys on
+  `(id, name)` and falls back to id alone only when that exact pair is absent from
+  the catalog (a stale/renamed slot name). An exact `(id, name)` match is
+  authoritative — if that row's `userMaterial` is empty, the slot's stays empty (a
+  sibling sharing the id never supplies a marker the matched row lacks).
+- a lane with no `filamentId` (empty slot) is left un-annotated.
+
+Official/factory materials carry no marker, so their slots get `userMaterial: ""`;
+slots loaded with a user-registered material echo its marker (e.g.
+`…/usrMaterial/8126056116/<file>`).

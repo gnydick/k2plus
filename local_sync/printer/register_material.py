@@ -96,7 +96,10 @@ BASE_PARAM_MAP = {
     "WEIGHTPERMETER": "weightPerMeter",
 }
 # Identity params handled specially (base.brand/name/type/id + nozzleDiameter).
-IDENTITY_PARAMS = ("VENDOR", "TYPE", "NAME", "ID", "NOZZLE")
+# ACCOUNT is special-but-not-stored: it does NOT land in base{} or kvParam -- it
+# selects the usrMaterial/<account>/ subdir the stickiness marker is written under
+# (see main()), so a pushed account routes the marker to usrMaterial/<userId>/.
+IDENTITY_PARAMS = ("VENDOR", "TYPE", "NAME", "ID", "NOZZLE", "ACCOUNT")
 # Convenience argparse flags -> canonical param name (so --vendor == --set VENDOR=).
 FLAG_ALIASES = {
     "vendor": "VENDOR", "ftype": "TYPE", "name": "NAME", "fid": "ID",
@@ -408,6 +411,53 @@ def list_materials(db, full=False):
     return out
 
 
+def device_status(box_info, db):
+    """READ op: annotate each LOADED CFS slot in the device-status JSON
+    (material_box_info.json) with the `userMaterial` marker path of the material
+    loaded in it, joined from material_database.json. This ties a physical slot
+    back to the per-account marker register_material.py wrote (usrMaterial/<acct>/),
+    so a consumer of the device status can see which user-material backs each spool.
+
+    The device status nests slots as Material.info[].list[] (one CFS unit per
+    info[], lanes A-D per list[]); the external single-spool holder is rackMaterial.
+    A slot's `filamentId` is 6 chars with a 1-char source prefix (e.g. '0P1003',
+    '000001'); base.id is its last 5 ('P1003', '00001') -- live-confirmed. A
+    material id is NOT unique (many presets share one), so we key by (id, name) and
+    fall back to id alone. A slot with no `filamentId` (empty lane) is left as-is.
+    Mutates and returns box_info."""
+    by_idname, by_id = {}, {}
+    for e in db["result"]["list"]:
+        b = e.get("base", {})
+        bid = (b.get("id") or "").strip()
+        if not bid:
+            continue
+        um = e.get("userMaterial") or ""
+        key = (bid, b.get("name") or "")
+        if key not in by_idname or (um and not by_idname[key]):
+            by_idname[key] = um
+        if um and bid not in by_id:
+            by_id[bid] = um
+
+    def lookup(fid, name):
+        # Exact (id, name) is authoritative -- if that row exists, honor its value
+        # even when empty (a sibling sharing the id must NOT supply a marker the
+        # matched row doesn't have). by_id is a fallback ONLY when (id, name) is
+        # absent entirely (slot name not catalogued -- stale/renamed).
+        key5 = fid[-5:] if len(fid) >= 5 else fid
+        k = (key5, name or "")
+        return by_idname[k] if k in by_idname else by_id.get(key5, "")
+
+    def annotate(slot):
+        if isinstance(slot, dict) and (slot.get("filamentId") or "").strip():
+            slot["userMaterial"] = lookup(slot["filamentId"].strip(), slot.get("name"))
+
+    annotate(box_info.get("rackMaterial"))           # external single-spool holder
+    for box in ((box_info.get("Material") or {}).get("info") or []):
+        for slot in (box.get("list") or []):         # the 4 lanes A-D per CFS unit
+            annotate(slot)
+    return box_info
+
+
 def remove_rows(db, ids):
     """Delete op: drop rows whose base.id is in `ids`. Delete is BY ID ONLY -- the
     single precise key (no name/brand bulk deletes). Non-destructive to everything
@@ -479,6 +529,10 @@ _IDENTITY_DESC = {
           "used for a new row. Optional: a name-only insert mints the next U####. A differing "
           "id on a NAME match is ignored (an existing row's id never changes).",
     "NOZZLE": "Nozzle diameter in mm. Default 0.4.",
+    "ACCOUNT": "Owning account / user id. Selects the usrMaterial/<account>/ subdir the "
+               "stickiness marker is written under (so a cloud account's presets land in "
+               "usrMaterial/<userId>/, matching the cloud layout). Not stored in base/kvParam. "
+               "Default 'local'.",
 }
 
 
@@ -626,6 +680,18 @@ def build_openapi(server_url="/"):
                         "400": {"description": "id missing"}},
                 },
             },
+            "/server/material/device": {"get": {
+                "operationId": "getDeviceStatus",
+                "summary": "Device status with per-slot userMaterial",
+                "description": "The box/CFS device status (material_box_info.json) with "
+                               "each loaded slot annotated with the userMaterial marker "
+                               "path of the material loaded in it, joined from "
+                               "material_database.json by filamentId (last 5 chars == "
+                               "base.id, disambiguated by name). Loaded slots are "
+                               "Material.info[].list[] (lanes A-D per CFS unit) plus "
+                               "rackMaterial; empty lanes (no filamentId) are not annotated.",
+                "responses": {"200": {"description":
+                    "device status; each loaded slot carries an extra userMaterial field"}}}},
             "/server/material/openapi.json": {"get": {
                 "operationId": "getOpenApi", "summary": "This OpenAPI document",
                 "responses": {"200": {"description": "the spec (unwrapped)"}}}},
@@ -664,6 +730,13 @@ def main(argv=None):
                          "userMaterial) -- the field-contract Pull shape for 2-way sync")
     ap.add_argument("--openapi", action="store_true",
                     help="META op: print the OpenAPI 3.0 spec for the REST surface and exit")
+    ap.add_argument("--device-status", dest="device_status", action="store_true",
+                    help="READ op: print the device status (material_box_info.json) with each "
+                         "loaded slot's userMaterial marker injected (joined from "
+                         "material_database.json by filamentId), then exit (no write)")
+    ap.add_argument("--box-info",
+                    help="override material_box_info.json path "
+                         "(default <box-dir>/material_box_info.json)")
     ap.add_argument("--server-url", default="/",
                     help="OpenAPI servers[].url (default '/', i.e. same origin)")
     # params mode (single-line gcode / CLI; used when --profile is absent)
@@ -697,6 +770,17 @@ def main(argv=None):
     db_path = args.db or os.path.join(args.box_dir, "material_database.json")
     opt_path = args.option or os.path.join(args.box_dir, "material_option.json")
     usr_dir = args.usrmaterial_dir or os.path.join(args.box_dir, "usrMaterial")
+
+    # ---- READ op: device-status ----------------------------------------------
+    # Joins the firmware-produced device status (material_box_info.json) to the
+    # catalog and echoes each loaded slot's userMaterial marker. Read-only.
+    if args.device_status:
+        box_info_path = args.box_info or os.path.join(args.box_dir,
+                                                      "material_box_info.json")
+        box_info = load_json(box_info_path)
+        db = load_json(db_path)
+        print(json.dumps(device_status(box_info, db), ensure_ascii=False))
+        return 0
 
     # ---- READ op: list -------------------------------------------------------
     if args.list_op:
@@ -735,6 +819,9 @@ def main(argv=None):
         if "VENDOR" not in params:
             ap.error("provide --profile (staged JSON), or --vendor / --set VENDOR=.. "
                      "(params mode)")
+        # A pushed `account` selects the marker subdir: usrMaterial/<account>/<name>.json.
+        if params.get("ACCOUNT"):
+            args.account = params["ACCOUNT"]
         profile = synth_profile(params)
     notes = parse_notes(profile)
     vendor, ftype, name, fid = derive_identity(profile, notes)

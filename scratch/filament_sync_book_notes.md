@@ -794,3 +794,62 @@ the contract's Pull (plain REST GET, not ?detail=full).
   (install.sh moon_changed=0: component md5 unchanged, rapidoc + conf section already present).
   Live `GET /server/material/openapi.json` now carries nozzleParam / nozzleDiameter / `@<nozzle>`
   / "per-nozzle" — proving the new engine is served without any bounce.
+
+---
+
+## Account-scoped markers + device-status userMaterial echo (2026-06-18, re/filament-sync)
+
+Two sync-side additions (engine + REST), evidence-anchored against a live read-only
+SSH pull of the printer's box dir (`material_box_info.json`, `material_database.json`).
+
+### 1. `account` push param → `usrMaterial/<userId>/<name>.json`
+- **Problem:** the stickiness marker was always written under `usrMaterial/local/`. The
+  cloud lays user presets out under `usrMaterial/<userId>/` (live: account `8126056116`).
+  A push should be able to name its owning account so the marker lands in the matching
+  per-user subdir.
+- **Engine:** `ACCOUNT` added to `IDENTITY_PARAMS` (so it is excluded from `base`/`kvParam`
+  — it is special-but-not-stored). `main()` sets `args.account = params["ACCOUNT"]` when
+  present; `marker_path` already = `usrMaterial/<args.account>/<safe_name>.json`, so it now
+  becomes `usrMaterial/<userId>/<name>.json`. Absent → defaults to `local` (unchanged).
+- **REST:** material_api.py POST already forwards every query param as `--set KEY=VALUE`,
+  so `?account=<userId>` flows through with no handler change. OpenAPI documents `account`
+  (via the IDENTITY loop) as an optional, non-stored identity param.
+
+### 2. `GET /server/material/device` — loaded CFS slots annotated with `userMaterial`
+- **Device status JSON = `material_box_info.json`** (firmware-produced). Structure (live):
+  `Material.info[]` = one CFS unit each (`boxID` T1–T4), `.list[]` = lanes A–D; each loaded
+  slot carries `filamentId`, `brand`, `name`, `materialType`, temps; `rackMaterial` = the
+  external single-spool holder.
+- **Join (live-confirmed):** slot `filamentId` is 6 chars with a 1-char source prefix
+  (`0P1003`, `000001`); `base.id` is its **last 5** (`P1003`, `00001`). An id is NOT unique
+  (e.g. `P1003`/`00018` recur), so lookup keys on `(id, name)`; `by_id` is a fallback ONLY
+  when that exact pair is absent. Exact `(id,name)` is authoritative — empty stays empty, so
+  a sibling sharing the id never bleeds its marker (caught on live data: "Panchroma PLA
+  Matte"/P1003 has an empty-marker row but a CoPE sibling has one → must report none).
+- **Engine:** new `device_status(box_info, db)` mutates each loaded slot in `info[].list[]`
+  + `rackMaterial`, adding `userMaterial`; empty lanes (no `filamentId`) left as-is. New
+  `--device-status` READ op (`--box-info` to override the path; reuses `--db`). OpenAPI gains
+  the `/server/material/device` path.
+- **REST:** material_api.py registers `GET /server/material/device` → engine `--device-status`.
+- **Tests:** runs 12 (account→marker + device-status enrich: loaded slot echoes marker,
+  unknown id → "", empty lane un-annotated, rackMaterial annotated), 12b (shared-id
+  disambiguation), 13 (spec carries the new path + `account`). Full suite PASS offline +
+  validated against the live pulled `material_box_info.json` (markers resolve for the
+  user-account Polymaker presets; Generic/official + empty-marker rows → none).
+
+### Deploy (2026-06-18): ENGINE-ONLY to k2plus, v1.12.0
+- Version bump 1.11.0 -> **1.12.0** (new feature: account-scoped markers + device-status echo).
+- **Engine-only deploy** (user choice): pushed ONLY register_material.py (45111 B) to
+  /mnt/UDISK/printer_data/register_material.py via cat-over-SSH, bypassing install.sh so
+  Moonraker is NOT bounced (honors the "user bounces Moonraker" rule). Backup kept
+  (register_material.py.bak.<ts>). material_api.py NOT pushed -> `GET /server/material/device`
+  registers only when the user next restarts Moonraker.
+- **Verified on-printer:** `--device-status` rc=0; OpenAPI carries /server/material/device +
+  account; full-pull (`--list --full`) emits userMaterial. Device-status currently resolves
+  EMPTY markers for all loaded slots -- CORRECT: the loaded spools are RFID-official ids
+  (0P1003 etc.) whose exact (id,name) catalog rows have empty userMaterial; the 10 non-empty
+  markers in the live DB are usrMaterial/local/ rows with different identity, and exact-match-
+  wins keeps the official slots empty (no sibling bleed). No user-marker spool is loaded now.
+- REST `userMaterial` exposure: GET /server/material (full pull) already returns userMaterial
+  per material (always has); GET /server/material/device adds it per loaded slot (pending the
+  Moonraker bounce to go live).

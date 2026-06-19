@@ -361,6 +361,81 @@ def main():
               and cn["nozzleParam"].get("0.2", {}).get("pressure_advance") == "0.05",
               "--full pull exposes nozzleParam")
 
+        print("\n# run 12 (account param -> usrMaterial/<userId>/ marker; device-status echo)")
+        acct = "8126056116"
+        reg(VENDOR="DevCo", TYPE="PLA", NAME="Dev One", ID="D9001", ACCOUNT=acct)
+        drow = rows(lambda e: e["base"]["id"] == "D9001")[0]
+        um = drow.get("userMaterial", "")
+        check(("/usrMaterial/%s/" % acct) in um.replace("\\", "/"),
+              "ACCOUNT param routes marker to usrMaterial/<userId>/ (got %r)" % um)
+        check(um.replace("\\", "/").endswith("/Dev_One.json"),
+              "marker is usrMaterial/<userId>/<name>.json")
+        # absent ACCOUNT still defaults to usrMaterial/local/
+        reg(VENDOR="LocCo", TYPE="PLA", NAME="Loc One", ID="L9001")
+        lrow = rows(lambda e: e["base"]["id"] == "L9001")[0]
+        check("/usrMaterial/local/" in lrow.get("userMaterial", "").replace("\\", "/"),
+              "no ACCOUNT -> marker stays under usrMaterial/local/")
+        # craft a device-status (material_box_info.json) and enrich it
+        box_info = {
+            "rackMaterial": {"filamentId": "0D9001", "name": "Dev One", "brand": "DevCo"},
+            "Material": {"info": [
+                {"boxID": "T1", "filament": "A", "list": [
+                    {"materialId": "A", "filamentId": "0D9001", "name": "Dev One"},
+                    {"materialId": "B", "filamentId": "0ZZZZZ", "name": "Unknown Spool"},
+                    {"materialId": "C"},  # empty lane (no filamentId)
+                ]},
+            ]},
+        }
+        bi_path = os.path.join(sandbox, "material_box_info.json")
+        with open(bi_path, "w", encoding="utf-8") as f:
+            json.dump(box_info, f)
+        r = subprocess.run(base_cmd + ["--device-status", "--box-info", bi_path],
+                           capture_output=True, text=True)
+        check(r.returncode == 0, "--device-status rc == 0")
+        out = json.loads(r.stdout.strip().splitlines()[-1])
+        t1 = out["Material"]["info"][0]["list"]
+        check(t1[0].get("userMaterial") == um,
+              "loaded slot A echoes its userMaterial marker (filamentId 0D9001 -> base.id D9001)")
+        check(t1[1].get("userMaterial") == "",
+              "unknown-id slot B -> empty userMaterial (no DB match)")
+        check("userMaterial" not in t1[2],
+              "empty lane (no filamentId) is left un-annotated")
+        check(out["rackMaterial"].get("userMaterial") == um,
+              "rackMaterial (external holder) annotated too")
+
+        print("\n# run 12b (shared-id disambiguation: exact (id,name) wins over sibling)")
+        # Hand-built DB: two rows share base.id 'S9001'; only one carries a marker.
+        mini_db = os.path.join(sandbox, "mini_db.json")
+        with open(mini_db, "w", encoding="utf-8") as f:
+            json.dump({"result": {"count": 2, "list": [
+                {"base": {"id": "S9001", "name": "Shared A"},
+                 "userMaterial": "/x/usrMaterial/u1/Shared_A.json"},
+                {"base": {"id": "S9001", "name": "Shared B"}, "userMaterial": ""},
+            ]}}, f)
+        mini_bi = os.path.join(sandbox, "mini_bi.json")
+        with open(mini_bi, "w", encoding="utf-8") as f:
+            json.dump({"Material": {"info": [{"boxID": "T1", "list": [
+                {"materialId": "A", "filamentId": "0S9001", "name": "Shared A"},
+                {"materialId": "B", "filamentId": "0S9001", "name": "Shared B"},
+            ]}]}}, f)
+        r = subprocess.run([sys.executable, HELPER, "--device-status",
+                            "--box-info", mini_bi, "--db", mini_db],
+                           capture_output=True, text=True)
+        ms = json.loads(r.stdout.strip().splitlines()[-1])["Material"]["info"][0]["list"]
+        check(ms[0].get("userMaterial") == "/x/usrMaterial/u1/Shared_A.json",
+              "shared-id slot A -> its own marker")
+        check(ms[1].get("userMaterial") == "",
+              "shared-id slot B -> empty (exact match wins; no sibling-marker bleed)")
+
+        print("\n# run 13 (device-status path in the OpenAPI spec)")
+        r = subprocess.run(base_cmd + ["--openapi"], capture_output=True, text=True)
+        spec13 = json.loads(r.stdout.strip().splitlines()[-1])
+        check("/server/material/device" in spec13["paths"],
+              "/server/material/device documented in the spec")
+        check("account" in [p["name"] for p in
+                            spec13["paths"]["/server/material"]["post"]["parameters"]],
+              "account param documented on POST")
+
         print("\nRESULT:", "PASS" if check.failed == 0 else ("FAIL (%d)" % check.failed))
         return 1 if check.failed else 0
     finally:
