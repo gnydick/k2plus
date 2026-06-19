@@ -143,3 +143,11 @@ evidence/2026-06-03_ghidra_cfs0_strxref.log
 # copies — all regenerable via scratch/catfetch.py + scratch/klipper_help.py, local-only.
 # (Tracked recon TOOLS use non-_k2_ names, e.g. catfetch.py / klipper_help.py.)
 scratch/_k2_*
+
+# fsync display/vendor-dropdown dig (2026-06-05): heavy regenerable Ghidra decomp dump,
+# machine-local Ghidra projects, cygwin crash dumps. Synthesis lives in (tracked)
+# scratch/filament_sync_book_notes.md; raw decomp re-derivable from the .so/ELF.
+evidence/2026-06-05_filament_sync/appserver_merge_decomp/
+scratch/_k2_dig/
+ghidra_proj_*/
+*.stackdump

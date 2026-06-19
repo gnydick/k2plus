@@ -1,0 +1,99 @@
+==============================================================================
+FILE: I:\eclipse-workspace\K2Plus\rootfs\etc\sysConfig\defData\material\material_database.json (301689 bytes)
+top-level type: dict
+top-level keys: ['code', 'msg', 'reqId', 'result']
+list length: 56
+entry keys (union): ['base', 'engineVersion', 'kvParam', 'nozzleDiameter', 'printerIntName']
+entry keys (in ALL): ['base', 'engineVersion', 'kvParam', 'nozzleDiameter', 'printerIntName']
+base keys (union): ['brand', 'colors', 'costPerMeter', 'density', 'diameter', 'dryingTemp', 'dryingTime', 'id', 'isSoluble', 'isSupport', 'maxTemp', 'meterialType', 'minTemp', 'name', 'rank', 'shrinkageRate', 'softeningTemp', 'weightPerMeter']
+sample base[0]: {"id": "01001", "brand": "Creality", "name": "Hyper PLA", "meterialType": "PLA", "colors": ["#ffffff"], "density": 1.24, "diameter": "1.75", "costPerMeter": 0, "weightPerMeter": 0, "rank": 10000, "minTemp": 190, "maxTemp": 240, "isSoluble": false, "isSupport": false, "shrinkageRate": 0, "softeningTemp": 0, "dryingTemp": 0, "dryingTime": 0}
+kvParam key count (union): 94
+kvParam keys (sorted): ['activate_air_filtration', 'activate_chamber_layer', 'activate_chamber_temp_control', 'additional_cooling_fan_speed', 'chamber_temperature', 'close_fan_the_first_x_layers', 'compatible_printers', 'compatible_printers_condition', 'compatible_prints', 'compatible_prints_condition', 'complete_print_exhaust_fan_speed', 'cool_cds_fan_start_at_height', 'cool_plate_temp', 'cool_plate_temp_initial_layer', 'cool_special_cds_fan_speed', 'customized_plate_temp', 'customized_plate_temp_initial_layer', 'default_filament_colour', 'during_print_exhaust_fan_speed', 'enable_overhang_bridge_fan', 'enable_pressure_advance', 'enable_special_area_additional_cooling_fan', 'eng_plate_temp', 'eng_plate_temp_initial_layer', 'epoxy_resin_plate_temp', 'epoxy_resin_plate_temp_initial_layer', 'fan_cooling_layer_time', 'fan_max_speed', 'fan_min_speed', 'filament_cooling_final_speed', 'filament_cooling_initial_speed', 'filament_cooling_moves', 'filament_cost', 'filament_density', 'filament_deretraction_speed', 'filament_diameter', 'filament_end_gcode', 'filament_flow_ratio', 'filament_is_support', 'filament_load_time', 'filament_loading_speed', 'filament_loading_speed_start', 'filament_max_volumetric_speed', 'filament_minimal_purge_on_wipe_tower', 'filament_multitool_ramming', 'filament_multitool_ramming_flow', 'filament_multitool_ramming_volume', 'filament_notes', 'filament_ramming_parameters', 'filament_retract_before_wipe', 'filament_retract_lift_above', 'filament_retract_lift_below', 'filament_retract_lift_enforce', 'filament_retract_restart_extra', 'filament_retract_when_changing_layer', 'filament_retraction_length', 'filament_retraction_minimum_travel', 'filament_retraction_speed', 'filament_shrink', 'filament_shrinkage_compensation_z', 'filament_soluble', 'filament_start_gcode', 'filament_toolchange_delay', 'filament_type', 'filament_unload_time', 'filament_unloading_speed', 'filament_unloading_speed_start', 'filament_vendor', 'filament_wipe', 'filament_wipe_distance', 'filament_z_hop', 'filament_z_hop_types', 'full_fan_speed_layer', 'hot_plate_temp', 'hot_plate_temp_initial_layer', 'inherits', 'material_flow_dependent_temperature', 'material_flow_temp_graph', 'nozzle_temperature', 'nozzle_temperature_initial_layer', 'nozzle_temperature_range_high', 'nozzle_temperature_range_low', 'overhang_fan_speed', 'overhang_fan_threshold', 'pressure_advance', 'reduce_fan_stop_start_freq', 'required_nozzle_HRC', 'slow_down_for_layer_cooling', 'slow_down_layer_time', 'slow_down_min_speed', 'support_material_interface_fan_speed', 'temperature_vitrification', 'textured_plate_temp', 'textured_plate_temp_initial_layer']
+kvParam vendor/brand keys: ['filament_vendor']
+--- VENDOR LIST via base.brand (3 distinct) ---
+     31  'Generic'
+     24  'Creality'
+      1  'eSUN'
+--- VENDOR LIST via kvParam.filament_vendor (3 distinct) ---
+     31  'Generic'
+     24  'Creality'
+      1  'eSUN'
+--- material types (25 distinct) ---
+     16  'PLA'
+      5  'PA-CF'
+      4  'TPU'
+      3  'PETG'
+      3  'ABS'
+      3  'PA'
+      2  'PLA-CF'
+      2  'ASA'
+      2  'PC'
+      1  'BVOH'
+      1  'PVA'
+      1  'HIPS'
+      1  'PET-CF'
+      1  'PETG-CF'
+      1  'PA6-CF'
+      1  'PAHT-CF'
+      1  'PPS'
+      1  'PPS-CF'
+      1  'PP'
+      1  'PET'
+      1  'ASA-CF'
+      1  'PA-GF'
+      1  'PETG-GF'
+      1  'PP-CF'
+      1  'PCTG'
+sample base.id values: ['01001', '02001', '06002', '03001', '09002', '04001', '05001', '06001']
+printerIntName values: {'F008': 56}
+==============================================================================
+FILE: I:\eclipse-workspace\K2Plus\rootfs\etc\sysConfig\defData\material\F008_material_database.json (356629 bytes)
+top-level type: dict
+top-level keys: ['code', 'msg', 'reqId', 'result']
+list length: 66
+entry keys (union): ['base', 'engineVersion', 'kvParam', 'nozzleDiameter', 'printerIntName']
+entry keys (in ALL): ['base', 'engineVersion', 'kvParam', 'nozzleDiameter', 'printerIntName']
+base keys (union): ['brand', 'colors', 'costPerMeter', 'density', 'diameter', 'dryingTemp', 'dryingTime', 'id', 'isSoluble', 'isSupport', 'maxTemp', 'meterialType', 'minTemp', 'name', 'rank', 'shrinkageRate', 'softeningTemp', 'weightPerMeter']
+sample base[0]: {"id": "01001", "brand": "Creality", "name": "Hyper PLA", "meterialType": "PLA", "colors": ["#ffffff"], "density": 1.24, "diameter": "1.75", "costPerMeter": 0, "weightPerMeter": 0, "rank": 10000, "minTemp": 190, "maxTemp": 240, "isSoluble": false, "isSupport": false, "shrinkageRate": 0, "softeningTemp": 0, "dryingTemp": 0, "dryingTime": 0}
+kvParam key count (union): 94
+kvParam keys (sorted): ['activate_air_filtration', 'activate_chamber_layer', 'activate_chamber_temp_control', 'additional_cooling_fan_speed', 'chamber_temperature', 'close_fan_the_first_x_layers', 'compatible_printers', 'compatible_printers_condition', 'compatible_prints', 'compatible_prints_condition', 'complete_print_exhaust_fan_speed', 'cool_cds_fan_start_at_height', 'cool_plate_temp', 'cool_plate_temp_initial_layer', 'cool_special_cds_fan_speed', 'customized_plate_temp', 'customized_plate_temp_initial_layer', 'default_filament_colour', 'during_print_exhaust_fan_speed', 'enable_overhang_bridge_fan', 'enable_pressure_advance', 'enable_special_area_additional_cooling_fan', 'eng_plate_temp', 'eng_plate_temp_initial_layer', 'epoxy_resin_plate_temp', 'epoxy_resin_plate_temp_initial_layer', 'fan_cooling_layer_time', 'fan_max_speed', 'fan_min_speed', 'filament_cooling_final_speed', 'filament_cooling_initial_speed', 'filament_cooling_moves', 'filament_cost', 'filament_density', 'filament_deretraction_speed', 'filament_diameter', 'filament_end_gcode', 'filament_flow_ratio', 'filament_is_support', 'filament_load_time', 'filament_loading_speed', 'filament_loading_speed_start', 'filament_max_volumetric_speed', 'filament_minimal_purge_on_wipe_tower', 'filament_multitool_ramming', 'filament_multitool_ramming_flow', 'filament_multitool_ramming_volume', 'filament_notes', 'filament_ramming_parameters', 'filament_retract_before_wipe', 'filament_retract_lift_above', 'filament_retract_lift_below', 'filament_retract_lift_enforce', 'filament_retract_restart_extra', 'filament_retract_when_changing_layer', 'filament_retraction_length', 'filament_retraction_minimum_travel', 'filament_retraction_speed', 'filament_shrink', 'filament_shrinkage_compensation_z', 'filament_soluble', 'filament_start_gcode', 'filament_toolchange_delay', 'filament_type', 'filament_unload_time', 'filament_unloading_speed', 'filament_unloading_speed_start', 'filament_vendor', 'filament_wipe', 'filament_wipe_distance', 'filament_z_hop', 'filament_z_hop_types', 'full_fan_speed_layer', 'hot_plate_temp', 'hot_plate_temp_initial_layer', 'inherits', 'material_flow_dependent_temperature', 'material_flow_temp_graph', 'nozzle_temperature', 'nozzle_temperature_initial_layer', 'nozzle_temperature_range_high', 'nozzle_temperature_range_low', 'overhang_fan_speed', 'overhang_fan_threshold', 'pressure_advance', 'reduce_fan_stop_start_freq', 'required_nozzle_HRC', 'slow_down_for_layer_cooling', 'slow_down_layer_time', 'slow_down_min_speed', 'support_material_interface_fan_speed', 'temperature_vitrification', 'textured_plate_temp', 'textured_plate_temp_initial_layer']
+kvParam vendor/brand keys: ['filament_vendor']
+--- VENDOR LIST via base.brand (4 distinct) ---
+     31  'Generic'
+     30  'Creality'
+      3  'Polymaker'
+      2  'eSUN'
+--- VENDOR LIST via kvParam.filament_vendor (4 distinct) ---
+     31  'Generic'
+     30  'Creality'
+      3  'Polymaker'
+      2  'eSUN'
+--- material types (26 distinct) ---
+     23  'PLA'
+      5  'PA-CF'
+      4  'TPU'
+      3  'PETG'
+      3  'ABS'
+      3  'PA'
+      2  'PLA-CF'
+      2  'ASA'
+      2  'PETG-CF'
+      2  'PA6-CF'
+      2  'PC'
+      1  'BVOH'
+      1  'PVA'
+      1  'HIPS'
+      1  'PET-CF'
+      1  'PAHT-CF'
+      1  'PPS'
+      1  'PPS-CF'
+      1  'PP'
+      1  'PET'
+      1  'ASA-CF'
+      1  'PA-GF'
+      1  'PETG-GF'
+      1  'PP-CF'
+      1  'PCTG'
+      1  'PA612-CF'
+sample base.id values: ['01001', '02001', '06002', '03001', '09002', '04001', '05001', '06001']
+printerIntName values: {'F008': 66}
