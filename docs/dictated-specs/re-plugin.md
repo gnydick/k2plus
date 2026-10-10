@@ -87,3 +87,14 @@ Dictated 2026-10-09 (Gabe).
   - Python tool tests need nothing but Python.
   - Ghidra tests need Ghidra 11.4.2 and a JDK. They are skipped with a printed notice when Ghidra is absent, and the notice says the grid is incomplete.
   - Rebuilding fixtures needs Zig. Running tests does not.
+
+## Guided setup and tool installation
+
+Dictated 2026-10-09 (Gabe).
+
+- The plugin walks the user through questions.
+- The questions cover what the user wants to support: features, languages, architectures, and so on.
+- The plugin then fetches the tools for them.
+- The plugin installs those tools for them.
+- The install location is isolated.
+- The plugin asks the user for that location.

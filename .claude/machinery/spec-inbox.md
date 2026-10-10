@@ -119,3 +119,9 @@ Design section 3: tests, fixtures and failure
 </pasted_content id="0d04">
 
 disposition: filed → docs/dictated-specs/re-plugin.md § Tests, fixtures and failure
+
+## FILED 2026-10-10T02:36:20Z SPEC 4f3579f9-89e8-4261-ac1f-4e25cecd4219
+
+SPEC: our plugin needs to walk the user through questions for what features, languages, architectures, etc. they want to support, and then fetch and install the tools for them in an isolated location queried from the user.
+
+disposition: filed → docs/dictated-specs/re-plugin.md § Guided setup and tool installation
