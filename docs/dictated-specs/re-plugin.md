@@ -38,3 +38,28 @@ Dictated 2026-10-09 (Gabe). Replaces the partial text dictated earlier the same 
 - Adding an architecture touches the architecture layer only.
 - Adding a capability touches the capability layer only.
 - The test grid is capabilities across architectures. Every cell is either a passing fixture test or a recorded "unsupported".
+
+## What the plugin contains
+
+Dictated 2026-10-09 (Gabe).
+
+- Home. `I:\eclipse-workspace\..` is not touched. The plugin is `I:\IdeaProjects\ai-skills\plugins\reverse-engineering`.
+- Skills. One per capability family. These are the orchestration.
+  - binary-analysis: triage, Ghidra headless, annotation, string and relocation recovery.
+  - native-module-recovery: method tables and string tables in compiled language-runtime modules.
+  - vocabulary-recovery: command vocabulary from a firmware image.
+  - protocol-recovery: frame, addressing and command catalog from a dispatcher.
+  - device-capture: read-only capture from a live device.
+  - evidence-discipline: triangulation, HYPOTHESIS marking, anti-fabrication, self-review, deliverable template.
+  - belief-ledger: the migration ledger and its generator.
+- Architecture profiles. One data file per architecture. Eight files.
+- Ghidra scripts. One set. They read the loaded program and the profile.
+- Python tools. One set. Standard library only.
+- Fixtures. One C source. Eight committed binaries. One Zig build script.
+- Tests. The capability-by-architecture grid.
+
+Notes:
+
+- No skill loads another architecture's profile. Only the target's.
+- device-capture takes host, user and password from the environment. It stores none.
+- Containers are all supported types.
