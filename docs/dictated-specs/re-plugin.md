@@ -63,3 +63,27 @@ Notes:
 - No skill loads another architecture's profile. Only the target's.
 - device-capture takes host, user and password from the environment. It stores none.
 - Containers are all supported types.
+
+## Tests, fixtures and failure
+
+Dictated 2026-10-09 (Gabe).
+
+- Fixture source.
+  - One small C program.
+  - It holds what the capabilities look for: named functions, a call chain, a string table of pointers, a function-pointer table, a compressed blob, a switch dispatcher on byte constants.
+  - Each fixture builds twice: as a shared object, and as a raw image with a vector or reset entry.
+- Fixture truth.
+  - The build writes an answer file per binary: every function name with its address, every table slot, every string.
+  - It comes from the compiler's own symbol output, before stripping.
+  - Tests compare a capability's output against that file.
+- The grid.
+  - One test per capability per architecture.
+  - A cell passes, or it holds a recorded "unsupported" with the reason.
+  - An empty cell fails the suite.
+- Failure behaviour.
+  - Missing Ghidra, missing profile answer or an unreadable container stops the capability.
+  - It prints what is missing. It writes no partial output.
+- Where tests run.
+  - Python tool tests need nothing but Python.
+  - Ghidra tests need Ghidra 11.4.2 and a JDK. They are skipped with a printed notice when Ghidra is absent, and the notice says the grid is incomplete.
+  - Rebuilding fixtures needs Zig. Running tests does not.
